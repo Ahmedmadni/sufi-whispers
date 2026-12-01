@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Compass, MapPin, Navigation, LocateFixed } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { isNativeAndroid, nativeCompass, usableHeading } from "@/lib/native-compass";
 import { visitPlaces } from "@/data/visit-places";
 import { arabicSearch, currentCoordinates, mapsDirections, mapsSearch, normalizeDegrees, qiblaBearing, validCoordinates, type Coordinates } from "@/lib/visit-tools";
 
@@ -34,6 +35,39 @@ function VisitTools() {
   const [sensorMessage, setSensorMessage] = useState("");
   useEffect(() => {
     if (tab !== "qibla" || !sensorEnabled) return;
+    if (isNativeAndroid()) {
+      const plugin = nativeCompass();
+      if (!plugin || !point) { setHeading(null); setSensorMessage("حدد موقعك لتصحيح الشمال المغناطيسي."); return; }
+      const session = crypto.randomUUID();
+      let cancelled = false;
+      let timer: number | undefined;
+      setHeading(null);
+      setSensorMessage("جارٍ معايرة المستشعر…");
+      async function poll() {
+        if (cancelled || !plugin) return;
+        try {
+          const reading = await plugin.read({session});
+          if (cancelled) return;
+          const value = usableHeading(reading);
+          setHeading(value);
+          setSensorMessage(value !== null ? "" : !reading.fresh ? "في انتظار المستشعر…" : !reading.level ? "ضع الهاتف أفقيًا ومستويًا." : "حرّك الهاتف على شكل رقم ٨ لتحسين دقة البوصلة.");
+          timer = window.setTimeout(poll, 200);
+        } catch {
+          if (!cancelled) { setHeading(null); setSensorMessage("تعذر قراءة مستشعر Android."); setSensorEnabled(false); }
+        }
+      }
+      void plugin.start({...point, session}).then(() => {
+        if (cancelled) { void plugin.stop({session}).catch(() => {}); return; }
+        void poll();
+      }).catch(() => {
+        if (!cancelled) { setHeading(null); setSensorMessage("لا يتوفر مستشعر اتجاه مطلق على الجهاز."); setSensorEnabled(false); }
+      });
+      return () => {
+        cancelled = true;
+        window.clearTimeout(timer);
+        void plugin.stop({session}).catch(() => {});
+      };
+    }
     let timer = window.setTimeout(() => setSensorMessage("لم يصل اتجاه مطلق من المستشعر. استخدم الزاوية من الشمال الحقيقي."), 5000);
     function receive(event: DeviceOrientationEvent) {
       const ios = (event as DeviceOrientationEvent & { webkitCompassHeading?: number }).webkitCompassHeading;
@@ -52,7 +86,7 @@ function VisitTools() {
       window.removeEventListener("deviceorientation", receive);
       window.clearTimeout(timer);
     };
-  }, [tab, sensorEnabled]);
+  }, [tab, sensorEnabled, point]);
   async function locate() {
     setBusy(true); setMessage("");
     try { setPoint(await currentCoordinates()); setPositionLabel("موقع الجهاز"); }
@@ -62,6 +96,11 @@ function VisitTools() {
   async function startSensor() {
     setHeading(null); setSensorMessage("");
     try {
+      if (isNativeAndroid()) {
+        if (!point) { setSensorMessage("حدد موقعك أولًا."); return; }
+        setSensorEnabled(true);
+        return;
+      }
       const api = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> };
       if (!api) throw new Error("Unavailable");
       if (api.requestPermission && await api.requestPermission() !== "granted") throw new Error("Denied");
@@ -110,9 +149,9 @@ function VisitTools() {
             <input aria-label="خط الطول" className={control + " min-w-0"} placeholder="Longitude" inputMode="decimal" value={manualLon} onChange={e => setManualLon(e.target.value)}/>
           </div>
           <button className={action} onClick={() => {const p = {latitude: Number(manualLat),longitude: Number(manualLon)};if (!manualLat.trim() || !manualLon.trim() || !validCoordinates(p)) {setMessage("أدخل إحداثيات صحيحة.");return;}setPoint(p);setPositionLabel("إحداثيات يدوية");setMessage("");}}>اعتماد الإحداثيات</button>
-          <button className={action} disabled={sensorEnabled} onClick={startSensor}>تشغيل المستشعر</button>
+          <button className={action} onClick={() => { if (sensorEnabled) {setSensorEnabled(false); setHeading(null); setSensorMessage("");} else void startSensor(); }}>{sensorEnabled ? "إيقاف المستشعر" : "تشغيل المستشعر"}</button>
           {sensorMessage && <p role="status" className="text-sm text-muted-foreground">{sensorMessage}</p>}
-          <p className="text-xs text-muted-foreground">الاتجاه الحسابي من الشمال الحقيقي. المستشعر قد يعتمد على الشمال المغناطيسي؛ أبعد الجهاز عن المعادن وعايره بحركة رقم ٨.</p>
+          <p className="text-xs text-muted-foreground">الاتجاه الحسابي من الشمال الحقيقي. Android يصحح الانحراف المغناطيسي حسب الموقع؛ في المتصفح قد يكون الاتجاه تقريبيًا. أبعد الجهاز عن المعادن وعايره بحركة رقم ٨.</p>
         </div>
         <div className="rounded-2xl border border-gold/20 p-4 text-center space-y-3">
           <div className="relative mx-auto aspect-square w-full max-w-64 rounded-full border-2 border-gold/50 bg-card" aria-hidden="true">
@@ -123,7 +162,7 @@ function VisitTools() {
             {bearing !== null && <div className="absolute inset-8 flex justify-center items-start text-gold-soft" style={{transform: "rotate(" + normalizeDegrees(bearing - (heading ?? 0)) + "deg)"}}><Navigation className="-rotate-45" size={48} fill="currentColor"/></div>}
           </div>
           <p className="text-2xl font-display text-gold-soft">{bearing === null ? "—" : Math.round(bearing) + "°"}</p>
-          <p className="text-sm">{!point ? "حدد موقعك أولًا" : bearing === null ? "لا يوجد اتجاه وحيد عند هذه النقطة" : heading === null ? "زاوية من الشمال الحقيقي (عرض ثابت)" : "مؤشر مستشعر تقريبي بالنسبة للجهاز"}</p>
+          <p className="text-sm">{!point ? "حدد موقعك أولًا" : bearing === null ? "لا يوجد اتجاه وحيد عند هذه النقطة" : heading === null ? "زاوية من الشمال الحقيقي (عرض ثابت)" : "اتجاه القبلة بالنسبة للجهاز"}</p>
         </div>
       </section>}
     </main><SiteFooter />
