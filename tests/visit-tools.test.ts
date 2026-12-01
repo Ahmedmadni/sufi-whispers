@@ -37,5 +37,5 @@ test("expanded sourced directory, distance ordering and no invented missing coor
  expect(ranked.at(-1)?.distance).toBeNull();
  expect(rankVisitPlaces(visitPlaces,null,true).map(r=>r.place.id)).toEqual(visitPlaces.map(p=>p.id));
  expect(distanceKm({latitude:0,longitude:0},{latitude:0,longitude:1})).toBeCloseTo(111.195,1);
- for(const p of visitPlaces){expect(new URL(p.source).protocol).toBe("https:");expect(["مصر","السعودية"]).toContain(p.country);expect(p.destination).toMatch(/(مصر|المملكة العربية السعودية)$/);if(p.coordinates){expect(validCoordinates(p.coordinates)).toBe(true);expect(p.coordinateSource).toBeDefined();}}
+ for(const p of visitPlaces){expect(new URL(p.source).protocol).toBe("https:");expect(["مصر","السعودية"]).toContain(p.country);expect(p.destination).toMatch(/(مصر|المملكة العربية السعودية)$/);if(p.visitInfoUrl)expect(new URL(p.visitInfoUrl).hostname).toBe("ekram.amana-md.gov.sa");if(p.coordinates){expect(validCoordinates(p.coordinates)).toBe(true);expect(p.coordinateSource).toBeDefined();}}
 });

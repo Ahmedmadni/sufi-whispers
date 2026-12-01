@@ -146,7 +146,7 @@ function VisitTools() {
             <h2 className="font-display text-lg text-gold-soft">{p.name}</h2><p>{p.area}</p>
             {point&&<p className="text-sm text-muted-foreground">{distance===null?"المسافة غير متاحة":new Intl.NumberFormat("ar",{maximumFractionDigits:1}).format(distance)+" كم تقريبًا (خط مستقيم)"}</p>}
             {p.note&&<p className="text-xs text-muted-foreground">{p.note}</p>}
-            <div className="flex flex-wrap gap-2"><a className={action} href={mapsDirections(p.destination)} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> الاتجاهات</a><a className={action} href={p.source} target="_blank" rel="noopener noreferrer">المصدر</a>{p.coordinateSource&&<a className={action} href={p.coordinateSource} target="_blank" rel="noopener noreferrer">مصدر الإحداثيات</a>}</div>
+            <div className="flex flex-wrap gap-2"><a className={action} href={mapsDirections(p.destination)} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> الاتجاهات</a><a className={action} href={p.source} target="_blank" rel="noopener noreferrer">المصدر</a>{p.coordinateSource&&<a className={action} href={p.coordinateSource} target="_blank" rel="noopener noreferrer">مصدر الإحداثيات</a>}{p.visitInfoUrl&&<a className={action} href={p.visitInfoUrl} target="_blank" rel="noopener noreferrer">تعليمات الزيارة الرسمية</a>}</div>
           </article>)}
           {!shown.length && <p role="status">لا توجد نتائج في الدليل الحالي. جرّب البحث الخارجي.</p>}
         </div>

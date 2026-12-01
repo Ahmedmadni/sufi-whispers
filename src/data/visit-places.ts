@@ -1,5 +1,5 @@
 import type { Coordinates } from "../lib/visit-tools";
-export type VisitPlace = { id: string; name: string; country: "مصر" | "السعودية"; governorate: string; area: string; destination: string; aliases?: string[]; source: string; coordinates?: Coordinates; coordinateSource?: string; note?: string; category: "آل البيت" | "الأولياء" };
+export type VisitPlace = { id: string; name: string; country: "مصر" | "السعودية"; governorate: string; area: string; destination: string; aliases?: string[]; source: string; visitInfoUrl?: string; coordinates?: Coordinates; coordinateSource?: string; note?: string; category: "آل البيت" | "الأولياء" };
 const awqaf = "https://awkafonline.gov.eg/about/mosques";
 export const visitPlaces: VisitPlace[] = [
   { id: "hussein", name: "مسجد الإمام الحسين", country: "مصر", governorate: "القاهرة", area: "الجمالية", destination: "مسجد الإمام الحسين، الجمالية، القاهرة، مصر", source: "https://sis.gov.eg/en/egypt/tourism/religious-tourism/al-hussein-mosque/", coordinates: {latitude:30.04778,longitude:31.26306}, coordinateSource:"https://en.wikipedia.org/wiki/Al-Hussein_Mosque", category: "آل البيت" },
