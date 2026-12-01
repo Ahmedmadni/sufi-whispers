@@ -1,6 +1,6 @@
 import {expect,test} from "bun:test";
 import {readFileSync} from "node:fs";
-import {RADIO_ADHAN,isRadioVoice,readRadioChoice,saveRadioChoice} from "../src/lib/radio-adhan";
+import {RADIO_ADHAN,isRadioVoice,readRadioChoice,saveRadioChoice,describeVoiceSchedule,scheduledVoiceLabel} from "../src/lib/radio-adhan";
 import {exactAdhanPlan} from "../src/lib/exact-adhan";
 import {validVoice} from "../src/lib/adhan-voices";
 test("three official Egyptian radio recordings, separate from distributed assets",()=>{
@@ -54,4 +54,17 @@ test("probe playback before atomic import, release resources and guard concurren
  expect(plugin).toContain("importing.compareAndSet(false,true)");
  expect(plugin).toContain("finally{staged.delete();importing.set(false);}");
  expect(plugin).toContain("new Handler(Looper.getMainLooper())");
+});
+
+test("configured schedule is distinct from a new selection and missing files are visible",()=>{
+ expect(describeVoiceSchedule(["radio_refaat"],"radio_minshawi",[])).toEqual({labels:["الشيخ محمد رفعت"],different:true,missing:[]});
+ expect(describeVoiceSchedule(["radio_minshawi","radio_minshawi"],"radio_minshawi",["radio_minshawi"])).toEqual({labels:["الشيخ محمد صديق المنشاوي"],different:false,missing:["الشيخ محمد صديق المنشاوي"]});
+ expect(describeVoiceSchedule([],"radio_refaat",[])).toEqual({labels:[],different:false,missing:[]});
+ expect(scheduledVoiceLabel("unknown")).toBe("تسجيل غير معروف");
+ const alarms=readFileSync("scripts/native/android/RihabAdhanAlarms.java","utf8");
+ const plugin=readFileSync("scripts/native/android/RihabAdhanPlugin.java","utf8");
+ expect(alarms).toContain("static JSONArray configuredVoices");
+ expect(alarms).toContain('RihabAdhanService.available(c,e.optString("voice"))');
+ expect(plugin).toContain('result.put("configuredVoices",voices)');
+ expect(plugin).toContain('result.put("missingVoices",');
 });

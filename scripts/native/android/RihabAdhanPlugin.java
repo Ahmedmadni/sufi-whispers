@@ -79,12 +79,17 @@ public class RihabAdhanPlugin extends Plugin {
         });
     }
     @PluginMethod public void alarmStatus(PluginCall call) {
-        JSObject result=new JSObject();
-        result.put("allowed",RihabAdhanAlarms.permitted(getContext()));
-        result.put("count",RihabAdhanAlarms.futureCount(getContext()));
-        result.put("continuous",RihabAdhanAlarms.continuous(getContext()));
-        result.put("needsLocationRefresh",RihabAdhanAlarms.needsLocationRefresh(getContext()));
-        call.resolve(result);
+        main.post(()->{
+            JSObject result=new JSObject();
+            result.put("allowed",RihabAdhanAlarms.permitted(getContext()));
+            result.put("count",RihabAdhanAlarms.futureCount(getContext()));
+            result.put("continuous",RihabAdhanAlarms.continuous(getContext()));
+            result.put("needsLocationRefresh",RihabAdhanAlarms.needsLocationRefresh(getContext()));
+            JSONArray voices=RihabAdhanAlarms.configuredVoices(getContext());
+            result.put("configuredVoices",voices);
+            result.put("missingVoices",RihabAdhanAlarms.missingVoices(getContext(),voices));
+            call.resolve(result);
+        });
     }
     @PluginMethod public void openAlarmSettings(PluginCall call) {
         getActivity().runOnUiThread(()->{

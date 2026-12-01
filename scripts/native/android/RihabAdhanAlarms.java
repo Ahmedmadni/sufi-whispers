@@ -82,10 +82,33 @@ final class RihabAdhanAlarms {
         if(!prefs(c).edit().putString("renewal",clean.toString()).putString("zone",zone()).putString("events",events.toString()).commit())throw new IllegalStateException("Cannot save renewal");
         try{restore(c);}catch(RuntimeException e){cancel(c);throw e;}
     }
+    static JSONArray configuredVoices(Context c) {
+        java.util.LinkedHashSet<String> ids=new java.util.LinkedHashSet<>();
+        try {
+            String voice=new JSONObject(prefs(c).getString("renewal","{}")).optString("voice");
+            if(!voice.isEmpty()&&!"system".equals(voice))ids.add(voice);
+        } catch(Exception ignored){}
+        JSONArray events=read(c);long now=System.currentTimeMillis();
+        for(int i=0;i<events.length();i++){
+            JSONObject e=events.optJSONObject(i);if(e==null||e.optLong("at")<=now)continue;
+            String voice=e.optString("voice");
+            if(!voice.isEmpty()&&!"system".equals(voice))ids.add(voice);
+        }
+        JSONArray result=new JSONArray();for(String id:ids)result.put(id);
+        return result;
+    }
+    static JSONArray missingVoices(Context c,JSONArray voices) {
+        JSONArray missing=new JSONArray();
+        for(int i=0;i<voices.length();i++){
+            String voice=voices.optString(i);
+            if(!RihabAdhanService.available(c,voice))missing.put(voice);
+        }
+        return missing;
+    }
     static int futureCount(Context c) {
-        if(!permitted(c)||!zone().equals(prefs(c).getString("zone","")))return 0;
+        if(needsLocationRefresh(c)||!permitted(c)||!zone().equals(prefs(c).getString("zone","")))return 0;
         int count=0; long now=System.currentTimeMillis(); JSONArray events=read(c);
-        for(int i=0;i<events.length();i++){JSONObject e=events.optJSONObject(i);if(e!=null&&e.optLong("at")>now)count++;}
+        for(int i=0;i<events.length();i++){JSONObject e=events.optJSONObject(i);if(e!=null&&e.optLong("at")>now&&("system".equals(e.optString("voice"))||RihabAdhanService.available(c,e.optString("voice"))))count++;}
         return count;
     }
     static void restore(Context c) {
