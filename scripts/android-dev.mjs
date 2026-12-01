@@ -10,6 +10,7 @@
  */
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { validateReleaseConfig, validateReleaseEnvironment } from "./android-release-utils.mjs";
+import { addAdhanServiceManifest, installAdhanService } from "./android-adhan-service.mjs";
 import { installAndroidAdhanAudio } from "./android-adhan-audio.mjs";
 import { installAndroidCompass } from "./android-compass.mjs";
 import { enableAdaptiveAndroidOrientation } from "./android-orientation.mjs";
@@ -86,6 +87,7 @@ if (!buildRelease && existsSync(nativeGradle)) {
 run("bunx", ["cap", "sync", "android"]);
 installAndroidCompass();
 installAndroidAdhanAudio();
+installAdhanService();
 // Third-party notification plugins may inject exact alarm permissions into
 // the app manifest BEFORE Gradle's library manifest merger. Re-apply explicit
 // tools:node="remove" rules even if the permission was already present.
@@ -100,6 +102,7 @@ for (const permission of ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]) {
   }
 }
 // Never allow a portrait lock: respect system auto-rotate for phones/tablets.
+manifest = addAdhanServiceManifest(manifest);
 manifest = enableAdaptiveAndroidOrientation(manifest);
 writeFileSync(manifestFile, manifest);
 // Capacitor regenerates native icons every sync; restore the authentic logo.
