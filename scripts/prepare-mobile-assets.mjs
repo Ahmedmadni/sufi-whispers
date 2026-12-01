@@ -1,3 +1,4 @@
+import { prepareAdhanAudio } from "./prepare-adhan-audio.mjs";
 /**
  * Prepare a fully local Android content package.
  * No asset failure may silently degrade a Quran/reading release.
@@ -50,6 +51,7 @@ mkdirSync(assetsDir, { recursive: true });
 
 // Keep source public resources, including the /book.pdf catalog entry.
 cpSync(join(root, "public"), output, { recursive: true, force: true });
+await prepareAdhanAudio(join(output, "audio", "adhan"));
 
 // Fail closed: the audio-capable Android and Windows bundles must include both owner recordings.
 const wirdAudio = [

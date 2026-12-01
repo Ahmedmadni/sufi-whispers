@@ -1,0 +1,24 @@
+[
+  {
+    "id": "beautiful",
+    "title": "الأذان — التسجيل الأول",
+    "author": "Adam-synagda",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg",
+    "sha1": "a1fa4fd942401922c5c3301816384aae86956522",
+    "bytes": 1229032
+  },
+  {
+    "id": "azan",
+    "title": "الأذان — التسجيل الثاني",
+    "author": "Andrewler",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Azan.ogg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Azan.ogg",
+    "sha1": "ada13592b01c12b0128af40035ed7a803e08b563",
+    "bytes": 1473809
+  }
+]

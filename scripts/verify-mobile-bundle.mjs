@@ -1,3 +1,4 @@
+import { verifyAdhanAudio } from "./prepare-adhan-audio.mjs";
 /**
  * Check built Capacitor web assets for missing/offline resources.
  * Call only after vite build; catches "APK opens but Quran is empty" failures.
@@ -20,6 +21,7 @@ for (const recording of [
   }
 }
 console.log("Verified both original Wird audio recordings bundled for offline playback.");
+verifyAdhanAudio(join(dist,"audio","adhan"));
 const required = [
   join(dist, "index.html"),
   join(dist, "book.pdf"),
