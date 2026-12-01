@@ -1,0 +1,67 @@
+import {useEffect,useState} from "react";
+import {Bell,Clock} from "lucide-react";
+import {calculatePrayerTimes,civilDate,PRAYERS,PRAYER_LABELS,prayerClock,type Prayer,type Method,type PrayerOptions} from "@/lib/prayer-times";
+import {cancelPrayerNotices,pendingPrayerCount,prayerNative,prayerNoticePlan,replacePrayerNotices} from "@/lib/prayer-notifications";
+import type {Coordinates} from "@/lib/visit-tools";
+const control="min-h-12 w-full rounded-xl border border-gold/30 bg-background px-3 py-2 text-foreground";
+const action="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold/40 px-4 py-2 text-gold-soft hover:bg-gold/10";
+const cities=[
+ {name:"القاهرة",latitude:30.0444,longitude:31.2357,zone:"Africa/Cairo",method:"egypt"},
+ {name:"بني سويف",latitude:29.0661,longitude:31.0994,zone:"Africa/Cairo",method:"egypt"},
+ {name:"الإسكندرية",latitude:31.2001,longitude:29.9187,zone:"Africa/Cairo",method:"egypt"},
+ {name:"الرياض",latitude:24.7136,longitude:46.6753,zone:"Asia/Riyadh",method:"umm-al-qura"},
+ {name:"مكة المكرمة",latitude:21.3891,longitude:39.8579,zone:"Asia/Riyadh",method:"umm-al-qura"},
+ {name:"المدينة المنورة",latitude:24.4672,longitude:39.6111,zone:"Asia/Riyadh",method:"umm-al-qura"},
+] as const;
+export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePoint:(p:Coordinates,name:string)=>void}){
+ const [method,setMethod]=useState<Method>("egypt"),[shadow,setShadow]=useState<1|2>(1),[ramadan,setRamadan]=useState(false);
+ const [zone,setZone]=useState("device"),[now,setNow]=useState<Date|null>(null),[deviceZone,setDeviceZone]=useState("UTC");
+ const [enabled,setEnabled]=useState<Prayer[]>([...PRAYERS]),[count,setCount]=useState(0),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[nativeAvailable,setNativeAvailable]=useState(false);
+ useEffect(()=>{
+   setDeviceZone(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC");
+   setNow(new Date());
+   const timer=window.setInterval(()=>setNow(new Date()),30000);
+   const native=prayerNative();setNativeAvailable(!!native);
+   if(native)void pendingPrayerCount(native).then(setCount).catch(()=>setMessage("تعذر قراءة حالة التنبيهات."));
+   return()=>window.clearInterval(timer);
+ },[]);
+ const options:PrayerOptions={method,shadow,ramadan,zone:zone==="device"?deviceZone:zone};
+ const day=now?civilDate(now,options.zone):"";
+ let times:ReturnType<typeof calculatePrayerTimes>|null=null;
+ try{if(point&&day)times=calculatePrayerTimes(day,point,options);}catch{/* Invalid location/time zone is shown explicitly below. */}
+ const next=times&&now?PRAYERS.find(p=>times?.[p]&&times[p]!.getTime()>now.getTime()):undefined;
+ async function schedule(){
+   const native=prayerNative();if(!native||!point)return;
+   setBusy(true);setMessage("");
+   try{await replacePrayerNotices(native,prayerNoticePlan(point,options,enabled));setMessage("تمت جدولة التنبيهات للأيام السبعة بدءًا من اليوم. قد يؤخر Android التنبيه بسبب البطارية.");}
+   catch(e){setMessage(e instanceof Error?e.message:"تعذرت الجدولة.");}
+   finally{try{setCount(await pendingPrayerCount(native));}catch{setMessage("تعذر تأكيد حالة التنبيهات.");}setBusy(false);}
+ }
+ async function cancel(){
+   const native=prayerNative();if(!native)return;
+   setBusy(true);try{await cancelPrayerNotices(native);setCount(await pendingPrayerCount(native));setMessage("أُلغيت تنبيهات الصلاة فقط.");}
+   catch{setMessage("تعذر إلغاء التنبيهات.");}finally{setBusy(false);}
+ }
+ return <section className="grid gap-4 md:grid-cols-2">
+  <div className="space-y-3 rounded-2xl border border-gold/20 bg-card p-4">
+   <h2 className="font-display text-lg text-gold-soft">إعدادات المواقيت</h2>
+   <label className="block text-sm">مدينة تقريبية<select className={control} defaultValue="" onChange={e=>{const c=cities.find(x=>x.name===e.target.value);if(c){choosePoint(c,"مركز "+c.name+" (تقريبي)");setZone(c.zone);setMethod(c.method);}}}><option value="">اختر مدينة أو استخدم الموقع أعلاه</option>{cities.map(c=><option key={c.name}>{c.name}</option>)}</select></label>
+   <label className="block text-sm">طريقة الحساب<select className={control} value={method} onChange={e=>setMethod(e.target.value as Method)}><option value="egypt">الهيئة المصرية العامة للمساحة (تقريبي)</option><option value="umm-al-qura">أم القرى (تقريبي)</option><option value="mwl">رابطة العالم الإسلامي (تقريبي)</option></select></label>
+   <label className="block text-sm">المنطقة الزمنية<select className={control} value={zone} onChange={e=>setZone(e.target.value)}><option value="device">توقيت الجهاز ({deviceZone})</option><option value="Africa/Cairo">مصر</option><option value="Asia/Riyadh">السعودية</option></select></label>
+   <label className="block text-sm">حساب العصر<select className={control} value={shadow} onChange={e=>setShadow(e.target.value==="2"?2:1)}><option value="1">الجمهور (ظل المثل)</option><option value="2">الحنفي (ظل المثلين)</option></select></label>
+   {method==="umm-al-qura"&&<label className="flex gap-2 items-center min-h-11"><input type="checkbox" checked={ramadan} onChange={e=>setRamadan(e.target.checked)}/> رمضان: العشاء بعد المغرب بـ١٢٠ دقيقة (تحديد يدوي)</label>}
+   <p className="text-xs text-muted-foreground">هذه مواقيت فلكية تقديرية وليست جدولًا رسميًا. تحقق من تقويم المسجد المحلي؛ لا نقدّر مواقيت الشفق غير المتاحة في المناطق القطبية.</p>
+  </div>
+  <div className="space-y-3 rounded-2xl border border-gold/20 p-4">
+   <h2 className="font-display text-lg text-gold-soft flex gap-2 items-center"><Clock size={20}/> مواقيت اليوم <span className="text-sm" dir="ltr">{day}</span></h2>
+   {!times?<p role="status">{point?"تعذر الحساب لهذا الموقع والتوقيت.":"حدد موقعك أو اختر مدينة."}</p>:<div className="divide-y divide-gold/15">{(["fajr","sunrise","dhuhr","asr","maghrib","isha"] as const).map(p=><div key={p} className={"flex justify-between items-center py-3 "+(next===p?"text-gold-soft font-semibold":"")}><span>{PRAYER_LABELS[p]} {next===p&&"· التالية"}</span><span dir="ltr">{prayerClock(times[p],options.zone)}</span></div>)}</div>}
+  </div>
+  <div className="md:col-span-2 rounded-2xl border border-gold/20 p-4 space-y-3">
+   <h2 className="font-display text-lg text-gold-soft flex gap-2 items-center"><Bell size={20}/> تنبيهات الصلاة</h2>
+   <div className="flex flex-wrap gap-3">{PRAYERS.map(p=><label key={p} className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={enabled.includes(p)} onChange={e=>setEnabled(old=>e.target.checked?[...old,p]:old.filter(x=>x!==p))}/>{PRAYER_LABELS[p]}</label>)}</div>
+   <p className="text-sm text-muted-foreground">الجدولة متاحة في Android لمدة سبعة أيام فقط. أعد الجدولة عند السفر أو تغيير الإعدادات أو انتهاء المدة. لا تُحفظ إحداثياتك؛ الإشعارات تستخدم صوت النظام حاليًا، وليس تسجيل الأذان الكامل.</p>
+   {nativeAvailable?<><p className="text-sm">التنبيهات المجدولة: {count}</p><div className="flex flex-wrap gap-2"><button className={action} disabled={busy||!times||!enabled.length} onClick={()=>void schedule()}>جدولة / تحديث التنبيهات</button><button className={action} disabled={busy} onClick={()=>void cancel()}>إلغاء تنبيهات الصلاة</button></div></>:<p className="text-sm">افتح نسخة Android لتفعيل التنبيهات المحلية.</p>}
+   {message&&<p role="status" className="text-sm">{message}</p>}
+  </div>
+ </section>;
+}

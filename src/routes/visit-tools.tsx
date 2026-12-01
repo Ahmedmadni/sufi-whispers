@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Compass, MapPin, Navigation, LocateFixed } from "lucide-react";
+import { Compass, MapPin, Navigation, LocateFixed, Clock } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
+import { PrayerTools } from "@/components/PrayerTools";
 import { SiteFooter } from "@/components/SiteFooter";
 import { isNativeAndroid, nativeCompass, usableHeading } from "@/lib/native-compass";
 import { visitPlaces } from "@/data/visit-places";
@@ -21,7 +22,7 @@ const cities = [
 ];
 
 function VisitTools() {
-  const [tab, setTab] = useState<"visit" | "qibla">("visit");
+  const [tab, setTab] = useState<"visit" | "qibla" | "prayer">("visit");
   const [region, setRegion] = useState("");
   const [query, setQuery] = useState("");
   const [point, setPoint] = useState<Coordinates | null>(null);
@@ -112,17 +113,18 @@ function VisitTools() {
   return <div className="min-h-screen flex flex-col" dir="rtl">
     <SiteHeader />
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-10 space-y-5 font-body">
-      <h1 className="font-display text-2xl text-gold-soft">الزيارة والقبلة</h1>
-      <div className="grid grid-cols-2 gap-2">
+      <h1 className="font-display text-2xl text-gold-soft">الزيارة والقبلة والصلاة</h1>
+      <div className="grid grid-cols-3 gap-2">
         <button className={action} aria-pressed={tab === "visit"} onClick={() => {setTab("visit");setSensorEnabled(false);setHeading(null);}}><MapPin size={20}/> زيارة آل البيت</button>
-        <button className={action} aria-pressed={tab === "qibla"} onClick={() => setTab("qibla")}><Compass size={20}/> بوصلة القبلة</button>
+        <button className={action} aria-pressed={tab === "qibla"} onClick={() => setTab("qibla")}><Compass size={20}/> القبلة</button>
+        <button className={action} aria-pressed={tab === "prayer"} onClick={() => {setTab("prayer");setSensorEnabled(false);setHeading(null);}}><Clock size={20}/> الصلاة</button>
       </div>
       <section className="space-y-2 rounded-2xl border border-gold/20 p-4">
         <button className={action} disabled={busy} onClick={locate}><LocateFixed size={18}/>{busy ? "جارٍ تحديد الموقع…" : "استخدم موقعي الحالي"}</button>
         {positionLabel && <p className="text-sm text-muted-foreground">{positionLabel} — لا يُحفظ الموقع داخل التطبيق.</p>}
         {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
       </section>
-      {tab === "visit" ? <section className="space-y-4">
+      {tab === "prayer" ? <PrayerTools point={point} choosePoint={(p,name)=>{setPoint(p);setPositionLabel(name);setMessage("");}}/> : tab === "visit" ? <section className="space-y-4">
         <p className="text-sm text-muted-foreground">دليل مصري أولي للمساجد والمقامات المعروفة بأسمائها المتداولة. تحقق من نتيجة الخرائط ومواعيد الزيارة قبل التوجه.</p>
         <div className="grid gap-2 sm:grid-cols-2">
           <input aria-label="البحث عن مقام" className={control} placeholder="ابحث عن اسم أو منطقة" value={query} onChange={e => setQuery(e.target.value)} />

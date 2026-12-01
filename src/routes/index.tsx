@@ -118,7 +118,7 @@ function HomePage() {
       <section dir="rtl" className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6">
         <Link to="/visit-tools" className="flex min-h-14 items-center gap-3 rounded-2xl border border-gold/25 bg-card p-3 font-body text-gold-soft hover:border-gold/60">
           <Compass className="h-6 w-6 shrink-0" aria-hidden="true" />
-          <span><span className="block font-display">زيارة آل البيت وبوصلة القبلة</span><span className="block text-xs text-muted-foreground">دليل المقامات واتجاه الكعبة</span></span>
+          <span><span className="block font-display">زيارة آل البيت والقبلة والصلاة</span><span className="block text-xs text-muted-foreground">دليل المقامات واتجاه الكعبة ومواقيت الصلاة</span></span>
         </Link>
       </section>
 
