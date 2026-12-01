@@ -18,7 +18,7 @@ export function addAdhanServiceManifest(xml){
 }
 export function installAdhanService(){
  const directory=resolve("android/app/src/main/java/com/rihabalkhaliliyya/app");
- for(const name of ["RihabAdhanService.java","RihabAdhanPlugin.java","RihabAdhanAlarms.java","RihabAdhanAlarmReceiver.java","RihabSolarTimes.java","RihabAdhanRenewal.java"])copyFileSync(resolve("scripts/native/android",name),resolve(directory,name));
+ for(const name of ["RihabAdhanService.java","RihabAdhanPlugin.java","RihabAdhanAlarms.java","RihabAdhanAlarmReceiver.java","RihabSolarTimes.java","RihabAdhanRenewal.java","RihabRadioAdhan.java"])copyFileSync(resolve("scripts/native/android",name),resolve(directory,name));
  const activity=resolve(directory,"MainActivity.java");
  writeFileSync(activity,registerAdhanActivity(readFileSync(activity,"utf8")));
 }
