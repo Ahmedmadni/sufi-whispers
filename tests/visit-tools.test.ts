@@ -26,8 +26,10 @@ describe("visit and Qibla", () => {
 });
 
 test("expanded sourced directory, distance ordering and no invented missing coordinates",()=>{
- expect(visitPlaces.length).toBe(12);
- expect(new Set(visitPlaces.map(p=>p.governorate)).size).toBe(8);
+ expect(visitPlaces.length).toBe(15);
+ expect(new Set(visitPlaces.map(p=>p.governorate)).size).toBe(11);
+ expect(visitPlaces.filter(p=>p.country==="السعودية").map(p=>p.id)).toEqual(["baqi","malaa","ibn-abbas"]);
+ expect(visitPlaces.filter(p=>p.country==="مصر")).toHaveLength(12);
  const point={latitude:31.20556,longitude:29.88222};
  const ranked=rankVisitPlaces(visitPlaces,point,true);
  expect(ranked[0].place.id).toBe("mursi");
@@ -35,5 +37,5 @@ test("expanded sourced directory, distance ordering and no invented missing coor
  expect(ranked.at(-1)?.distance).toBeNull();
  expect(rankVisitPlaces(visitPlaces,null,true).map(r=>r.place.id)).toEqual(visitPlaces.map(p=>p.id));
  expect(distanceKm({latitude:0,longitude:0},{latitude:0,longitude:1})).toBeCloseTo(111.195,1);
- for(const p of visitPlaces){expect(new URL(p.source).protocol).toBe("https:");if(p.coordinates){expect(validCoordinates(p.coordinates)).toBe(true);expect(p.coordinateSource).toBeDefined();}}
+ for(const p of visitPlaces){expect(new URL(p.source).protocol).toBe("https:");expect(["مصر","السعودية"]).toContain(p.country);expect(p.destination).toMatch(/(مصر|المملكة العربية السعودية)$/);if(p.coordinates){expect(validCoordinates(p.coordinates)).toBe(true);expect(p.coordinateSource).toBeDefined();}}
 });
