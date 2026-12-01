@@ -35,3 +35,12 @@ test("timezone change pauses continuous renewal without losing consent/config, r
  expect(plugin).toContain('result.put("needsLocationRefresh",RihabAdhanAlarms.needsLocationRefresh(getContext()))');
  expect(ui).toContain("أُوقفت الجدولة تلقائيًا بعد تغيير المنطقة الزمنية");
 });
+
+test("timezone guard is valid Java source and UI selection is not overwritten by status polling",()=>{
+ const alarms=readFileSync("scripts/native/android/RihabAdhanAlarms.java","utf8");
+ const ui=readFileSync("src/components/PrayerTools.tsx","utf8");
+ expect(alarms).toMatch(/if\(needsLocationRefresh\(c\)\)return;\s+if\(!zone/);
+ expect(alarms).not.toContain(String.raw`\\n        if(!zone()`);
+ expect(ui).not.toContain("setContinuousExact(!!s.continuous)");
+ expect(ui).toContain("needsLocationRefresh");
+});
