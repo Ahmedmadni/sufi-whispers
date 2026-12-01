@@ -46,7 +46,7 @@ try {
     await page.locator('a[href*="books/"]').first().waitFor({ timeout: 30000 });
     for (const book of BOOKS) {
       consoleErrors.length = 0;
-      const link = page.locator('a[href$="/books/' + book + '"]').first();
+      // Prefer the explicit text CTA, not the lazy-loaded cover image. The cover's\n      // image decode can temporarily intercept pointer events in Chromium.\n      const link = page.locator('a[href$="/books/' + book + '"]').last();
       await link.click({ timeout: 30000 });
       await page.waitForTimeout(3800);
       const state = await page.evaluate(() => ({

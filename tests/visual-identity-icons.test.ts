@@ -78,7 +78,8 @@ describe("Rihab app visual identity v2", () => {
     const style = read("src/rihab-identity.css");
     expect(lib).toContain("rihab-library-search__icon");
     expect(lib).toContain("rihab-library-search__count");
-    expect(lib).toContain("rihab-book-tile__action");
+    expect(lib).toContain("library-book-card__cta");
+    expect(lib).toContain("library-book-card__cover");
     expect(lib).toContain('aria-label="البحث في الكتب"');
     expect(lib).toContain("<BookCover");
     // The approved Bento shortcuts now live in the dedicated LuxuryHome component;
