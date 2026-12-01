@@ -29,8 +29,7 @@ BLOCKED_PERMISSIONS = frozenset({
     "android.permission.ANSWER_PHONE_CALLS",
     "android.permission.RECORD_AUDIO",
     "android.permission.CAMERA",
-    "android.permission.ACCESS_FINE_LOCATION",
-    "android.permission.ACCESS_COARSE_LOCATION",
+    "android.permission.ACCESS_BACKGROUND_LOCATION",
     "android.permission.READ_MEDIA_IMAGES",
     "android.permission.READ_MEDIA_VIDEO",
     "android.permission.MANAGE_EXTERNAL_STORAGE",
@@ -45,6 +44,9 @@ BLOCKED_PERMISSIONS = frozenset({
 })
 PACKAGE_NAME = "com.rihabalkhaliliyya.app"
 ALLOWED_PERMISSIONS = frozenset({
+    # Foreground-only, explicit opt-in for Qibla and visits.
+    "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.ACCESS_COARSE_LOCATION",
     "android.permission.INTERNET",
     "android.permission.ACCESS_NETWORK_STATE",
     "android.permission.POST_NOTIFICATIONS",

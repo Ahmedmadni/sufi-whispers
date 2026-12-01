@@ -43,6 +43,12 @@ class ApkSecurityAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unapproved permission"):
             audit.check_report(approved + ["android.permission.READ_CALENDAR"], METADATA, "", GOOD_CERT, "release")
 
+    def test_foreground_location_allowed_background_location_blocked(self):
+        approved = PERMISSIONS + ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"]
+        self.assertEqual(audit.check_report(approved, METADATA, "", GOOD_CERT, "release")["status"], "PASS")
+        with self.assertRaisesRegex(ValueError, "high-risk permissions"):
+            audit.check_report(approved + ["android.permission.ACCESS_BACKGROUND_LOCATION"], METADATA, "", GOOD_CERT, "release")
+
     def test_refuses_sensitive_side_loaded_permissions(self):
         for permission in sorted(audit.BLOCKED_PERMISSIONS):
             with self.subTest(permission=permission):

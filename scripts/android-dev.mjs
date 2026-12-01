@@ -59,6 +59,10 @@ const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 if (pkg.dependencies?.["@capacitor/local-notifications"] !== NOTIFICATIONS_VERSION) {
   run("bun", ["add", "--exact", `@capacitor/local-notifications@${NOTIFICATIONS_VERSION}`]);
 }
+const GEOLOCATION_VERSION = "8.2.5";
+if (pkg.dependencies?.["@capacitor/geolocation"] !== GEOLOCATION_VERSION) {
+  run("bun", ["add", "--exact", `@capacitor/geolocation@${GEOLOCATION_VERSION}`]);
+}
 run("bun", ["run", "mobile:build"]);
 if (!existsSync(resolve("dist-mobile/index.html"))) {
   throw new Error("Static Android web bundle is missing");
@@ -85,6 +89,12 @@ run("bunx", ["cap", "sync", "android"]);
 const manifestFile = resolve("android/app/src/main/AndroidManifest.xml");
 let manifest = readFileSync(manifestFile, "utf8");
 manifest = enforceInexactAndroidReminders(manifest);
+for (const permission of ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]) {
+  const name = "android.permission." + permission;
+  if (!manifest.includes('android:name="' + name + '"')) {
+    manifest = manifest.replace(/<manifest\b[^>]*>/, tag => tag + '\n  <uses-permission android:name="' + name + '" />');
+  }
+}
 // Never allow a portrait lock: respect system auto-rotate for phones/tablets.
 manifest = enableAdaptiveAndroidOrientation(manifest);
 writeFileSync(manifestFile, manifest);
