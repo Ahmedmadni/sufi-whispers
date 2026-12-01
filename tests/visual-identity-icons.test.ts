@@ -74,13 +74,19 @@ describe("Rihab app visual identity v2", () => {
   test("clearer library search and book entry cards preserve real covers", () => {
     const lib = read("src/routes/library.tsx");
     const home = read("src/routes/index.tsx");
+    const luxuryHome = read("src/components/LuxuryHome.tsx");
     const style = read("src/rihab-identity.css");
     expect(lib).toContain("rihab-library-search__icon");
     expect(lib).toContain("rihab-library-search__count");
     expect(lib).toContain("rihab-book-tile__action");
     expect(lib).toContain('aria-label="البحث في الكتب"');
     expect(lib).toContain("<BookCover");
-    expect(home).toContain("rihab-shortcut-card__icon");
+    // The approved Bento shortcuts now live in the dedicated LuxuryHome component;
+    // keep checking the new component instead of the previous inline-grid class.
+    expect(luxuryHome).toContain('className="luxury-tile luxury-shortcut"');
+    for (const destination of ['to="/quran/printed"', 'to="/dhikr"', 'to="/library"', 'to="/visit-tools"']) {
+      expect(luxuryHome).toContain(destination);
+    }
     expect(home).toContain("rihab-book-tile");
     expect(style).toContain("min-height: 58px");
     expect(style).toContain(".reader-floating-index");

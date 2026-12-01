@@ -34,7 +34,7 @@ export function ResumeBar() {
   if (!quran && !book) return null;
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-3 sm:px-6 pt-4" dir="rtl">
+    <div className="luxury-resume mx-auto w-full max-w-5xl px-3 sm:px-6 pt-4" dir="rtl">
       <div className="glass rounded-xl px-3 py-2.5 flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-body text-muted-foreground">
           <Bookmark className="w-3.5 h-3.5 text-gold-soft" />

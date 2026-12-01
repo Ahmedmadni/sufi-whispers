@@ -13,6 +13,7 @@ import "./mobile.css";
 import "../src/ios-refinements.css";
 import "../src/rihab-daylight.css";
 import "../src/rihab-identity.css";
+import "../src/rihab-luxury-glass.css";
 
 // Native-only responsive layout rules must never change the Lovable web preview.
 document.documentElement.classList.add("rihab-android");

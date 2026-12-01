@@ -1,11 +1,11 @@
 import { lazy, Suspense } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
-import { BookOpen, Feather, BookMarked, BookHeart, Compass } from "lucide-react";
+import { BookOpen, Feather } from "lucide-react";
 import { FacebookGroupIcon } from "@/components/FacebookGroupIcon";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { ResumeBar } from "@/components/ResumeBar";
+import { LuxuryHome } from "@/components/LuxuryHome";
 import { DhikrCard } from "@/components/DhikrCard";
 import { HomeHero } from "@/components/HomeHero";
 import { BookCover } from "@/components/BookCover";
@@ -70,83 +70,20 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-const QUICK_LINKS = [
-  {
-    to: "/quran" as const,
-    icon: BookMarked,
-    title: "المصحف الشريف",
-    text: "برواية حفص عن عاصم، بخطّ مجمع الملك فهد، مقسّمًا على صفحات المصحف.",
-  },
-  {
-    to: "/library" as const,
-    icon: BookOpen,
-    title: "المكتبة",
-    text: "كتب الطريق الخليلي كاملة للقراءة على الهاتف مع حفظ موضع القراءة.",
-  },
-  {
-    to: "/shaykh" as const,
-    icon: Feather,
-    title: "نبذة عن الشيخ",
-    text: "تعريف بشيخ الجمعية ومنهجه في التربية والسلوك وآثاره العلمية.",
-  },
-  {
-    to: "/books/$bookId" as const,
-    params: { bookId: "ward" },
-    icon: BookHeart,
-    title: "الأوراد والأذكار",
-    text: "ورد الاستغفار وأوراد الطريق مع تنقّل سريع بين الأبواب.",
-  },
-];
-
 function HomePage() {
   const reducedMotion = useReducedMotion();
   const featured = books.slice(0, 4);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col rihab-luxury-page">
       <SiteHeader />
 
-      {/* ============ HERO ============ */}
-      <HomeHero />
-
-      {/* ============ RESUME ============ */}
-      <ResumeBar />
-
-      {/* ============ WIRD OF THE HOUR ============ */}
+      <LuxuryHome />
       <DhikrCard />
-
-      <section dir="rtl" className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6">
-        <Link to="/visit-tools" className="flex min-h-14 items-center gap-3 rounded-2xl border border-gold/25 bg-card p-3 font-body text-gold-soft hover:border-gold/60">
-          <Compass className="h-6 w-6 shrink-0" aria-hidden="true" />
-          <span><span className="block font-display">زيارة آل البيت والقبلة والصلاة</span><span className="block text-xs text-muted-foreground">دليل المقامات واتجاه الكعبة ومواقيت الصلاة</span></span>
-        </Link>
-      </section>
-
-
-
-      {/* ============ QUICK ACCESS ============ */}
-      {import.meta.env.VITE_MOBILE !== "true" && <section className="rihab-section w-full border-y border-gold/15 bg-secondary/15 py-8 sm:py-12" dir="rtl">
-        <div className="mx-auto grid w-full max-w-5xl grid-cols-2 gap-x-5 gap-y-6 px-4 sm:grid-cols-4 sm:gap-7 sm:px-6">
-          {QUICK_LINKS.map(({ to, params, icon: Icon, title, text }) => (
-            <Link
-              key={title}
-              to={to}
-              {...(params ? { params } : {})}
-              className="rihab-shortcut-card group rounded-2xl border border-gold/15 bg-background/25 p-4 text-right transition-[border-color,background-color,transform] hover:border-gold/50 hover:bg-gold/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-            >
-              <span className="rihab-shortcut-card__icon" aria-hidden="true">
-                <Icon className="h-[22px] w-[22px]" strokeWidth={2.15} />
-              </span>
-              <span className="mt-3 block font-display text-base text-gold-soft sm:text-lg">
-                {title}
-              </span>
-              <p className="mt-1.5 text-xs sm:text-sm text-muted-foreground font-body leading-6 sm:leading-7">
-                {text}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </section>}
+      <details className="luxury-association-details">
+        <summary>عن الجمعية الخليلية وشيخ الطريق</summary>
+        <HomeHero />
+      </details>
 
       {/* ============ FEATURED BOOKS ============ */}
       <section className="rihab-section relative mx-auto w-full max-w-5xl px-4 sm:px-6 py-10 sm:py-16" dir="rtl">
