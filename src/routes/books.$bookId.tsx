@@ -84,7 +84,7 @@ function BookPage() {
   }, []);
 
   return (
-    <div className="book-reading-page flex flex-col">
+    <div className="book-reading-page flex flex-col rihab-book-page">
       <SiteHeader />
       <section className="book-reading-content flex-1 w-full min-w-0 max-w-none mx-auto">
         {mounted ? (
