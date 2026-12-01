@@ -22,3 +22,16 @@ test("renewal retains due Fajr and rejects stale slot broadcasts / clock rollbac
  expect(alarms).toContain('putLong("delivered_"+id,consumedAt)');
  expect(alarms).toContain('e.getLong("at")>delivered(c,id)');
 });
+
+test("timezone change pauses continuous renewal without losing consent/config, requires fresh confirmation",()=>{
+ const alarms=readFileSync("scripts/native/android/RihabAdhanAlarms.java","utf8");
+ const receiver=readFileSync("scripts/native/android/RihabAdhanAlarmReceiver.java","utf8");
+ const plugin=readFileSync("scripts/native/android/RihabAdhanPlugin.java","utf8");
+ const ui=readFileSync("src/components/PrayerTools.tsx","utf8");
+ expect(alarms).toContain('putBoolean("needs_location_refresh",true)');
+ expect(alarms).toContain('if(needsLocationRefresh(c))return;');
+ expect(alarms).toContain('if(!continuous(c)){cancel(c);return;}');
+ expect(receiver).toContain('RihabAdhanAlarms.pauseForTimezoneChange(c)');
+ expect(plugin).toContain('result.put("needsLocationRefresh",RihabAdhanAlarms.needsLocationRefresh(getContext()))');
+ expect(ui).toContain("أُوقفت الجدولة تلقائيًا بعد تغيير المنطقة الزمنية");
+});

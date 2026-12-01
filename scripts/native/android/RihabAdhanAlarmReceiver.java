@@ -11,7 +11,7 @@ public class RihabAdhanAlarmReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context c,Intent intent) {
         String action=intent.getAction();
         try {
-            if(Intent.ACTION_TIMEZONE_CHANGED.equals(action)){RihabAdhanAlarms.cancel(c);return;}
+            if(Intent.ACTION_TIMEZONE_CHANGED.equals(action)){RihabAdhanAlarms.pauseForTimezoneChange(c);return;}
             if(Intent.ACTION_BOOT_COMPLETED.equals(action)||Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)||
                Intent.ACTION_TIME_CHANGED.equals(action)||AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED.equals(action)){
                 RihabAdhanAlarms.restore(c);return; // never start media from boot

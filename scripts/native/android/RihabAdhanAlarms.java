@@ -29,6 +29,14 @@ final class RihabAdhanAlarms {
     private static long delivered(Context c,int id){return prefs(c).getLong("delivered_"+id,Long.MIN_VALUE);}
     private static PendingIntent maintenance(Context c,int flag){return PendingIntent.getBroadcast(c,MAINTENANCE,new Intent(c,RihabAdhanAlarmReceiver.class).setAction(MAINTAIN),flag|PendingIntent.FLAG_IMMUTABLE);}
     static boolean continuous(Context c){return prefs(c).contains("renewal");}
+    static boolean needsLocationRefresh(Context c){return prefs(c).getBoolean("needs_location_refresh",false);}
+    static void pauseForTimezoneChange(Context c){
+        if(!continuous(c)){cancel(c);return;}
+        SharedPreferences.Editor editor=prefs(c).edit().remove("events").putBoolean("needs_location_refresh",true);
+        if(!editor.commit())throw new IllegalStateException("Cannot pause schedule safely");
+        PendingIntent m=maintenance(c,PendingIntent.FLAG_NO_CREATE);if(m!=null){manager(c).cancel(m);m.cancel();}
+        for(int id=FIRST;id<FIRST+COUNT;id++){PendingIntent p=pending(c,id,PendingIntent.FLAG_NO_CREATE);if(p!=null){manager(c).cancel(p);p.cancel();}}
+    }
     static void cancel(Context c) {
         if (!prefs(c).edit().clear().commit()) throw new IllegalStateException("Cannot clear alarm settings");
         PendingIntent m=maintenance(c,PendingIntent.FLAG_NO_CREATE);if(m!=null){manager(c).cancel(m);m.cancel();}
@@ -74,7 +82,7 @@ final class RihabAdhanAlarms {
         return count;
     }
     static void restore(Context c) {
-        if(!zone().equals(prefs(c).getString("zone",""))){cancel(c);return;}
+        if(needsLocationRefresh(c))return;\n        if(!zone().equals(prefs(c).getString("zone",""))){pauseForTimezoneChange(c);return;}
         if(!permitted(c))return;
         long now=System.currentTimeMillis(); JSONArray events=read(c);
         if(continuous(c)){

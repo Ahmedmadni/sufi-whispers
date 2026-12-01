@@ -34,6 +34,7 @@ public class RihabAdhanPlugin extends Plugin {
         result.put("allowed",RihabAdhanAlarms.permitted(getContext()));
         result.put("count",RihabAdhanAlarms.futureCount(getContext()));
         result.put("continuous",RihabAdhanAlarms.continuous(getContext()));
+        result.put("needsLocationRefresh",RihabAdhanAlarms.needsLocationRefresh(getContext()));
         call.resolve(result);
     }
     @PluginMethod public void openAlarmSettings(PluginCall call) {
