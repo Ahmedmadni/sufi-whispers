@@ -5,6 +5,8 @@ import android.content.*;
 import android.content.pm.ServiceInfo;
 import android.media.*;
 import android.os.*;
+import java.io.FileInputStream;
+import java.io.IOException;
 
 /** One-shot local playback, explicit user action or approved exact alarm. */
 public class RihabAdhanService extends Service {
@@ -26,6 +28,9 @@ public class RihabAdhanService extends Service {
         if ("azan".equals(id)) return R.raw.rihab_adhan_azan;
         return 0;
     }
+    static boolean available(Context context,String id) {
+        return resource(id)!=0||RihabRadioAdhan.available(context,id);
+    }
     static void channel(Context context) {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel c = new NotificationChannel(CHANNEL, "مشغل الأذان", NotificationManager.IMPORTANCE_LOW);
@@ -46,7 +51,7 @@ public class RihabAdhanService extends Service {
         if (intent != null && STOP.equals(intent.getAction())) {
             finish("idle"); return START_NOT_STICKY;
         }
-        if (intent == null || !PLAY.equals(intent.getAction()) || resource(intent.getStringExtra("voice")) == 0) {
+        if (intent == null || !PLAY.equals(intent.getAction()) || !available(this,intent.getStringExtra("voice"))) {
             finish("idle"); return START_NOT_STICKY;
         }
         try {
@@ -71,7 +76,15 @@ public class RihabAdhanService extends Service {
                 held = audio.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
             } else held = audio.requestAudioFocus(listener, stream, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
             if (!held) { finish("interrupted"); return START_NOT_STICKY; }
-            player = MediaPlayer.create(this, resource(intent.getStringExtra("voice")), attrs, 0);
+            String voice=intent.getStringExtra("voice");
+            if(RihabRadioAdhan.known(voice)){
+                player=new MediaPlayer();
+                player.setAudioAttributes(attrs);
+                try(FileInputStream input=new FileInputStream(RihabRadioAdhan.file(this,voice))){
+                    player.setDataSource(input.getFD());
+                }
+                player.prepare();
+            }else player = MediaPlayer.create(this, resource(voice), attrs, 0);
             if (player == null) { finish("error"); return START_NOT_STICKY; }
             player.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
             player.setLooping(false);
@@ -79,7 +92,7 @@ public class RihabAdhanService extends Service {
             player.setOnErrorListener((p, what, extra) -> {finish("error");return true;});
             player.start();
             state = "playing";
-        } catch (RuntimeException error) { finish("error"); }
+        } catch (RuntimeException | IOException error) { finish("error"); }
         return START_NOT_STICKY;
     }
     private void releasePlayer() {
