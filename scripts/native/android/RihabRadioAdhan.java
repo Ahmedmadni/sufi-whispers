@@ -3,6 +3,7 @@ package com.rihabalkhaliliyya.app;
 import android.content.Context;
 import android.media.MediaExtractor;
 import android.media.MediaFormat;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.system.Os;
 import java.io.*;
@@ -42,6 +43,15 @@ final class RihabRadioAdhan {
     long duration=track.getLong(MediaFormat.KEY_DURATION);
     if(duration<20_000_000L||duration>600_000_000L)throw new IOException("Recording duration must be 20 seconds to 10 minutes");
    }finally{extractor.release();}
+   // A parseable header alone does not prove Android can open the recording.
+   // Validate the playback path without starting audio, on the import worker.
+   MediaPlayer probe=new MediaPlayer();
+   try(FileInputStream in=new FileInputStream(tmp)){
+    probe.setDataSource(in.getFD());
+    probe.prepare();
+    int duration=probe.getDuration();
+    if(duration<20_000||duration>600_000)throw new IOException("Unsupported playback duration");
+   }finally{probe.release();}
    return tmp;
   }catch(Exception e){tmp.delete();throw e;}
  }

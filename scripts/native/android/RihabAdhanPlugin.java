@@ -6,6 +6,9 @@ import androidx.activity.result.ActivityResult;
 import com.getcapacitor.annotation.ActivityCallback;
 import java.io.File;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import java.util.concurrent.atomic.AtomicBoolean;
 import android.net.Uri;
 import android.provider.Settings;
 import org.json.JSONArray;
@@ -15,6 +18,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 @CapacitorPlugin(name = "RihabAdhan")
 public class RihabAdhanPlugin extends Plugin {
+    private final AtomicBoolean importing=new AtomicBoolean(false);
+    private final Handler main=new Handler(Looper.getMainLooper());
     @PluginMethod public void play(PluginCall call) {
         String voice = call.getString("voice");
         if (!RihabAdhanService.available(getContext(),voice)) { call.reject("Unknown recording"); return; }
@@ -44,24 +49,27 @@ public class RihabAdhanPlugin extends Plugin {
         if(!Boolean.TRUE.equals(call.getBoolean("authorized"))||!RihabRadioAdhan.editable(getContext(),id)){
             call.reject("Confirm authorized audio and cancel any active schedule before importing");return;
         }
-        Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*");
-        startActivityForResult(call,pick,"radioAudioPicked");
+        if(!importing.compareAndSet(false,true)){call.reject("Another recording import is active");return;}
+        try{
+            Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*");
+            startActivityForResult(call,pick,"radioAudioPicked");
+        }catch(RuntimeException e){importing.set(false);call.reject("Cannot open audio picker");}
     }
     @ActivityCallback private void radioAudioPicked(PluginCall call,ActivityResult result){
-        if(call==null)return;
-        if(result.getResultCode()!=Activity.RESULT_OK||result.getData()==null){call.reject("Audio selection canceled");return;}
+        if(call==null){importing.set(false);return;}
+        if(result.getResultCode()!=Activity.RESULT_OK||result.getData()==null){importing.set(false);call.reject("Audio selection canceled");return;}
         String id=call.getString("id");Uri uri=result.getData().getData();Context c=getContext().getApplicationContext();
         new Thread(()->{
             File tmp=null;
             try{
                 tmp=RihabRadioAdhan.stage(c,uri);
                 final File staged=tmp;
-                getActivity().runOnUiThread(()->{
+                if(!main.post(()->{
                     try{RihabRadioAdhan.install(c,id,staged);call.resolve();}
                     catch(Exception e){call.reject("Cannot replace a scheduled recording");}
-                    finally{staged.delete();}
-                });
-            }catch(Exception e){if(tmp!=null)tmp.delete();call.reject("Choose an audio-only file up to 8 MiB, 20 seconds to 10 minutes");}
+                    finally{staged.delete();importing.set(false);}
+                }))throw new IllegalStateException("Main thread unavailable");
+            }catch(Exception e){if(tmp!=null)tmp.delete();importing.set(false);call.reject("Choose a playable audio-only file up to 8 MiB, 20 seconds to 10 minutes");}
         },"rihab-radio-import").start();
     }
     @PluginMethod public void removeRadioVoice(PluginCall call){

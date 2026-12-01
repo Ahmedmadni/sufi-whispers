@@ -1,6 +1,6 @@
 import {expect,test} from "bun:test";
 import {readFileSync} from "node:fs";
-import {RADIO_ADHAN,isRadioVoice} from "../src/lib/radio-adhan";
+import {RADIO_ADHAN,isRadioVoice,readRadioChoice,saveRadioChoice} from "../src/lib/radio-adhan";
 import {exactAdhanPlan} from "../src/lib/exact-adhan";
 import {validVoice} from "../src/lib/adhan-voices";
 test("three official Egyptian radio recordings, separate from distributed assets",()=>{
@@ -33,4 +33,25 @@ test("native local audio uses private no-backup files, scoped picker and bounded
  expect(service).toContain("RihabRadioAdhan.file(this,voice)");
  expect(alarms).toContain("RihabAdhanService.available(c,voice)");
  expect(storage).not.toContain("http://");
+});
+
+test("radio selection persists separately and rejects unknown ids",()=>{
+ let stored:string|null=null;
+ const storage={getItem:()=>stored,setItem:(_k:string,v:string)=>{stored=v;},removeItem:()=>{stored=null;}};
+ expect(readRadioChoice(storage)).toBe("");
+ saveRadioChoice(storage,"radio_minshawi");expect(readRadioChoice(storage)).toBe("radio_minshawi");
+ expect(()=>saveRadioChoice(storage,"../private")).toThrow();
+ expect(readRadioChoice(storage)).toBe("radio_minshawi");
+ saveRadioChoice(storage,"");expect(readRadioChoice(storage)).toBe("");
+ stored="invalid";expect(readRadioChoice(storage)).toBe("");
+});
+test("probe playback before atomic import, release resources and guard concurrent picker requests",()=>{
+ const storage=readFileSync("scripts/native/android/RihabRadioAdhan.java","utf8");
+ const plugin=readFileSync("scripts/native/android/RihabAdhanPlugin.java","utf8");
+ expect(storage).toContain("probe.prepare()");
+ expect(storage).toContain("finally{probe.release();}");
+ expect(storage).toContain("Os.rename(");
+ expect(plugin).toContain("importing.compareAndSet(false,true)");
+ expect(plugin).toContain("finally{staged.delete();importing.set(false);}");
+ expect(plugin).toContain("new Handler(Looper.getMainLooper())");
 });

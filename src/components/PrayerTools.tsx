@@ -1,5 +1,5 @@
 import {RadioAdhanLibrary} from "@/components/RadioAdhanLibrary";
-import {radioTitle} from "@/lib/radio-adhan";
+import {radioTitle,readRadioChoice,saveRadioChoice} from "@/lib/radio-adhan";
 import {nativeAdhan} from "@/lib/native-adhan";
 import {exactAdhan,exactAdhanPlan} from "@/lib/exact-adhan";
 import {useEffect,useState} from "react";
@@ -34,8 +34,13 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
  const [radioVoice,setRadioVoice]=useState("");
  const selectedSound=useRecording?voice:SYSTEM_SOUND;
  const fullVoice=radioVoice||voice;
+ function chooseRadioVoice(id:string){
+   setRadioVoice(id);
+   try{saveRadioChoice(localStorage,id);}catch{setMessage("تعذر حفظ اختيار التسجيل الإذاعي على الجهاز.");}
+ }
  useEffect(()=>{
    setVoice(readVoice(localStorage));
+   setRadioVoice(readRadioChoice(localStorage));
    setDeviceZone(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC");
    setNow(new Date());
    const saved=readRenewal(localStorage);
@@ -158,7 +163,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
    <label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={useRecording} disabled={busy} onChange={e=>setUseRecording(e.target.checked)}/> استخدام التسجيل المختار كصوت إشعار الصلاة</label><p className="text-xs text-muted-foreground">يتحكم Android في صوت القناة ومدتها ووضع عدم الإزعاج؛ ليس مضمونًا تشغيل الأذان كاملًا. يمكن تعديل القنوات من إعدادات الإشعارات.</p><div className="flex flex-wrap gap-2"><button className={action} disabled={busy} onClick={()=>void testSound()}>اختبار الصوت بعد ٣٠ ثانية</button><button className={action} disabled={busy} onClick={()=>void testSound(true)}>إلغاء الاختبار</button></div><p className="text-sm">التنبيهات المجدولة: {count}</p><div className="flex flex-wrap gap-2"><button className={action} disabled={busy||!times||!enabled.length} onClick={()=>void schedule()}>جدولة / تحديث التنبيهات</button><button className={action} disabled={busy} onClick={()=>void cancel()}>إلغاء تنبيهات الصلاة</button></div></>:<p className="text-sm">افتح نسخة Android لتفعيل التنبيهات المحلية.</p>}
    {message&&<p role="status" className="text-sm">{message}</p>}
   </div>
-  <AdhanVoicePicker voice={voice} onVoiceChange={id=>{setVoice(id);setRadioVoice("");}} disabled={busy} />
-  <RadioAdhanLibrary selected={radioVoice} onSelect={setRadioVoice} disabled={busy} />
+  <AdhanVoicePicker voice={voice} onVoiceChange={id=>{setVoice(id);chooseRadioVoice("");}} disabled={busy} />
+  <RadioAdhanLibrary selected={radioVoice} onSelect={chooseRadioVoice} disabled={busy} />
  </section>;
 }

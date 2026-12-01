@@ -3,8 +3,8 @@ import {RADIO_ADHAN} from "@/lib/radio-adhan";
 import {nativeAdhan} from "@/lib/native-adhan";
 const action="inline-flex min-h-11 items-center justify-center rounded-xl border border-gold/30 px-3 py-2 text-sm text-gold-soft";
 export function RadioAdhanLibrary({selected,onSelect,disabled=false}:{selected:string;onSelect:(id:string)=>void;disabled?:boolean}){
- const [native,setNative]=useState(false),[ids,setIds]=useState<string[]>([]),[authorized,setAuthorized]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
- useEffect(()=>{const bridge=nativeAdhan();if(!bridge)return;setNative(true);let mounted=true;void bridge.listRadioVoices().then(s=>{if(mounted)setIds(s.ids);}).catch(()=>{if(mounted)setMessage("استيراد التسجيلات يتطلب إصدار Android الداعم لهذه الميزة.");});return()=>{mounted=false;};},[]);
+ const [native,setNative]=useState(false),[ids,setIds]=useState<string[]>([]),[loaded,setLoaded]=useState(false),[authorized,setAuthorized]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
+ useEffect(()=>{const bridge=nativeAdhan();if(!bridge)return;setNative(true);let mounted=true;void bridge.listRadioVoices().then(s=>{if(mounted){setIds(s.ids);setLoaded(true);}}).catch(()=>{if(mounted)setMessage("استيراد التسجيلات يتطلب إصدار Android الداعم لهذه الميزة.");});return()=>{mounted=false;};},[]);
  async function run(kind:"import"|"remove"|"play"|"stop",id:string){
   const bridge=nativeAdhan();if(!bridge)return;
   setBusy(true);setMessage("");
@@ -13,9 +13,10 @@ export function RadioAdhanLibrary({selected,onSelect,disabled=false}:{selected:s
    else if(kind==="remove"){await bridge.removeRadioVoice({id});if(selected===id)onSelect("");}
    else if(kind==="play"){await bridge.play({voice:id});}
    else await bridge.stop();
-   setIds((await bridge.listRadioVoices()).ids);
+   setIds((await bridge.listRadioVoices()).ids);setLoaded(true);
    if(kind==="import")setMessage("حُفظ الملف محليًا. استمع إليه للتحقق من القارئ واكتمال الأذان قبل اعتماده.");
    if(kind==="remove")setMessage("أزيل الملف المحلي.");
+   if(kind==="import")setAuthorized(false);
   }catch{setMessage("تعذر تنفيذ العملية أو أُلغيت. أوقف التشغيل والجدولة قبل استبدال ملف مستخدم، واختر ملفًا صوتيًا صالحًا لا يتجاوز ٨ ميبيبايت (٢٠ ثانية إلى ١٠ دقائق).");}
   finally{setBusy(false);}
  }
@@ -23,6 +24,7 @@ export function RadioAdhanLibrary({selected,onSelect,disabled=false}:{selected:s
   <h2 className="font-display text-lg text-gold-soft">أصوات الإذاعة المصرية</h2>
   <p className="text-xs text-muted-foreground">روابط التسجيلات الأصلية المنشورة في إذاعة القرآن الكريم. الاستماع من المصدر يحتاج إلى الإنترنت. لا تتضمن حزمة التطبيق هذه الملفات؛ يمكنك إضافة نسخ مأذون بها على Android دون رفعها إلى أي خادم.</p>
   {native&&<label className="flex gap-2 items-start min-h-11 text-sm"><input type="checkbox" checked={authorized} disabled={busy||disabled} onChange={e=>setAuthorized(e.target.checked)}/> أقرّ بأن لدي الحق في استخدام الملف الذي سأستورده، وسأتحقق من اسم القارئ ومحتوى التسجيل.</label>}
+  {native&&loaded&&selected&&!ids.includes(selected)&&<p role="alert" className="text-sm">التسجيل المختار سابقًا غير موجود على الجهاز. استورده مجددًا أو <button className="underline" onClick={()=>onSelect("")}>ألغِ الاختيار</button>؛ لن يُستبدل صوته تلقائيًا عند الجدولة.</p>}
   <div className="grid gap-3 sm:grid-cols-2">
   {RADIO_ADHAN.map(v=><article key={v.id} className="rounded-xl border border-gold/20 p-3 space-y-2">
    <h3 className="font-display text-gold-soft">{v.title}</h3><p className="text-xs text-muted-foreground">{v.note}</p>
