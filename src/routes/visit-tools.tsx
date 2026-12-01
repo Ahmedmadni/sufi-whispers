@@ -6,7 +6,7 @@ import { PrayerTools } from "@/components/PrayerTools";
 import { SiteFooter } from "@/components/SiteFooter";
 import { isNativeAndroid, nativeCompass, usableHeading } from "@/lib/native-compass";
 import { visitPlaces } from "@/data/visit-places";
-import { arabicSearch, currentCoordinates, mapsDirections, mapsSearch, normalizeDegrees, qiblaBearing, validCoordinates, type Coordinates } from "@/lib/visit-tools";
+import { arabicSearch, currentCoordinates, mapsDirections, mapsSearch, normalizeDegrees, qiblaBearing, validCoordinates, rankVisitPlaces, type Coordinates } from "@/lib/visit-tools";
 
 export const Route = createFileRoute("/visit-tools")({ component: VisitTools });
 const control = "min-h-12 rounded-xl border border-gold/30 bg-background px-3 py-2 text-foreground";
@@ -24,6 +24,8 @@ const cities = [
 function VisitTools() {
   const [tab, setTab] = useState<"visit" | "qibla" | "prayer">("visit");
   const [region, setRegion] = useState("");
+  const [category,setCategory]=useState("");
+  const [nearest,setNearest]=useState(true);
   const [query, setQuery] = useState("");
   const [point, setPoint] = useState<Coordinates | null>(null);
   const [positionLabel, setPositionLabel] = useState("");
@@ -109,7 +111,7 @@ function VisitTools() {
     } catch { setSensorMessage("المستشعر غير متاح أو الإذن مرفوض. استخدم الزاوية الثابتة."); }
   }
   const bearing = point ? qiblaBearing(point) : null;
-  const shown = visitPlaces.filter(p => (!region || p.governorate === region) && arabicSearch([p.name,p.area,p.governorate,...(p.aliases ?? [])].join(" ")).includes(arabicSearch(query)));
+  const shown = rankVisitPlaces(visitPlaces.filter(p => (!region || p.governorate === region) && (!category || p.category===category) && arabicSearch([p.name,p.area,p.governorate,...(p.aliases ?? [])].join(" ")).includes(arabicSearch(query))),point,nearest);
   return <div className="min-h-screen flex flex-col" dir="rtl">
     <SiteHeader />
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-10 space-y-5 font-body">
@@ -125,18 +127,23 @@ function VisitTools() {
         {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
       </section>
       {tab === "prayer" ? <PrayerTools point={point} choosePoint={(p,name)=>{setPoint(p);setPositionLabel(name);setMessage("");}}/> : tab === "visit" ? <section className="space-y-4">
-        <p className="text-sm text-muted-foreground">دليل مصري أولي للمساجد والمقامات المعروفة بأسمائها المتداولة. تحقق من نتيجة الخرائط ومواعيد الزيارة قبل التوجه.</p>
+        <p className="text-sm text-muted-foreground">دليل مصري للمساجد والمقامات المعروفة بأسمائها المتداولة. لا يُعد إدراج المشهد إثباتًا تاريخيًا لموضع الدفن. تحقق من نتيجة الخرائط ومواعيد الزيارة قبل التوجه.</p>
         <div className="grid gap-2 sm:grid-cols-2">
           <input aria-label="البحث عن مقام" className={control} placeholder="ابحث عن اسم أو منطقة" value={query} onChange={e => setQuery(e.target.value)} />
           <select aria-label="المحافظة" className={control} value={region} onChange={e => setRegion(e.target.value)}><option value="">جميع المحافظات</option>{regions.map(g => <option key={g}>{g}</option>)}</select>
+          <select aria-label="التصنيف" className={control} value={category} onChange={e=>setCategory(e.target.value)}><option value="">جميع التصنيفات</option><option>آل البيت</option><option>الأولياء</option></select>
+          <label className="flex items-center gap-2 min-h-12"><input type="checkbox" checked={nearest} onChange={e=>setNearest(e.target.checked)}/> ترتيب الأقرب عند توفر الموقع</label>
         </div>
         <a className={action} href={mapsSearch("مقامات آل البيت والأولياء", point ?? undefined)} target="_blank" rel="noopener noreferrer">البحث في Google Maps بالقرب مني</a>
-        <p className="text-xs text-muted-foreground">البحث الخارجي يرسل الموقع إلى Google فقط عند الضغط على الرابط.</p>
+        <p className="text-xs text-muted-foreground">البحث الخارجي يرسل الموقع إلى Google فقط عند الضغط على الرابط. المسافات تقديرية بخط مستقيم وليست مسافات الطريق؛ المواقع بلا إحداثيات موثقة تُعرض دون مسافة.</p>
+        <p className="text-sm" role="status">{shown.length} من {visitPlaces.length} موقعًا · {regions.length} محافظات في الدليل</p>
         <div className="grid gap-3 sm:grid-cols-2">
-          {shown.map(p => <article key={p.id} className="rounded-2xl border border-gold/20 bg-card p-4 space-y-2">
+          {shown.map(({place:p,distance}) => <article key={p.id} className="rounded-2xl border border-gold/20 bg-card p-4 space-y-2">
             <p className="text-xs text-muted-foreground">{p.governorate} · {p.category}</p>
             <h2 className="font-display text-lg text-gold-soft">{p.name}</h2><p>{p.area}</p>
-            <div className="flex flex-wrap gap-2"><a className={action} href={mapsDirections(p.destination)} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> الاتجاهات</a><a className={action} href={p.source} target="_blank" rel="noopener noreferrer">المصدر</a></div>
+            {point&&<p className="text-sm text-muted-foreground">{distance===null?"المسافة غير متاحة":new Intl.NumberFormat("ar",{maximumFractionDigits:1}).format(distance)+" كم تقريبًا (خط مستقيم)"}</p>}
+            {p.note&&<p className="text-xs text-muted-foreground">{p.note}</p>}
+            <div className="flex flex-wrap gap-2"><a className={action} href={mapsDirections(p.destination)} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> الاتجاهات</a><a className={action} href={p.source} target="_blank" rel="noopener noreferrer">المصدر</a>{p.coordinateSource&&<a className={action} href={p.coordinateSource} target="_blank" rel="noopener noreferrer">مصدر الإحداثيات</a>}</div>
           </article>)}
           {!shown.length && <p role="status">لا توجد نتائج في الدليل الحالي. جرّب البحث الخارجي.</p>}
         </div>
