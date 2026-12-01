@@ -19,6 +19,10 @@ const cities = [
   {name: "طنطا", latitude: 30.7865, longitude: 31.0004},
   {name: "الرياض", latitude: 24.7136, longitude: 46.6753},
   {name: "مكة المكرمة", latitude: 21.3891, longitude: 39.8579},
+  {name: "المدينة المنورة", latitude: 24.4672, longitude: 39.6111},
+  {name: "جدة", latitude: 21.4858, longitude: 39.1925},
+  {name: "الدمام", latitude: 26.4207, longitude: 50.0888},
+  {name: "الطائف", latitude: 21.27037, longitude: 40.40847},
 ];
 
 function VisitTools() {
