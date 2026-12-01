@@ -14,7 +14,8 @@ import java.util.TimeZone;
 /** User-approved, bounded future alarms. No location or network access. */
 final class RihabAdhanAlarms {
     static final String ACTION = "com.rihabalkhaliliyya.app.ADHAN_ALARM";
-    static final int FIRST = 42000, COUNT = 35;
+    static final int FIRST = 42000, COUNT = 35, MAINTENANCE = 42035;
+    static final String MAINTAIN = ACTION + ".MAINTAIN";
     static final long HORIZON = 8L * 86400000, MAX_LATE = 120000;
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("rihab_adhan_alarms_v1", Context.MODE_PRIVATE); }
     private static AlarmManager manager(Context c) { return c.getSystemService(AlarmManager.class); }
@@ -23,8 +24,11 @@ final class RihabAdhanAlarms {
     private static PendingIntent pending(Context c, int id, int flag) {
         return PendingIntent.getBroadcast(c, id, new Intent(c, RihabAdhanAlarmReceiver.class).setAction(ACTION).putExtra("id", id), flag | PendingIntent.FLAG_IMMUTABLE);
     }
+    private static PendingIntent maintenance(Context c,int flag){return PendingIntent.getBroadcast(c,MAINTENANCE,new Intent(c,RihabAdhanAlarmReceiver.class).setAction(MAINTAIN),flag|PendingIntent.FLAG_IMMUTABLE);}
+    static boolean continuous(Context c){return prefs(c).contains("renewal");}
     static void cancel(Context c) {
         if (!prefs(c).edit().clear().commit()) throw new IllegalStateException("Cannot clear alarm settings");
+        PendingIntent m=maintenance(c,PendingIntent.FLAG_NO_CREATE);if(m!=null){manager(c).cancel(m);m.cancel();}
         for(int id=FIRST; id<FIRST+COUNT; id++) {
             PendingIntent p=pending(c,id,PendingIntent.FLAG_NO_CREATE);
             if(p!=null){manager(c).cancel(p);p.cancel();}
@@ -51,6 +55,15 @@ final class RihabAdhanAlarms {
             throw new IllegalStateException("Cannot save schedule");
         try { restore(c); } catch(Exception e){cancel(c);throw e;}
     }
+    static void enableRenewal(Context c,JSONObject input)throws Exception{
+        if(!permitted(c))throw new SecurityException("Exact alarm access required");
+        JSONObject clean=RihabAdhanRenewal.validate(input);
+        JSONArray events=RihabAdhanRenewal.plan(clean,System.currentTimeMillis());
+        if(events.length()==0)throw new IllegalArgumentException("No future prayer times");
+        cancel(c);
+        if(!prefs(c).edit().putString("renewal",clean.toString()).putString("zone",zone()).putString("events",events.toString()).commit())throw new IllegalStateException("Cannot save renewal");
+        try{restore(c);}catch(RuntimeException e){cancel(c);throw e;}
+    }
     static int futureCount(Context c) {
         if(!permitted(c)||!zone().equals(prefs(c).getString("zone","")))return 0;
         int count=0; long now=System.currentTimeMillis(); JSONArray events=read(c);
@@ -61,11 +74,26 @@ final class RihabAdhanAlarms {
         if(!zone().equals(prefs(c).getString("zone",""))){cancel(c);return;}
         if(!permitted(c))return;
         long now=System.currentTimeMillis(); JSONArray events=read(c);
+        if(continuous(c)){
+            try{
+                JSONObject config=RihabAdhanRenewal.validate(new JSONObject(prefs(c).getString("renewal","")));
+                JSONArray next=RihabAdhanRenewal.plan(config,now);
+                // Remove expired slot alarms; do not discard other reminder namespaces.
+                HashSet<Integer> keep=new HashSet<>();for(int i=0;i<next.length();i++)keep.add(next.getJSONObject(i).getInt("id"));
+                for(int id=FIRST;id<FIRST+COUNT;id++)if(!keep.contains(id)){PendingIntent p=pending(c,id,PendingIntent.FLAG_NO_CREATE);if(p!=null){manager(c).cancel(p);p.cancel();}}
+                if(!prefs(c).edit().putString("events",next.toString()).commit())throw new IllegalStateException("Cannot save refreshed schedule");
+                events=next;
+                manager(c).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,now+12*3600000L,maintenance(c,PendingIntent.FLAG_UPDATE_CURRENT));
+            }catch(Exception e){throw new IllegalStateException("Cannot renew prayer schedule",e);}
+        }
         for(int i=0;i<events.length();i++){
             JSONObject e=events.optJSONObject(i); if(e==null)continue;
             int id=e.optInt("id",-1); long at=e.optLong("at");
-            if(id>=FIRST&&id<FIRST+COUNT&&at>now&&at<=now+HORIZON&&RihabAdhanService.resource(e.optString("voice"))!=0)
-                manager(c).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pending(c,id,PendingIntent.FLAG_UPDATE_CURRENT));
+            if(id>=FIRST&&id<FIRST+COUNT&&at>now&&at<=now+HORIZON){
+                String voice=e.optString("voice");
+                if("system".equals(voice))manager(c).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pending(c,id,PendingIntent.FLAG_UPDATE_CURRENT));
+                else if(RihabAdhanService.resource(voice)!=0)manager(c).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pending(c,id,PendingIntent.FLAG_UPDATE_CURRENT));
+            }
         }
     }
     static String consume(Context c,int id) {
@@ -73,11 +101,11 @@ final class RihabAdhanAlarms {
         JSONArray events=read(c),remaining=new JSONArray(); String voice=null; long now=System.currentTimeMillis();
         for(int i=0;i<events.length();i++){
             JSONObject e=events.optJSONObject(i);if(e==null)continue;
-            if(e.optInt("id")==id){long at=e.optLong("at"); if(now>=at&&now-at<=MAX_LATE)voice=e.optString("voice");}
+            if(e.optInt("id")==id){long at=e.optLong("at"); if(now<at){remaining.put(e);continue;} if(now-at<=("system".equals(e.optString("voice"))?15*60000L:MAX_LATE))voice=e.optString("voice");}
             else if(e.optLong("at")>now-MAX_LATE)remaining.put(e);
         }
         // Consume before playback; duplicate or stale delivery cannot replay.
         if(!prefs(c).edit().putString("events",remaining.toString()).commit())return null;
-        return RihabAdhanService.resource(voice)!=0?voice:null;
+        return "system".equals(voice)||RihabAdhanService.resource(voice)!=0?voice:null;
     }
 }

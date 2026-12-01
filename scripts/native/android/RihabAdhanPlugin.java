@@ -4,6 +4,7 @@ import android.os.Build;
 import android.net.Uri;
 import android.provider.Settings;
 import org.json.JSONArray;
+import org.json.JSONObject;
 import com.getcapacitor.*;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
@@ -32,6 +33,7 @@ public class RihabAdhanPlugin extends Plugin {
         JSObject result=new JSObject();
         result.put("allowed",RihabAdhanAlarms.permitted(getContext()));
         result.put("count",RihabAdhanAlarms.futureCount(getContext()));
+        result.put("continuous",RihabAdhanAlarms.continuous(getContext()));
         call.resolve(result);
     }
     @PluginMethod public void openAlarmSettings(PluginCall call) {
@@ -52,6 +54,17 @@ public class RihabAdhanPlugin extends Plugin {
                 RihabAdhanAlarms.replace(getContext(),events);
                 JSObject result=new JSObject();result.put("count",RihabAdhanAlarms.futureCount(getContext()));call.resolve(result);
             }catch(Exception e){call.reject("Cannot schedule full adhan; verify exact alarm and notification access");}
+        });
+    }
+    @PluginMethod public void enableRenewal(PluginCall call) {
+        JSONObject config=call.getObject("config");
+        if(config==null){call.reject("Missing renewal settings");return;}
+        getActivity().runOnUiThread(()->{
+            try{
+                if(!RihabAdhanService.allowed(getContext()))throw new IllegalStateException("Playback blocked");
+                RihabAdhanAlarms.enableRenewal(getContext(),config);
+                JSObject result=new JSObject();result.put("count",RihabAdhanAlarms.futureCount(getContext()));call.resolve(result);
+            }catch(Exception e){call.reject("Cannot enable continuous adhan renewal");}
         });
     }
     @PluginMethod public void cancelAlarms(PluginCall call) {

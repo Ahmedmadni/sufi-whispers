@@ -3,7 +3,8 @@ import {prayerNoticePlan} from "./prayer-notifications";
 import type {Prayer,PrayerOptions} from "./prayer-times";
 import type {Coordinates} from "./visit-tools";
 export type ExactEvent={id:number;at:number;voice:string};
-type ExactNative={alarmStatus():Promise<{allowed:boolean;count:number}>;openAlarmSettings():Promise<void>;scheduleAlarms(options:{events:ExactEvent[]}):Promise<{count:number}>;cancelAlarms():Promise<void>};
+export type ExactRenewalConfig=Coordinates & Pick<PrayerOptions,"method"|"shadow"|"zone"> & {enabled:Prayer[];voice:string};
+type ExactNative={enableRenewal(options:{config:ExactRenewalConfig}):Promise<{count:number}>;alarmStatus():Promise<{allowed:boolean;count:number;continuous?:boolean}>;openAlarmSettings():Promise<void>;scheduleAlarms(options:{events:ExactEvent[]}):Promise<{count:number}>;cancelAlarms():Promise<void>};
 export function exactAdhan():ExactNative|null{
  if(typeof window==="undefined")return null;
  const cap=(window as Window&{Capacitor?:{getPlatform?:()=>string;Plugins?:{RihabAdhan?:ExactNative};registerPlugin?:(name:string)=>ExactNative}}).Capacitor;
