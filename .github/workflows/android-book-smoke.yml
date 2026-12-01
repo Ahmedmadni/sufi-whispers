@@ -1,4 +1,8 @@
 name: Android book reader runtime smoke
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 # Unlike unit tests, opens the built Android web bundle in Chromium and
 # verifies EVERY book route on both a phone viewport and landscape tablet.
 on:

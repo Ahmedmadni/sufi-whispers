@@ -1,5 +1,9 @@
 name: Web Preview Smoke
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 # Detect real SSR/preview failures that TypeScript and optimized builds miss.
 # Release publisher requires this smoke check on the EXACT Android signing SHA.
 # Run on every main push / PR, including Android-only or workflow changes,

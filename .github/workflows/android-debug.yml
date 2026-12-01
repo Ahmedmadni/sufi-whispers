@@ -1,5 +1,9 @@
 name: Android Debug APK
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 # Build debug APK for relevant main-branch changes; never publish to a store.
 on:
   workflow_dispatch:
