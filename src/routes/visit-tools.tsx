@@ -8,7 +8,11 @@ import { isNativeAndroid, nativeCompass, usableHeading } from "@/lib/native-comp
 import { visitPlaces } from "@/data/visit-places";
 import { arabicSearch, currentCoordinates, mapsDirections, mapsSearch, normalizeDegrees, qiblaBearing, validCoordinates, rankVisitPlaces, type Coordinates } from "@/lib/visit-tools";
 
-export const Route = createFileRoute("/visit-tools")({ component: VisitTools });
+export const Route = createFileRoute("/visit-tools")({
+ validateSearch: (search: Record<string, unknown>): {tab?: "visit"|"qibla"|"prayer"} =>
+   search.tab==="visit"||search.tab==="qibla"||search.tab==="prayer"?{tab:search.tab}:{},
+ component: VisitTools
+});
 const control = "min-h-12 rounded-xl border border-gold/30 bg-background px-3 py-2 text-foreground";
 const action = "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold/40 px-4 py-2 text-gold-soft hover:bg-gold/10";
 const countries = [...new Set(visitPlaces.map(p => p.country))];
@@ -26,7 +30,10 @@ const cities = [
 ];
 
 function VisitTools() {
-  const [tab, setTab] = useState<"visit" | "qibla" | "prayer">("visit");
+  const {tab: requestedTab}=Route.useSearch();
+  const navigate=Route.useNavigate();
+  const tab=requestedTab??"visit";
+  const setTab=(value:"visit"|"qibla"|"prayer")=>void navigate({search:{tab:value}});
   const [country,setCountry]=useState("");
   const [region, setRegion] = useState("");
   const [category,setCategory]=useState("");
@@ -41,6 +48,7 @@ function VisitTools() {
   const [manualLon, setManualLon] = useState("");
   const [sensorEnabled, setSensorEnabled] = useState(false);
   const [sensorMessage, setSensorMessage] = useState("");
+  useEffect(()=>{if(tab!=="qibla"){setSensorEnabled(false);setHeading(null);}},[tab]);
   useEffect(() => {
     if (tab !== "qibla" || !sensorEnabled) return;
     if (isNativeAndroid()) {
