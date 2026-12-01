@@ -36,8 +36,9 @@ export function calculatePrayerTimes(day: string, point: Coordinates, options: P
     return t;
   }
   // The selected local civil date can straddle a UTC date near the dateline.
-  const base = [nominal,nominal-DAY,nominal+DAY].find(b=>civilDate(new Date(transit(b)),options.zone)===day);
-  if (base===undefined) throw new Error("No solar transit for selected local date");
+  const matchingBase = [nominal,nominal-DAY,nominal+DAY].find(b=>civilDate(new Date(transit(b)),options.zone)===day);
+  if (matchingBase===undefined) throw new Error("No solar transit for selected local date");
+  const base: number = matchingBase;
   const noon = transit(base);
   function event(altitude: (dec:number)=>number, direction: -1|1): Date|null {
     let t=noon;

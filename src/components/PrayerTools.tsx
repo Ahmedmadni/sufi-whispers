@@ -1,4 +1,5 @@
 import {useEffect,useState} from "react";
+import {AdhanVoicePicker} from "@/components/AdhanVoicePicker";
 import {Bell,Clock} from "lucide-react";
 import {calculatePrayerTimes,civilDate,PRAYERS,PRAYER_LABELS,prayerClock,type Prayer,type Method,type PrayerOptions} from "@/lib/prayer-times";
 import {cancelPrayerNotices,pendingPrayerCount,prayerNative,prayerNoticePlan,replacePrayerNotices} from "@/lib/prayer-notifications";
@@ -63,5 +64,6 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
    {nativeAvailable?<><p className="text-sm">التنبيهات المجدولة: {count}</p><div className="flex flex-wrap gap-2"><button className={action} disabled={busy||!times||!enabled.length} onClick={()=>void schedule()}>جدولة / تحديث التنبيهات</button><button className={action} disabled={busy} onClick={()=>void cancel()}>إلغاء تنبيهات الصلاة</button></div></>:<p className="text-sm">افتح نسخة Android لتفعيل التنبيهات المحلية.</p>}
    {message&&<p role="status" className="text-sm">{message}</p>}
   </div>
+  <AdhanVoicePicker />
  </section>;
 }
