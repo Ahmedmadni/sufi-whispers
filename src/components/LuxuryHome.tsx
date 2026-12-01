@@ -35,7 +35,7 @@ export function LuxuryHome(){
    <Link to="/visit-tools" search={{tab:"visit"}} className="luxury-tile luxury-shortcut"><MapPin aria-hidden="true"/><span>زيارة آل البيت</span></Link>
    <Link to="/visit-tools" search={{tab:"qibla"}} className="luxury-tile luxury-shortcut"><Compass aria-hidden="true"/><span>القبلة</span></Link>
    <Link to="/visit-tools" search={{tab:"prayer"}} className="luxury-tile luxury-shortcut"><AudioLines aria-hidden="true"/><span>الأذان والصوتيات</span></Link>
-   <div className="luxury-resume"><ResumeBar/></div>
+   <ResumeBar/>
   </div>
  </section>;
 }

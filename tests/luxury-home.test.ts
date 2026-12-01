@@ -18,6 +18,9 @@ test("home identity preserves verified media and uses actual destinations",()=>{
  for(const value of ["#0E2B24","#1F4D41","#2E6B5D","#D4AA62","#F5F7F4","#FFFFFF"])expect(css).toContain(value);
  expect(ui).toContain('@/assets/green-dome.jpg');
  expect(ui).toContain('search={{tab:"qibla"}}');
+ const resume=readFileSync("src/components/ResumeBar.tsx","utf8");
+ expect(resume).toContain('className="luxury-resume mx-auto w-full');
+ expect(ui).toContain("<ResumeBar/>");
  expect(ui).toContain('search={{tab:"prayer"}}');
  expect(route).toContain("<HomeHero />");
  expect(css).not.toContain(".mushaf-text");expect(css).not.toContain(".react-pdf__Page");
