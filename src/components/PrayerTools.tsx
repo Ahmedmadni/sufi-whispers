@@ -17,6 +17,9 @@ const cities=[
  {name:"الرياض",latitude:24.7136,longitude:46.6753,zone:"Asia/Riyadh",method:"umm-al-qura"},
  {name:"مكة المكرمة",latitude:21.3891,longitude:39.8579,zone:"Asia/Riyadh",method:"umm-al-qura"},
  {name:"المدينة المنورة",latitude:24.4672,longitude:39.6111,zone:"Asia/Riyadh",method:"umm-al-qura"},
+ {name:"جدة",latitude:21.4858,longitude:39.1925,zone:"Asia/Riyadh",method:"umm-al-qura"},
+ {name:"الدمام",latitude:26.4207,longitude:50.0888,zone:"Asia/Riyadh",method:"umm-al-qura"},
+ {name:"طنطا",latitude:30.7865,longitude:31.0004,zone:"Africa/Cairo",method:"egypt"},
 ] as const;
 export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePoint:(p:Coordinates,name:string)=>void}){
  const [method,setMethod]=useState<Method>("egypt"),[shadow,setShadow]=useState<1|2>(1),[ramadan,setRamadan]=useState(false);
