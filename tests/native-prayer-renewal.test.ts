@@ -44,3 +44,11 @@ test("timezone guard is valid Java source and UI selection is not overwritten by
  expect(ui).not.toContain("setContinuousExact(!!s.continuous)");
  expect(ui).toContain("needsLocationRefresh");
 });
+
+test("continuous renewal preference initializes from saved native state once, then remains user-controlled",()=>{
+ const ui=readFileSync("src/components/PrayerTools.tsx","utf8");
+ expect(ui).toContain("refreshExact(true)");
+ expect(ui).toContain("if(initialize)setContinuousExact(!!s.continuous)");
+ expect(ui).toContain("const onFocus=()=>refreshExact()");
+ expect(ui).not.toContain("setContinuousExact(!!s.continuous);setNeedsLocationRefresh");
+});

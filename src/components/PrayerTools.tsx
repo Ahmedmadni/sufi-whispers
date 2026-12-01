@@ -35,9 +35,10 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
    setNow(new Date());
    const saved=readRenewal(localStorage);
    if(saved){setAutoRenew(true);setMethod(saved.options.method);setShadow(saved.options.shadow);setRamadan(saved.options.ramadan);setZone(saved.options.zone);setEnabled(saved.enabled);setUseRecording(saved.voice!==SYSTEM_SOUND);if(saved.voice!==SYSTEM_SOUND)setVoice(saved.voice);setSavedLabel(saved.paused?"الجدولة معلّقة لتغيّر توقيت الجهاز. أعد تحديد موقعك والجدولة.":"توجد إعدادات تجديد محفوظة. استعد الموقع المحفوظ أو حدد موقعك الحالي.");}
-   const refreshExact=()=>{const exact=exactAdhan();if(exact)void exact.alarmStatus().then(s=>{setExactCount(s.count);setExactAllowed(s.allowed);setExactRenewing(!!s.continuous);setNeedsLocationRefresh(!!s.needsLocationRefresh);}).catch(()=>{});};
-   refreshExact();
-   window.addEventListener("focus",refreshExact);
+   const refreshExact=(initialize=false)=>{const exact=exactAdhan();if(exact)void exact.alarmStatus().then(s=>{setExactCount(s.count);setExactAllowed(s.allowed);setExactRenewing(!!s.continuous);setNeedsLocationRefresh(!!s.needsLocationRefresh);if(initialize)setContinuousExact(!!s.continuous);}).catch(()=>{});};
+   refreshExact(true);
+   const onFocus=()=>refreshExact();
+   window.addEventListener("focus",onFocus);
    const timer=window.setInterval(()=>{setNow(new Date());refreshExact();},30000);
    const native=prayerNative();setNativeAvailable(!!native);
    if(native)void pendingPrayerCount(native).then(setCount).catch(()=>setMessage("تعذر قراءة حالة التنبيهات."));
@@ -49,7 +50,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
     if(result==="permission"||result==="error")setSavedLabel("تعذر التجديد؛ تحقق من الإذن أو أعد الجدولة.");
    };
    window.addEventListener("rihab:prayer-renewal",onRenewal);
-   return()=>{window.clearInterval(timer);window.removeEventListener("rihab:prayer-renewal",onRenewal);window.removeEventListener("focus",refreshExact);};
+   return()=>{window.clearInterval(timer);window.removeEventListener("rihab:prayer-renewal",onRenewal);window.removeEventListener("focus",onFocus);};
  },[]);
  const options:PrayerOptions={method,shadow,ramadan,zone:zone==="device"?deviceZone:zone};
  const day=now?civilDate(now,options.zone):"";
