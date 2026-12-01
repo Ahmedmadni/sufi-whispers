@@ -175,6 +175,25 @@ def execute(*args: str) -> str:
     return result.stdout
 
 
+def audit_adhan_resources(apk: Path) -> list[str]:
+    import hashlib
+    import zipfile
+    voices = json.loads((Path(__file__).resolve().parents[1] / "src/data/adhan-voices.json").read_text(encoding="utf-8"))
+    verified = []
+    with zipfile.ZipFile(apk) as archive:
+        for voice in voices:
+            # AAPT may optimize resource path names; match exact original bytes
+            # under res/ as well as the WebView's known asset path.
+            web = archive.read("assets/public/audio/adhan/" + voice["id"] + ".ogg")
+            if len(web) != voice["bytes"] or hashlib.sha1(web).hexdigest() != voice["sha1"]:
+                raise ValueError("Incorrect bundled adhan audio: " + voice["id"])
+            native = [entry for entry in archive.infolist() if entry.filename.startswith("res/") and entry.file_size == voice["bytes"]]
+            if not any(hashlib.sha1(archive.read(entry)).hexdigest() == voice["sha1"] for entry in native):
+                raise ValueError("Missing verified native adhan sound: " + voice["id"])
+            verified.append(voice["id"])
+    return verified
+
+
 def audit(apk: Path, mode: str, aapt: str, apksigner: str, output: Path | None) -> None:
     if not apk.is_file() or apk.stat().st_size < 1_000_000:
         raise ValueError("APK is missing or unexpectedly small")
@@ -186,6 +205,7 @@ def audit(apk: Path, mode: str, aapt: str, apksigner: str, output: Path | None) 
         parse_permissions(permissions), parse_badging(badging),
         tree, certificate, mode,
     )
+    report["verifiedAdhanResources"] = audit_adhan_resources(apk)
     if output is not None:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

@@ -1,8 +1,10 @@
 import {useEffect,useState} from "react";
+import {ADHAN_VOICES,readVoice} from "@/lib/adhan-voices";
+import {SYSTEM_SOUND} from "@/lib/adhan-channels";
 import {AdhanVoicePicker} from "@/components/AdhanVoicePicker";
 import {Bell,Clock} from "lucide-react";
 import {calculatePrayerTimes,civilDate,PRAYERS,PRAYER_LABELS,prayerClock,type Prayer,type Method,type PrayerOptions} from "@/lib/prayer-times";
-import {cancelPrayerNotices,pendingPrayerCount,prayerNative,prayerNoticePlan,replacePrayerNotices} from "@/lib/prayer-notifications";
+import {cancelPrayerNotices,pendingPrayerCount,prayerNative,prayerNoticePlan,replacePrayerNotices,scheduleAdhanTest,cancelAdhanTest} from "@/lib/prayer-notifications";
 import type {Coordinates} from "@/lib/visit-tools";
 const control="min-h-12 w-full rounded-xl border border-gold/30 bg-background px-3 py-2 text-foreground";
 const action="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold/40 px-4 py-2 text-gold-soft hover:bg-gold/10";
@@ -18,7 +20,10 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
  const [method,setMethod]=useState<Method>("egypt"),[shadow,setShadow]=useState<1|2>(1),[ramadan,setRamadan]=useState(false);
  const [zone,setZone]=useState("device"),[now,setNow]=useState<Date|null>(null),[deviceZone,setDeviceZone]=useState("UTC");
  const [enabled,setEnabled]=useState<Prayer[]>([...PRAYERS]),[count,setCount]=useState(0),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[nativeAvailable,setNativeAvailable]=useState(false);
+ const [voice,setVoice]=useState(ADHAN_VOICES[0].id),[useRecording,setUseRecording]=useState(false);
+ const selectedSound=useRecording?voice:SYSTEM_SOUND;
  useEffect(()=>{
+   setVoice(readVoice(localStorage));
    setDeviceZone(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC");
    setNow(new Date());
    const timer=window.setInterval(()=>setNow(new Date()),30000);
@@ -34,7 +39,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
  async function schedule(){
    const native=prayerNative();if(!native||!point)return;
    setBusy(true);setMessage("");
-   try{await replacePrayerNotices(native,prayerNoticePlan(point,options,enabled));setMessage("تمت جدولة التنبيهات للأيام السبعة بدءًا من اليوم. قد يؤخر Android التنبيه بسبب البطارية.");}
+   try{await replacePrayerNotices(native,prayerNoticePlan(point,options,enabled,new Date(),selectedSound),selectedSound);setMessage("تمت جدولة التنبيهات بالصوت المختار للأيام السبعة بدءًا من اليوم. قد يؤخر Android التنبيه بسبب البطارية.");}
    catch(e){setMessage(e instanceof Error?e.message:"تعذرت الجدولة.");}
    finally{try{setCount(await pendingPrayerCount(native));}catch{setMessage("تعذر تأكيد حالة التنبيهات.");}setBusy(false);}
  }
@@ -42,6 +47,12 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
    const native=prayerNative();if(!native)return;
    setBusy(true);try{await cancelPrayerNotices(native);setCount(await pendingPrayerCount(native));setMessage("أُلغيت تنبيهات الصلاة فقط.");}
    catch{setMessage("تعذر إلغاء التنبيهات.");}finally{setBusy(false);}
+ }
+ async function testSound(stop=false){
+   const native=prayerNative();if(!native)return;
+   setBusy(true);setMessage("");
+   try{if(stop){await cancelAdhanTest(native);setMessage("أُلغي إشعار الاختبار.");}else{await scheduleAdhanTest(native,selectedSound);setMessage("تمت جدولة اختبار مستقل بعد ٣٠ ثانية تقريبًا. يمكنك قفل الشاشة. قد يتأخر التنبيه.");}}
+   catch(e){setMessage(e instanceof Error?e.message:"تعذر اختبار الصوت.");}finally{setBusy(false);}
  }
  return <section className="grid gap-4 md:grid-cols-2">
   <div className="space-y-3 rounded-2xl border border-gold/20 bg-card p-4">
@@ -60,10 +71,10 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
   <div className="md:col-span-2 rounded-2xl border border-gold/20 p-4 space-y-3">
    <h2 className="font-display text-lg text-gold-soft flex gap-2 items-center"><Bell size={20}/> تنبيهات الصلاة</h2>
    <div className="flex flex-wrap gap-3">{PRAYERS.map(p=><label key={p} className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={enabled.includes(p)} onChange={e=>setEnabled(old=>e.target.checked?[...old,p]:old.filter(x=>x!==p))}/>{PRAYER_LABELS[p]}</label>)}</div>
-   <p className="text-sm text-muted-foreground">الجدولة متاحة في Android لمدة سبعة أيام فقط. أعد الجدولة عند السفر أو تغيير الإعدادات أو انتهاء المدة. لا تُحفظ إحداثياتك؛ الإشعارات تستخدم صوت النظام حاليًا، وليس تسجيل الأذان الكامل.</p>
-   {nativeAvailable?<><p className="text-sm">التنبيهات المجدولة: {count}</p><div className="flex flex-wrap gap-2"><button className={action} disabled={busy||!times||!enabled.length} onClick={()=>void schedule()}>جدولة / تحديث التنبيهات</button><button className={action} disabled={busy} onClick={()=>void cancel()}>إلغاء تنبيهات الصلاة</button></div></>:<p className="text-sm">افتح نسخة Android لتفعيل التنبيهات المحلية.</p>}
+   <p className="text-sm text-muted-foreground">الجدولة متاحة في Android لمدة سبعة أيام فقط. أعد الجدولة عند السفر أو تغيير الإعدادات أو انتهاء المدة. لا تُحفظ إحداثياتك. تغيير الصوت أو الصلوات المحددة يتطلب إعادة الجدولة. الفجر يستخدم صوت النظام لحين اعتماد تسجيل خاص به.</p>
+   {nativeAvailable?<><label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={useRecording} disabled={busy} onChange={e=>setUseRecording(e.target.checked)}/> استخدام التسجيل المختار كصوت إشعار الصلاة</label><p className="text-xs text-muted-foreground">يتحكم Android في صوت القناة ومدتها ووضع عدم الإزعاج؛ ليس مضمونًا تشغيل الأذان كاملًا. يمكن تعديل القنوات من إعدادات الإشعارات.</p><div className="flex flex-wrap gap-2"><button className={action} disabled={busy} onClick={()=>void testSound()}>اختبار الصوت بعد ٣٠ ثانية</button><button className={action} disabled={busy} onClick={()=>void testSound(true)}>إلغاء الاختبار</button></div><p className="text-sm">التنبيهات المجدولة: {count}</p><div className="flex flex-wrap gap-2"><button className={action} disabled={busy||!times||!enabled.length} onClick={()=>void schedule()}>جدولة / تحديث التنبيهات</button><button className={action} disabled={busy} onClick={()=>void cancel()}>إلغاء تنبيهات الصلاة</button></div></>:<p className="text-sm">افتح نسخة Android لتفعيل التنبيهات المحلية.</p>}
    {message&&<p role="status" className="text-sm">{message}</p>}
   </div>
-  <AdhanVoicePicker />
+  <AdhanVoicePicker voice={voice} onVoiceChange={setVoice} disabled={busy} />
  </section>;
 }

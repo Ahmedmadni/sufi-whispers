@@ -10,6 +10,7 @@
  */
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { validateReleaseConfig, validateReleaseEnvironment } from "./android-release-utils.mjs";
+import { installAndroidAdhanAudio } from "./android-adhan-audio.mjs";
 import { installAndroidCompass } from "./android-compass.mjs";
 import { enableAdaptiveAndroidOrientation } from "./android-orientation.mjs";
 import { enforceInexactAndroidReminders } from "./android-manifest-permissions.mjs";
@@ -84,6 +85,7 @@ if (!buildRelease && existsSync(nativeGradle)) {
 }
 run("bunx", ["cap", "sync", "android"]);
 installAndroidCompass();
+installAndroidAdhanAudio();
 // Third-party notification plugins may inject exact alarm permissions into
 // the app manifest BEFORE Gradle's library manifest merger. Re-apply explicit
 // tools:node="remove" rules even if the permission was already present.
