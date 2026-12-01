@@ -6,12 +6,12 @@ import { PrayerTools } from "@/components/PrayerTools";
 import { SiteFooter } from "@/components/SiteFooter";
 import { isNativeAndroid, nativeCompass, usableHeading } from "@/lib/native-compass";
 import { visitPlaces } from "@/data/visit-places";
-import { arabicSearch, currentCoordinates, mapsDirections, mapsSearch, normalizeDegrees, qiblaBearing, validCoordinates, type Coordinates } from "@/lib/visit-tools";
+import { arabicSearch, currentCoordinates, mapsDirections, mapsSearch, normalizeDegrees, qiblaBearing, validCoordinates, rankVisitPlaces, type Coordinates } from "@/lib/visit-tools";
 
 export const Route = createFileRoute("/visit-tools")({ component: VisitTools });
 const control = "min-h-12 rounded-xl border border-gold/30 bg-background px-3 py-2 text-foreground";
 const action = "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold/40 px-4 py-2 text-gold-soft hover:bg-gold/10";
-const regions = [...new Set(visitPlaces.map(p => p.governorate))];
+const countries = [...new Set(visitPlaces.map(p => p.country))];
 const cities = [
   {name: "القاهرة", latitude: 30.0444, longitude: 31.2357},
   {name: "بني سويف", latitude: 29.0661, longitude: 31.0994},
@@ -19,11 +19,18 @@ const cities = [
   {name: "طنطا", latitude: 30.7865, longitude: 31.0004},
   {name: "الرياض", latitude: 24.7136, longitude: 46.6753},
   {name: "مكة المكرمة", latitude: 21.3891, longitude: 39.8579},
+  {name: "المدينة المنورة", latitude: 24.4672, longitude: 39.6111},
+  {name: "جدة", latitude: 21.4858, longitude: 39.1925},
+  {name: "الدمام", latitude: 26.4207, longitude: 50.0888},
+  {name: "الطائف", latitude: 21.27037, longitude: 40.40847},
 ];
 
 function VisitTools() {
   const [tab, setTab] = useState<"visit" | "qibla" | "prayer">("visit");
+  const [country,setCountry]=useState("");
   const [region, setRegion] = useState("");
+  const [category,setCategory]=useState("");
+  const [nearest,setNearest]=useState(true);
   const [query, setQuery] = useState("");
   const [point, setPoint] = useState<Coordinates | null>(null);
   const [positionLabel, setPositionLabel] = useState("");
@@ -109,7 +116,8 @@ function VisitTools() {
     } catch { setSensorMessage("المستشعر غير متاح أو الإذن مرفوض. استخدم الزاوية الثابتة."); }
   }
   const bearing = point ? qiblaBearing(point) : null;
-  const shown = visitPlaces.filter(p => (!region || p.governorate === region) && arabicSearch([p.name,p.area,p.governorate,...(p.aliases ?? [])].join(" ")).includes(arabicSearch(query)));
+  const regionOptions = [...new Set(visitPlaces.filter(p=>!country||p.country===country).map(p=>p.governorate))];
+  const shown = rankVisitPlaces(visitPlaces.filter(p => (!country||p.country===country) && (!region || p.governorate === region) && (!category || p.category===category) && arabicSearch([p.name,p.area,p.governorate,p.country,...(p.aliases ?? [])].join(" ")).includes(arabicSearch(query))),point,nearest);
   return <div className="min-h-screen flex flex-col" dir="rtl">
     <SiteHeader />
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-10 space-y-5 font-body">
@@ -121,22 +129,28 @@ function VisitTools() {
       </div>
       <section className="space-y-2 rounded-2xl border border-gold/20 p-4">
         <button className={action} disabled={busy} onClick={locate}><LocateFixed size={18}/>{busy ? "جارٍ تحديد الموقع…" : "استخدم موقعي الحالي"}</button>
-        {positionLabel && <p className="text-sm text-muted-foreground">{positionLabel} — لا يُحفظ الموقع داخل التطبيق.</p>}
+        {positionLabel && <p className="text-sm text-muted-foreground">{positionLabel} — لا يُحفظ الموقع إلا عند اختيار تجديد مواقيت الصلاة محليًا.</p>}
         {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
       </section>
       {tab === "prayer" ? <PrayerTools point={point} choosePoint={(p,name)=>{setPoint(p);setPositionLabel(name);setMessage("");}}/> : tab === "visit" ? <section className="space-y-4">
-        <p className="text-sm text-muted-foreground">دليل مصري أولي للمساجد والمقامات المعروفة بأسمائها المتداولة. تحقق من نتيجة الخرائط ومواعيد الزيارة قبل التوجه.</p>
+        <p className="text-sm text-muted-foreground">دليل لمواقع الزيارة التاريخية في مصر والسعودية، مع توثيق المصادر وتمييز المواقع المنسوبة عن المواضع المؤكدة. لا يحدد الدليل موضع قبر فرد داخل المقابر. تحقق من شروط الدخول ومواعيد الزيارة قبل التوجه.</p>
         <div className="grid gap-2 sm:grid-cols-2">
+          <select aria-label="الدولة" className={control} value={country} onChange={e=>{setCountry(e.target.value);setRegion("");}}><option value="">كل الدول</option>{countries.map(c=><option key={c}>{c}</option>)}</select>
           <input aria-label="البحث عن مقام" className={control} placeholder="ابحث عن اسم أو منطقة" value={query} onChange={e => setQuery(e.target.value)} />
-          <select aria-label="المحافظة" className={control} value={region} onChange={e => setRegion(e.target.value)}><option value="">جميع المحافظات</option>{regions.map(g => <option key={g}>{g}</option>)}</select>
+          <select aria-label="المحافظة" className={control} value={region} onChange={e => setRegion(e.target.value)}><option value="">جميع المناطق</option>{regionOptions.map(g => <option key={g}>{g}</option>)}</select>
+          <select aria-label="التصنيف" className={control} value={category} onChange={e=>setCategory(e.target.value)}><option value="">جميع التصنيفات</option><option>آل البيت</option><option>الأولياء</option></select>
+          <label className="flex items-center gap-2 min-h-12"><input type="checkbox" checked={nearest} onChange={e=>setNearest(e.target.checked)}/> ترتيب الأقرب عند توفر الموقع</label>
         </div>
         <a className={action} href={mapsSearch("مقامات آل البيت والأولياء", point ?? undefined)} target="_blank" rel="noopener noreferrer">البحث في Google Maps بالقرب مني</a>
-        <p className="text-xs text-muted-foreground">البحث الخارجي يرسل الموقع إلى Google فقط عند الضغط على الرابط.</p>
+        <p className="text-xs text-muted-foreground">البحث الخارجي يرسل الموقع إلى Google فقط عند الضغط على الرابط. المسافات تقديرية بخط مستقيم وليست مسافات الطريق؛ المواقع بلا إحداثيات موثقة تُعرض دون مسافة.</p>
+        <p className="text-sm" role="status">{shown.length} من {visitPlaces.filter(p=>!country||p.country===country).length} موقعًا · الدول المتاحة: {countries.length}</p>
         <div className="grid gap-3 sm:grid-cols-2">
-          {shown.map(p => <article key={p.id} className="rounded-2xl border border-gold/20 bg-card p-4 space-y-2">
-            <p className="text-xs text-muted-foreground">{p.governorate} · {p.category}</p>
+          {shown.map(({place:p,distance}) => <article key={p.id} className="rounded-2xl border border-gold/20 bg-card p-4 space-y-2">
+            <p className="text-xs text-muted-foreground">{p.country} · {p.governorate} · {p.category}</p>
             <h2 className="font-display text-lg text-gold-soft">{p.name}</h2><p>{p.area}</p>
-            <div className="flex flex-wrap gap-2"><a className={action} href={mapsDirections(p.destination)} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> الاتجاهات</a><a className={action} href={p.source} target="_blank" rel="noopener noreferrer">المصدر</a></div>
+            {point&&<p className="text-sm text-muted-foreground">{distance===null?"المسافة غير متاحة":new Intl.NumberFormat("ar",{maximumFractionDigits:1}).format(distance)+" كم تقريبًا (خط مستقيم)"}</p>}
+            {p.note&&<p className="text-xs text-muted-foreground">{p.note}</p>}
+            <div className="flex flex-wrap gap-2"><a className={action} href={mapsDirections(p.destination)} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> الاتجاهات</a><a className={action} href={p.source} target="_blank" rel="noopener noreferrer">المصدر</a>{p.coordinateSource&&<a className={action} href={p.coordinateSource} target="_blank" rel="noopener noreferrer">مصدر الإحداثيات</a>}{p.visitInfoUrl&&<a className={action} href={p.visitInfoUrl} target="_blank" rel="noopener noreferrer">تعليمات الزيارة الرسمية</a>}</div>
           </article>)}
           {!shown.length && <p role="status">لا توجد نتائج في الدليل الحالي. جرّب البحث الخارجي.</p>}
         </div>

@@ -45,3 +45,16 @@ export async function currentCoordinates(): Promise<Coordinates> {
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
   ));
 }
+
+/** Straight-line distance only; never claim a driving distance from coordinates. */
+export function distanceKm(a: Coordinates,b: Coordinates): number {
+ if(!validCoordinates(a)||!validCoordinates(b))throw new Error("Invalid coordinates");
+ const dLat=rad(b.latitude-a.latitude),dLon=rad(b.longitude-a.longitude);
+ const h=Math.sin(dLat/2)**2+Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*Math.sin(dLon/2)**2;
+ return 6371.0088*2*Math.asin(Math.sqrt(Math.max(0,Math.min(1,h))));
+}
+export function rankVisitPlaces<T extends {coordinates?:Coordinates}>(places:readonly T[],point:Coordinates|null,nearest:boolean){
+ const rows=places.map(place=>({place,distance:point&&place.coordinates&&validCoordinates(point)&&validCoordinates(place.coordinates)?distanceKm(point,place.coordinates):null}));
+ if(nearest&&point)rows.sort((a,b)=>(a.distance??Infinity)-(b.distance??Infinity));
+ return rows;
+}
