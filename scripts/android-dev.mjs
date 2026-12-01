@@ -10,6 +10,7 @@
  */
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { validateReleaseConfig, validateReleaseEnvironment } from "./android-release-utils.mjs";
+import { installAndroidCompass } from "./android-compass.mjs";
 import { enableAdaptiveAndroidOrientation } from "./android-orientation.mjs";
 import { enforceInexactAndroidReminders } from "./android-manifest-permissions.mjs";
 import { join, resolve } from "node:path";
@@ -59,6 +60,10 @@ const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 if (pkg.dependencies?.["@capacitor/local-notifications"] !== NOTIFICATIONS_VERSION) {
   run("bun", ["add", "--exact", `@capacitor/local-notifications@${NOTIFICATIONS_VERSION}`]);
 }
+const GEOLOCATION_VERSION = "8.2.5";
+if (pkg.dependencies?.["@capacitor/geolocation"] !== GEOLOCATION_VERSION) {
+  run("bun", ["add", "--exact", `@capacitor/geolocation@${GEOLOCATION_VERSION}`]);
+}
 run("bun", ["run", "mobile:build"]);
 if (!existsSync(resolve("dist-mobile/index.html"))) {
   throw new Error("Static Android web bundle is missing");
@@ -78,6 +83,7 @@ if (!buildRelease && existsSync(nativeGradle)) {
   }
 }
 run("bunx", ["cap", "sync", "android"]);
+installAndroidCompass();
 // Third-party notification plugins may inject exact alarm permissions into
 // the app manifest BEFORE Gradle's library manifest merger. Re-apply explicit
 // tools:node="remove" rules even if the permission was already present.
@@ -85,6 +91,12 @@ run("bunx", ["cap", "sync", "android"]);
 const manifestFile = resolve("android/app/src/main/AndroidManifest.xml");
 let manifest = readFileSync(manifestFile, "utf8");
 manifest = enforceInexactAndroidReminders(manifest);
+for (const permission of ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]) {
+  const name = "android.permission." + permission;
+  if (!manifest.includes('android:name="' + name + '"')) {
+    manifest = manifest.replace(/<manifest\b[^>]*>/, tag => tag + '\n  <uses-permission android:name="' + name + '" />');
+  }
+}
 // Never allow a portrait lock: respect system auto-rotate for phones/tablets.
 manifest = enableAdaptiveAndroidOrientation(manifest);
 writeFileSync(manifestFile, manifest);

@@ -15,6 +15,7 @@ import { Route as DhikrRouteImport } from './routes/dhikr'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShaykhRouteImport } from './routes/shaykh'
+import { Route as VisitToolsRouteImport } from './routes/visit-tools'
 import { Route as BooksBookIdRouteImport } from './routes/books.$bookId'
 import { Route as QuranIndexRouteImport } from './routes/quran.index'
 import { Route as QuranPrintedRouteImport } from './routes/quran.printed'
@@ -51,6 +52,11 @@ const ShaykhRoute = ShaykhRouteImport.update({
   path: '/shaykh',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VisitToolsRoute = VisitToolsRouteImport.update({
+  id: '/visit-tools',
+  path: '/visit-tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BooksBookIdRoute = BooksBookIdRouteImport.update({
   id: '/books/$bookId',
   path: '/books/$bookId',
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/library': typeof LibraryRoute
   '/settings': typeof SettingsRoute
   '/shaykh': typeof ShaykhRoute
+  '/visit-tools': typeof VisitToolsRoute
   '/books/$bookId': typeof BooksBookIdRoute
   '/quran/printed': typeof QuranPrintedRoute
   '/quran/': typeof QuranIndexRoute
@@ -97,6 +104,7 @@ export interface FileRoutesByTo {
   '/library': typeof LibraryRoute
   '/settings': typeof SettingsRoute
   '/shaykh': typeof ShaykhRoute
+  '/visit-tools': typeof VisitToolsRoute
   '/books/$bookId': typeof BooksBookIdRoute
   '/quran/printed': typeof QuranPrintedRoute
   '/quran': typeof QuranIndexRoute
@@ -111,6 +119,7 @@ export interface FileRoutesById {
   '/library': typeof LibraryRoute
   '/settings': typeof SettingsRoute
   '/shaykh': typeof ShaykhRoute
+  '/visit-tools': typeof VisitToolsRoute
   '/books/$bookId': typeof BooksBookIdRoute
   '/quran/printed': typeof QuranPrintedRoute
   '/quran/': typeof QuranIndexRoute
@@ -126,6 +135,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/settings'
     | '/shaykh'
+    | '/visit-tools'
     | '/books/$bookId'
     | '/quran/printed'
     | '/quran/'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/settings'
     | '/shaykh'
+    | '/visit-tools'
     | '/books/$bookId'
     | '/quran/printed'
     | '/quran'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/settings'
     | '/shaykh'
+    | '/visit-tools'
     | '/books/$bookId'
     | '/quran/printed'
     | '/quran/'
@@ -166,6 +178,7 @@ export interface RootRouteChildren {
   LibraryRoute: typeof LibraryRoute
   SettingsRoute: typeof SettingsRoute
   ShaykhRoute: typeof ShaykhRoute
+  VisitToolsRoute: typeof VisitToolsRoute
   BooksBookIdRoute: typeof BooksBookIdRoute
   QuranPrintedRoute: typeof QuranPrintedRoute
   QuranIndexRoute: typeof QuranIndexRoute
@@ -217,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShaykhRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/visit-tools': {
+      id: '/visit-tools'
+      path: '/visit-tools'
+      fullPath: '/visit-tools'
+      preLoaderRoute: typeof VisitToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/books/$bookId': {
       id: '/books/$bookId'
       path: '/books/$bookId'
@@ -262,6 +282,7 @@ const rootRouteChildren: RootRouteChildren = {
   LibraryRoute: LibraryRoute,
   SettingsRoute: SettingsRoute,
   ShaykhRoute: ShaykhRoute,
+  VisitToolsRoute: VisitToolsRoute,
   BooksBookIdRoute: BooksBookIdRoute,
   QuranPrintedRoute: QuranPrintedRoute,
   QuranIndexRoute: QuranIndexRoute,
