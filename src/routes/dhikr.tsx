@@ -152,7 +152,7 @@ function DhikrPage() {
   const dailyCount = wird.phase === "salawat" ? d.state.daily.salawat : d.state.daily.istighfar;
 
   return (
-    <div className="min-h-screen flex flex-col" dir="rtl">
+    <div className="min-h-screen flex flex-col rihab-luxury-dhikr" dir="rtl">
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-3xl px-3 sm:px-6 py-5 sm:py-8 space-y-5">

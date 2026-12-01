@@ -217,7 +217,7 @@ function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col" dir="rtl">
+    <div className="min-h-screen flex flex-col rihab-luxury-settings" dir="rtl">
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl px-3 sm:px-6 py-6 sm:py-10 space-y-5">
         <Link to="/" className="inline-flex items-center gap-2 text-xs text-gold-soft font-body">

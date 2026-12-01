@@ -49,3 +49,35 @@
 @media(min-width:720px){.rihab-luxury-home{padding-inline:22px;}.luxury-masthead{min-height:245px;padding-inline:28px;}.luxury-bento{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;}.luxury-prayer{grid-column:1/-1;min-height:170px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.luxury-shortcut{min-height:112px;}.luxury-prayer-art img{object-position:50% 46%;}}
 @media(max-width:359px){.rihab-luxury-home{padding-inline:9px;}.luxury-bento{gap:7px;}.luxury-shortcut{min-height:90px;padding-inline:3px;}.luxury-shortcut svg{width:29px;height:29px;}}
 @media(prefers-reduced-motion:reduce){.luxury-tile{transition:none;transform:none!important;}}
+
+/* Phase 2 — interior chrome. Book artwork, PDF canvases and printed Mushaf remain untouched. */
+.rihab-luxury-library,.rihab-luxury-tools,.rihab-luxury-settings,.rihab-luxury-dhikr{
+ background:radial-gradient(ellipse at 90% 0%,rgba(48,105,91,.22),transparent 42%),linear-gradient(155deg,#0a2927,#0e302b 58%,#0a2424);
+ color:#f5f7f4;
+}
+.rihab-luxury-library main,.rihab-luxury-tools main,.rihab-luxury-settings main,.rihab-luxury-dhikr main{position:relative;}
+.rihab-luxury-library main>header,.rihab-luxury-tools main>h1,.rihab-luxury-settings main>h1,.rihab-luxury-dhikr main>header{color:#f3d79e;text-shadow:0 2px 16px #d4aa6222;}
+.rihab-luxury-library .rihab-library-search,.rihab-luxury-library .rihab-book-tile .book-art{
+ border:1px solid #c7e0d54d;border-radius:18px;box-shadow:inset 0 1px 0 #ffffff20,0 9px 24px #001c183b;
+}
+.rihab-luxury-library .rihab-book-tile .book-art{overflow:hidden;background:linear-gradient(140deg,#28584d,#102f2a);padding:3px;}
+.rihab-luxury-library .rihab-book-tile__action{color:#e8c982;}
+.rihab-luxury-library .library-islamic-frame{border:1px solid #d4aa6266;border-radius:22px;background:linear-gradient(145deg,#ffffff1c,#ffffff06);box-shadow:inset 0 1px 0 #ffffff26,0 12px 30px #001c1838;backdrop-filter:blur(14px);}
+.rihab-luxury-tools main>section,.rihab-luxury-tools main>div:not(.site-header),.rihab-luxury-settings main>section,.rihab-luxury-dhikr main>section{
+ border-color:#c5dfd14a!important;
+}
+.rihab-luxury-tools main>section,.rihab-luxury-settings main>section{
+ border-radius:20px;background:linear-gradient(145deg,#ffffff19,#ffffff08);box-shadow:inset 0 1px 0 #ffffff1c,0 10px 24px #001a1733;backdrop-filter:blur(12px);
+}
+.rihab-luxury-tools button,.rihab-luxury-tools select,.rihab-luxury-tools input,.rihab-luxury-settings button,.rihab-luxury-settings input,.rihab-luxury-settings textarea,.rihab-luxury-settings select{
+ border-radius:13px;
+}
+.rihab-luxury-tools button[aria-pressed="true"],.rihab-luxury-settings button[aria-pressed="true"]{
+ background:linear-gradient(135deg,#e6c783,#c99c50);color:#15382f;border-color:#f3dca8;font-weight:700;box-shadow:0 5px 15px #0003;
+}
+.rihab-luxury-tools button:not(:disabled):active,.rihab-luxury-settings button:not(:disabled):active{transform:scale(.98);}
+.rihab-luxury-tools :where(input,select,button,a):focus-visible,.rihab-luxury-settings :where(input,select,button,a,textarea):focus-visible{outline:3px solid #f3d48d;outline-offset:2px;}
+.rihab-luxury-dhikr .glass,.rihab-luxury-dhikr [class*="rounded-2xl"]{border:1px solid #c5dfd14a;background:linear-gradient(145deg,#ffffff1d,#ffffff08);box-shadow:inset 0 1px 0 #ffffff20,0 10px 26px #001c1838;backdrop-filter:blur(14px);}
+.rihab-luxury-library .site-footer,.rihab-luxury-tools .site-footer,.rihab-luxury-settings .site-footer,.rihab-luxury-dhikr .site-footer{border-color:#d4aa623b;}
+@media(max-width:380px){.rihab-luxury-tools main{padding-inline:10px;}.rihab-luxury-tools main>div.grid.grid-cols-3{gap:5px;}.rihab-luxury-tools main>div.grid.grid-cols-3 button{padding-inline:5px;font-size:.72rem;}}
+@media(prefers-reduced-motion:reduce){.rihab-luxury-tools button,.rihab-luxury-settings button{transition:none;}}

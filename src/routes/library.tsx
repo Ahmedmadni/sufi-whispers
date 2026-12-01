@@ -29,7 +29,7 @@ function LibraryPage() {
     : books;
 
   return (
-    <div className="min-h-screen flex flex-col" dir="rtl">
+    <div className="min-h-screen flex flex-col rihab-luxury-library" dir="rtl">
       <SiteHeader />
       <main className="mx-auto w-full max-w-5xl flex-1 px-3 pb-24 pt-5 sm:px-6 sm:pt-10">
         <header className="mx-auto mb-5 max-w-lg text-center sm:mb-8">

@@ -126,7 +126,7 @@ function VisitTools() {
   const bearing = point ? qiblaBearing(point) : null;
   const regionOptions = [...new Set(visitPlaces.filter(p=>!country||p.country===country).map(p=>p.governorate))];
   const shown = rankVisitPlaces(visitPlaces.filter(p => (!country||p.country===country) && (!region || p.governorate === region) && (!category || p.category===category) && arabicSearch([p.name,p.area,p.governorate,p.country,...(p.aliases ?? [])].join(" ")).includes(arabicSearch(query))),point,nearest);
-  return <div className="min-h-screen flex flex-col" dir="rtl">
+  return <div className="min-h-screen flex flex-col rihab-luxury-tools" dir="rtl">
     <SiteHeader />
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-10 space-y-5 font-body">
       <h1 className="font-display text-2xl text-gold-soft">الزيارة والقبلة والصلاة</h1>
