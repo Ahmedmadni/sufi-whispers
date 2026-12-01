@@ -1,3 +1,6 @@
+import {RadioAdhanLibrary} from "@/components/RadioAdhanLibrary";
+import {radioTitle} from "@/lib/radio-adhan";
+import {nativeAdhan} from "@/lib/native-adhan";
 import {exactAdhan,exactAdhanPlan} from "@/lib/exact-adhan";
 import {useEffect,useState} from "react";
 import {ADHAN_VOICES,readVoice} from "@/lib/adhan-voices";
@@ -28,7 +31,9 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
  const [voice,setVoice]=useState(ADHAN_VOICES[0].id),[useRecording,setUseRecording]=useState(false);
  const [autoRenew,setAutoRenew]=useState(false),[savedLabel,setSavedLabel]=useState("");
  const [exactCount,setExactCount]=useState(0),[exactAllowed,setExactAllowed]=useState(false),[continuousExact,setContinuousExact]=useState(false),[exactRenewing,setExactRenewing]=useState(false),[needsLocationRefresh,setNeedsLocationRefresh]=useState(false);
+ const [radioVoice,setRadioVoice]=useState("");
  const selectedSound=useRecording?voice:SYSTEM_SOUND;
+ const fullVoice=radioVoice||voice;
  useEffect(()=>{
    setVoice(readVoice(localStorage));
    setDeviceZone(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC");
@@ -86,7 +91,8 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
    setBusy(true);setMessage("");
    try{
     if(!(await exact.alarmStatus()).allowed){await exact.openAlarmSettings();setMessage("اسمح بالمنبّهات الدقيقة من إعدادات Android، ثم ارجع واضغط تفعيل مرة أخرى.");return;}
-    const events=exactAdhanPlan(point,options,enabled,voice);
+    if(radioVoice&&!(await nativeAdhan()?.listRadioVoices())?.ids.includes(radioVoice))throw new Error("الملف الإذاعي المحلي غير متاح. استورده أولًا.");
+    const events=exactAdhanPlan(point,options,enabled,fullVoice);
     if(!continuousExact&&!events.length)throw new Error("اختر صلاة غير الفجر ولها موعد مستقبلي.");
     let permission=await native.checkPermissions();if(permission.display!=="granted")permission=await native.requestPermissions();
     if(permission.display!=="granted")throw new Error("اسمح بالإشعارات أولًا.");
@@ -96,7 +102,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
       await cancelPrayerNotices(native);
       await exact.cancelAlarms();
       try{
-        const result=continuousExact?await exact.enableRenewal({config:{latitude:point.latitude,longitude:point.longitude,method:options.method,shadow:options.shadow,zone:options.zone,enabled,voice}}):await exact.scheduleAlarms({events});
+        const result=continuousExact?await exact.enableRenewal({config:{latitude:point.latitude,longitude:point.longitude,method:options.method,shadow:options.shadow,zone:options.zone,enabled,voice:fullVoice}}):await exact.scheduleAlarms({events});
         if(continuousExact?result.count<=0:result.count!==events.length)throw new Error("تعذر تأكيد المنبّهات الدقيقة.");
         setExactRenewing(continuousExact);setNeedsLocationRefresh(false);
         if(!continuousExact&&enabled.includes("fajr")){
@@ -143,6 +149,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
    {needsLocationRefresh&&<p role="alert" className="text-sm text-amber-600">أُوقفت الجدولة تلقائيًا بعد تغيير المنطقة الزمنية. حدّث موقعك وتحقق من طريقة الحساب ثم أعد تفعيل التجديد؛ لن تُستخدم إحداثيات قديمة لإطلاق أذان في توقيت غير موثوق.</p>}
    {exactRenewing&&!exactAllowed&&<p role="alert" className="text-sm text-amber-600">إذن المنبّهات الدقيقة غير متاح حاليًا؛ لن تعمل الجدولة حتى إعادة منحه من إعدادات Android.</p>}
    <p className="text-sm">إذن المنبّهات الدقيقة: {exactAllowed?"مسموح":"غير مسموح"} · المواعيد المحفوظة: {exactCount}</p>
+   <p className="text-sm">صوت الأذان الكامل عند التفعيل: {radioTitle(radioVoice)||ADHAN_VOICES.find(v=>v.id===voice)?.title}</p>
    <button className={action} disabled={busy||!times||!enabled.some(p=>p!=="fajr")} onClick={()=>void scheduleFull()}>تفعيل / تحديث الأذان الكامل</button>
    </div><label className="flex items-center gap-2 min-h-11"><input type="checkbox" disabled={busy} checked={autoRenew} onChange={e=>{const checked=e.target.checked;setAutoRenew(checked);if(!checked){void serializePrayer(async()=>{localStorage.removeItem(RENEWAL_KEY);}).then(()=>setSavedLabel("أُوقف التجديد؛ تبقى التنبيهات الحالية حتى انتهاء مدتها.")).catch(()=>setMessage("تعذر إيقاف التجديد."));}}}/> تجديد الجدولة عند فتح التطبيق (حفظ الموقع محليًا)</label>
    <p className="text-xs text-muted-foreground">يُجدد جدول سبعة أيام عند فتح التطبيق أو العودة إليه وفي أثناء استخدامه. لا يعمل تحديد الموقع في الخلفية. عند السفر داخل المنطقة الزمنية نفسها، حدّث موقعك يدويًا.</p>
@@ -151,6 +158,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
    <label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={useRecording} disabled={busy} onChange={e=>setUseRecording(e.target.checked)}/> استخدام التسجيل المختار كصوت إشعار الصلاة</label><p className="text-xs text-muted-foreground">يتحكم Android في صوت القناة ومدتها ووضع عدم الإزعاج؛ ليس مضمونًا تشغيل الأذان كاملًا. يمكن تعديل القنوات من إعدادات الإشعارات.</p><div className="flex flex-wrap gap-2"><button className={action} disabled={busy} onClick={()=>void testSound()}>اختبار الصوت بعد ٣٠ ثانية</button><button className={action} disabled={busy} onClick={()=>void testSound(true)}>إلغاء الاختبار</button></div><p className="text-sm">التنبيهات المجدولة: {count}</p><div className="flex flex-wrap gap-2"><button className={action} disabled={busy||!times||!enabled.length} onClick={()=>void schedule()}>جدولة / تحديث التنبيهات</button><button className={action} disabled={busy} onClick={()=>void cancel()}>إلغاء تنبيهات الصلاة</button></div></>:<p className="text-sm">افتح نسخة Android لتفعيل التنبيهات المحلية.</p>}
    {message&&<p role="status" className="text-sm">{message}</p>}
   </div>
-  <AdhanVoicePicker voice={voice} onVoiceChange={setVoice} disabled={busy} />
+  <AdhanVoicePicker voice={voice} onVoiceChange={id=>{setVoice(id);setRadioVoice("");}} disabled={busy} />
+  <RadioAdhanLibrary selected={radioVoice} onSelect={setRadioVoice} disabled={busy} />
  </section>;
 }

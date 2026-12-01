@@ -1,4 +1,5 @@
 import {validVoice} from "./adhan-voices";
+import {isRadioVoice} from "./radio-adhan";
 import {prayerNoticePlan} from "./prayer-notifications";
 import type {Prayer,PrayerOptions} from "./prayer-times";
 import type {Coordinates} from "./visit-tools";
@@ -11,9 +12,9 @@ export function exactAdhan():ExactNative|null{
  return cap?.getPlatform?.()==="android"?cap.Plugins?.RihabAdhan??cap.registerPlugin?.("RihabAdhan")??null:null;
 }
 export function exactAdhanPlan(point:Coordinates,options:PrayerOptions,enabled:Prayer[],voice:string,now=new Date()):ExactEvent[]{
- if(!validVoice(voice))throw new Error("Unknown recording");
+ if(!validVoice(voice)&&!isRadioVoice(voice))throw new Error("Unknown recording");
  // Fajr remains on the ordinary reminder path until an authentic Fajr voice is approved.
- return prayerNoticePlan(point,options,enabled.filter(p=>p!=="fajr"),now,voice)
+ return prayerNoticePlan(point,options,enabled.filter(p=>p!=="fajr"),now,isRadioVoice(voice)?undefined:voice)
  .filter(n=>n.schedule.at.getTime()>now.getTime()+30000)
  .map(n=>({id:n.id+1000,at:n.schedule.at.getTime(),voice}));
 }

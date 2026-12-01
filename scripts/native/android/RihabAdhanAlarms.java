@@ -28,6 +28,13 @@ final class RihabAdhanAlarms {
     private static long lateness(JSONObject e){return "system".equals(e.optString("voice"))?15*60000L:MAX_LATE;}
     private static long delivered(Context c,int id){return prefs(c).getLong("delivered_"+id,Long.MIN_VALUE);}
     private static PendingIntent maintenance(Context c,int flag){return PendingIntent.getBroadcast(c,MAINTENANCE,new Intent(c,RihabAdhanAlarmReceiver.class).setAction(MAINTAIN),flag|PendingIntent.FLAG_IMMUTABLE);}
+    static boolean usesVoice(Context c,String id){
+        if(id==null)return false;
+        try{if(id.equals(new JSONObject(prefs(c).getString("renewal","{}")).optString("voice")))return true;}catch(Exception ignored){}
+        JSONArray events=read(c);long now=System.currentTimeMillis();
+        for(int i=0;i<events.length();i++){JSONObject e=events.optJSONObject(i);if(e!=null&&id.equals(e.optString("voice"))&&e.optLong("at")>now-MAX_LATE)return true;}
+        return false;
+    }
     static boolean continuous(Context c){return prefs(c).contains("renewal");}
     static boolean needsLocationRefresh(Context c){return prefs(c).getBoolean("needs_location_refresh",false);}
     static void pauseForTimezoneChange(Context c){
@@ -57,7 +64,7 @@ final class RihabAdhanAlarms {
         for(int i=0;i<events.length();i++){
             JSONObject e=events.getJSONObject(i);
             int id=e.getInt("id"); long at=e.getLong("at"); String voice=e.getString("voice");
-            if(id<FIRST||id>=FIRST+COUNT||!ids.add(id)||at<=now||at>now+HORIZON||RihabAdhanService.resource(voice)==0)
+            if(id<FIRST||id>=FIRST+COUNT||!ids.add(id)||at<=now||at>now+HORIZON||!RihabAdhanService.available(c,voice))
                 throw new IllegalArgumentException("Invalid scheduled adhan");
             clean.put(new JSONObject().put("id",id).put("at",at).put("voice",voice));
         }
@@ -68,7 +75,7 @@ final class RihabAdhanAlarms {
     }
     static void enableRenewal(Context c,JSONObject input)throws Exception{
         if(!permitted(c))throw new SecurityException("Exact alarm access required");
-        JSONObject clean=RihabAdhanRenewal.validate(input);
+        JSONObject clean=RihabAdhanRenewal.validate(c,input);
         JSONArray events=RihabAdhanRenewal.plan(clean,System.currentTimeMillis());
         if(events.length()==0)throw new IllegalArgumentException("No future prayer times");
         cancel(c);
@@ -88,7 +95,7 @@ final class RihabAdhanAlarms {
         long now=System.currentTimeMillis(); JSONArray events=read(c);
         if(continuous(c)){
             try{
-                JSONObject config=RihabAdhanRenewal.validate(new JSONObject(prefs(c).getString("renewal","")));
+                JSONObject config=RihabAdhanRenewal.validate(c,new JSONObject(prefs(c).getString("renewal","")));
                 JSONArray generated=RihabAdhanRenewal.plan(config,now),next=new JSONArray();
                 HashSet<Integer> seen=new HashSet<>();
                 for(int i=0;i<generated.length();i++){
@@ -116,7 +123,7 @@ final class RihabAdhanAlarms {
             if(id>=FIRST&&id<FIRST+COUNT&&at>now&&at<=now+HORIZON&&at>delivered(c,id)){
                 String voice=e.optString("voice");
                 if("system".equals(voice))manager(c).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pending(c,id,PendingIntent.FLAG_UPDATE_CURRENT,at));
-                else if(RihabAdhanService.resource(voice)!=0)manager(c).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pending(c,id,PendingIntent.FLAG_UPDATE_CURRENT,at));
+                else if(RihabAdhanService.available(c,voice))manager(c).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pending(c,id,PendingIntent.FLAG_UPDATE_CURRENT,at));
             }
         }
     }
@@ -136,6 +143,6 @@ final class RihabAdhanAlarms {
         SharedPreferences.Editor editor=prefs(c).edit().putString("events",remaining.toString());
         if(consumedAt!=Long.MIN_VALUE)editor.putLong("delivered_"+id,consumedAt);
         if(!editor.commit())return null;
-        return "system".equals(voice)||RihabAdhanService.resource(voice)!=0?voice:null;
+        return "system".equals(voice)||RihabAdhanService.available(c,voice)?voice:null;
     }
 }
