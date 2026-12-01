@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider } from "@tanstack/react-router";
 import { getRouter } from "../src/router";
 import { freshMobileAppUrl } from "../src/lib/mobile-route-recovery";
+import { startPrayerRenewal } from "../src/lib/prayer-renewal";
 import { listenForWirdOpens } from "../src/lib/wird-reminders";
 import "../src/styles.css";
 import "../src/visual-experience.css";
@@ -56,5 +57,6 @@ window.setTimeout(() => {
 }, 9000);
 
 void listenForWirdOpens().catch((error: unknown) => console.warn("Wird reminder actions not available", error));
+startPrayerRenewal();
 const router = getRouter();
 createRoot(mount).render(<RouterProvider router={router} />);

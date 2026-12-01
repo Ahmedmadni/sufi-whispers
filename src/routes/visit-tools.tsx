@@ -121,7 +121,7 @@ function VisitTools() {
       </div>
       <section className="space-y-2 rounded-2xl border border-gold/20 p-4">
         <button className={action} disabled={busy} onClick={locate}><LocateFixed size={18}/>{busy ? "جارٍ تحديد الموقع…" : "استخدم موقعي الحالي"}</button>
-        {positionLabel && <p className="text-sm text-muted-foreground">{positionLabel} — لا يُحفظ الموقع داخل التطبيق.</p>}
+        {positionLabel && <p className="text-sm text-muted-foreground">{positionLabel} — لا يُحفظ الموقع إلا عند اختيار تجديد مواقيت الصلاة محليًا.</p>}
         {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
       </section>
       {tab === "prayer" ? <PrayerTools point={point} choosePoint={(p,name)=>{setPoint(p);setPositionLabel(name);setMessage("");}}/> : tab === "visit" ? <section className="space-y-4">

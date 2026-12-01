@@ -5,7 +5,7 @@ const FIRST=41000, DAYS=7;
 const ids=Array.from({length:DAYS*5},(_,i)=>FIRST+i);
 export const ADHAN_TEST_ID=41035;
 type Notice={id:number;title:string;body:string;schedule:{at:Date;allowWhileIdle:boolean};isExactNotification:boolean;channelId?:string;sound?:string;extra:{prayer:Prayer;test?:boolean}};
-type Native = {
+export type PrayerNative = {
   createChannel?(channel:AdhanChannel):Promise<void>;
   listChannels?():Promise<{channels:Array<{id:string;importance?:number;sound?:string}>}>;
   checkPermissions():Promise<{display:string}>;
@@ -14,9 +14,9 @@ type Native = {
   cancel(options:{notifications:Array<{id:number}>}):Promise<void>;
   schedule(options:{notifications:Notice[]}):Promise<unknown>;
 };
-export function prayerNative(): Native|null {
+export function prayerNative(): PrayerNative|null {
   if(typeof window==="undefined") return null;
-  const cap=(window as Window & {Capacitor?:{getPlatform?:()=>string;Plugins?:{LocalNotifications?:Native};registerPlugin?:(name:string)=>Native}}).Capacitor;
+  const cap=(window as Window & {Capacitor?:{getPlatform?:()=>string;Plugins?:{LocalNotifications?:PrayerNative};registerPlugin?:(name:string)=>PrayerNative}}).Capacitor;
   return cap?.getPlatform?.()==="android" ? cap.Plugins?.LocalNotifications??cap.registerPlugin?.("LocalNotifications")??null:null;
 }
 export function prayerNoticePlan(point:Coordinates,options:PrayerOptions,enabled:Prayer[],now=new Date(),voice?:string):Notice[]{
@@ -32,16 +32,16 @@ export function prayerNoticePlan(point:Coordinates,options:PrayerOptions,enabled
   }
   return out;
 }
-export async function pendingPrayerCount(native:Pick<Native,"getPending">):Promise<number>{
+export async function pendingPrayerCount(native:Pick<PrayerNative,"getPending">):Promise<number>{
   return (await native.getPending()).notifications.filter(n=>ids.includes(n.id)).length;
 }
-export async function cancelPrayerNotices(native:Pick<Native,"cancel">){
+export async function cancelPrayerNotices(native:Pick<PrayerNative,"cancel">){
   await native.cancel({notifications:ids.map(id=>({id}))});
 }
-export async function replacePrayerNotices(native:Native,notices:Notice[],voice?:string){
+export async function replacePrayerNotices(native:PrayerNative,notices:Notice[],voice?:string,requestPermission=true){
   if(!notices.length)throw new Error("لا توجد مواقيت مستقبلية قابلة للجدولة.");
   let permission=await native.checkPermissions();
-  if(permission.display!=="granted")permission=await native.requestPermissions();
+  if(permission.display!=="granted"&&requestPermission)permission=await native.requestPermissions();
   if(permission.display!=="granted")throw new Error("لم يُمنح إذن الإشعارات؛ لم تتغير التذكيرات.");
   if(voice!==undefined){
     if(!native.createChannel||!native.listChannels)throw new Error("قنوات Android غير متاحة؛ لم تتغير التذكيرات.");
@@ -61,7 +61,7 @@ export async function replacePrayerNotices(native:Native,notices:Notice[],voice?
 }
 
 /** Standalone diagnostic; never cancels or changes scheduled prayer/Wird notices. */
-export async function scheduleAdhanTest(native:Native,voice:string,now=new Date()){
+export async function scheduleAdhanTest(native:PrayerNative,voice:string,now=new Date()){
  let permission=await native.checkPermissions();
  if(permission.display!=="granted")permission=await native.requestPermissions();
  if(permission.display!=="granted")throw new Error("لم يُمنح إذن الإشعارات.");
@@ -73,4 +73,4 @@ export async function scheduleAdhanTest(native:Native,voice:string,now=new Date(
   if(!(await native.getPending()).notifications.some(n=>n.id===ADHAN_TEST_ID))throw new Error("Pending test not confirmed");
  }catch{await native.cancel({notifications:[{id:ADHAN_TEST_ID}]});throw new Error("تعذر تأكيد إشعار الاختبار.");}
 }
-export async function cancelAdhanTest(native:Pick<Native,"cancel">){await native.cancel({notifications:[{id:ADHAN_TEST_ID}]});}
+export async function cancelAdhanTest(native:Pick<PrayerNative,"cancel">){await native.cancel({notifications:[{id:ADHAN_TEST_ID}]});}
