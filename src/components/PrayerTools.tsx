@@ -35,7 +35,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
    setNow(new Date());
    const saved=readRenewal(localStorage);
    if(saved){setAutoRenew(true);setMethod(saved.options.method);setShadow(saved.options.shadow);setRamadan(saved.options.ramadan);setZone(saved.options.zone);setEnabled(saved.enabled);setUseRecording(saved.voice!==SYSTEM_SOUND);if(saved.voice!==SYSTEM_SOUND)setVoice(saved.voice);setSavedLabel(saved.paused?"الجدولة معلّقة لتغيّر توقيت الجهاز. أعد تحديد موقعك والجدولة.":"توجد إعدادات تجديد محفوظة. استعد الموقع المحفوظ أو حدد موقعك الحالي.");}
-   const refreshExact=()=>{const exact=exactAdhan();if(exact)void exact.alarmStatus().then(s=>{setExactCount(s.count);setExactAllowed(s.allowed);setExactRenewing(!!s.continuous);setContinuousExact(!!s.continuous);setNeedsLocationRefresh(!!s.needsLocationRefresh);}).catch(()=>{});};
+   const refreshExact=()=>{const exact=exactAdhan();if(exact)void exact.alarmStatus().then(s=>{setExactCount(s.count);setExactAllowed(s.allowed);setExactRenewing(!!s.continuous);setNeedsLocationRefresh(!!s.needsLocationRefresh);}).catch(()=>{});};
    refreshExact();
    window.addEventListener("focus",refreshExact);
    const timer=window.setInterval(()=>{setNow(new Date());refreshExact();},30000);
@@ -137,7 +137,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
    <p className="text-xs text-muted-foreground">اختياري ويستبدل التنبيهات الحالية. يستخدم مستوى صوت المنبّه، ويتوقف عند عدم الإزعاج. الفجر تنبيه عادي. يُستعاد ما تبقى من الجدول بعد إعادة التشغيل. يمكن تفعيل التجديد المحلي المستمر اختياريًا. حدّث الموقع عند السفر.</p>
    <label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={continuousExact} disabled={busy} onChange={e=>setContinuousExact(e.target.checked)}/> التجديد المستمر دون فتح التطبيق (حفظ الإحداثيات محليًا)</label>
    <p className="text-xs text-muted-foreground">عند تفعيل التجديد المستمر يُحسب رمضان تلقائيًا بتقويم أم القرى للجداول السعودية، بدل خيار رمضان اليدوي. لا تُطلب إحداثيات جديدة في الخلفية. لا يعمل بعد الإيقاف القسري حتى إعادة فتح التطبيق.</p>
-   {exactRenewing&&<p className="text-sm">التجديد المستمر محفوظ على الجهاز.</p>}
+   {exactRenewing&&<p className="text-sm">{needsLocationRefresh?"إعداد التجديد محفوظ لكن الجدولة متوقفة حتى تحديث الموقع.":"التجديد المستمر محفوظ على الجهاز."}</p>}
    {needsLocationRefresh&&<p role="alert" className="text-sm text-amber-600">أُوقفت الجدولة تلقائيًا بعد تغيير المنطقة الزمنية. حدّث موقعك وتحقق من طريقة الحساب ثم أعد تفعيل التجديد؛ لن تُستخدم إحداثيات قديمة لإطلاق أذان في توقيت غير موثوق.</p>}
    {exactRenewing&&!exactAllowed&&<p role="alert" className="text-sm text-amber-600">إذن المنبّهات الدقيقة غير متاح حاليًا؛ لن تعمل الجدولة حتى إعادة منحه من إعدادات Android.</p>}
    <p className="text-sm">إذن المنبّهات الدقيقة: {exactAllowed?"مسموح":"غير مسموح"} · المواعيد المحفوظة: {exactCount}</p>

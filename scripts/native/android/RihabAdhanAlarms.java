@@ -82,7 +82,8 @@ final class RihabAdhanAlarms {
         return count;
     }
     static void restore(Context c) {
-        if(needsLocationRefresh(c))return;\n        if(!zone().equals(prefs(c).getString("zone",""))){pauseForTimezoneChange(c);return;}
+        if(needsLocationRefresh(c))return;
+        if(!zone().equals(prefs(c).getString("zone",""))){pauseForTimezoneChange(c);return;}
         if(!permitted(c))return;
         long now=System.currentTimeMillis(); JSONArray events=read(c);
         if(continuous(c)){
