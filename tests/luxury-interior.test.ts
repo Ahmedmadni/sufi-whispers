@@ -7,7 +7,8 @@ test("interior library uses only source-backed book categories and preserves all
  expect(page).toContain("CATEGORY_LABELS");
  expect(page).toContain("book.category === activeCategory");
  expect(page).toContain('book.id === "nafahat"');
- for(const label of Object.values(CATEGORY_LABELS)) expect(page).toContain(label);
+ expect(page).toContain("Object.entries(CATEGORY_LABELS)");
+ expect(Object.values(CATEGORY_LABELS)).toHaveLength(5);
 });
 test("luxury theme is wired into both web and Android without touching printed source pages",()=>{
  const root=readFileSync("src/routes/__root.tsx","utf8");
@@ -30,6 +31,7 @@ test("visit, qibla, prayer, dhikr and settings keep their original functional co
  expect(visit).toContain("nativeCompass");
  expect(visit).toContain("Google Maps");
  expect(prayer).toContain("RadioAdhanLibrary");
+ expect(prayer).toContain("rihab-prayer-tools");
  expect(prayer).toContain("scheduleFull");
  expect(dhikr).toContain("d.addToName");
  expect(settings).toContain("exportPersonalBackup");

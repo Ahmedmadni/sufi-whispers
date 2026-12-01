@@ -129,7 +129,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
    try{if(stop){await cancelAdhanTest(native);setMessage("أُلغي إشعار الاختبار.");}else{await scheduleAdhanTest(native,selectedSound);setMessage("تمت جدولة اختبار مستقل بعد ٣٠ ثانية تقريبًا. يمكنك قفل الشاشة. قد يتأخر التنبيه.");}}
    catch(e){setMessage(e instanceof Error?e.message:"تعذر اختبار الصوت.");}finally{setBusy(false);}
  }
- return <section className="grid gap-4 md:grid-cols-2">
+ return <section className="rihab-prayer-tools grid gap-4 md:grid-cols-2">
   <div className="space-y-3 rounded-2xl border border-gold/20 bg-card p-4">
    <h2 className="font-display text-lg text-gold-soft">إعدادات المواقيت</h2>
    <label className="block text-sm">مدينة تقريبية<select className={control} defaultValue="" onChange={e=>{const c=cities.find(x=>x.name===e.target.value);if(c){choosePoint(c,"مركز "+c.name+" (تقريبي)");setZone(c.zone);setMethod(c.method);}}}><option value="">اختر مدينة أو استخدم الموقع أعلاه</option>{cities.map(c=><option key={c.name}>{c.name}</option>)}</select></label>
