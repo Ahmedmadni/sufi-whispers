@@ -40,8 +40,9 @@ test("timezone guard is valid Java source and UI selection is not overwritten by
  const alarms=readFileSync("scripts/native/android/RihabAdhanAlarms.java","utf8");
  const ui=readFileSync("src/components/PrayerTools.tsx","utf8");
  expect(alarms).toMatch(/if\(needsLocationRefresh\(c\)\)return;\s+if\(!zone/);
- expect(alarms).not.toContain(String.raw`\\n        if(!zone()`);
- expect(ui).not.toContain("setContinuousExact(!!s.continuous)");
+ expect(alarms).not.toContain(String.raw`\n        if(!zone()`);
+ expect(ui.match(/setContinuousExact\(!!s\.continuous\)/g)?.length).toBe(1);
+ expect(ui).toContain("if(initialize)setContinuousExact(!!s.continuous)");
  expect(ui).toContain("needsLocationRefresh");
 });
 
@@ -49,6 +50,12 @@ test("continuous renewal preference initializes from saved native state once, th
  const ui=readFileSync("src/components/PrayerTools.tsx","utf8");
  expect(ui).toContain("refreshExact(true)");
  expect(ui).toContain("if(initialize)setContinuousExact(!!s.continuous)");
- expect(ui).toContain("const onFocus=()=>refreshExact()");
+ expect(ui).toContain("const onFocus=()=>{refreshClock();refreshExact();}");
  expect(ui).not.toContain("setContinuousExact(!!s.continuous);setNeedsLocationRefresh");
+});
+
+test("foreground clock refresh and cancellation clear stale scheduling UI",()=>{
+ const ui=readFileSync("src/components/PrayerTools.tsx","utf8");
+ expect(ui).toContain('const refreshClock=()=>{setDeviceZone(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC");setNow(new Date());}');
+ expect(ui).toContain("setExactRenewing(false);setContinuousExact(false);setNeedsLocationRefresh(false)");
 });
