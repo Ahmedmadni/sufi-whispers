@@ -1,6 +1,9 @@
 package com.rihabalkhaliliyya.app;
 import android.content.Intent;
 import android.os.Build;
+import android.net.Uri;
+import android.provider.Settings;
+import org.json.JSONArray;
 import com.getcapacitor.*;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
@@ -24,6 +27,35 @@ public class RihabAdhanPlugin extends Plugin {
         getContext().stopService(new Intent(getContext(), RihabAdhanService.class));
         RihabAdhanService.state = "idle";
         call.resolve();
+    }
+    @PluginMethod public void alarmStatus(PluginCall call) {
+        JSObject result=new JSObject();
+        result.put("allowed",RihabAdhanAlarms.permitted(getContext()));
+        result.put("count",RihabAdhanAlarms.futureCount(getContext()));
+        call.resolve(result);
+    }
+    @PluginMethod public void openAlarmSettings(PluginCall call) {
+        getActivity().runOnUiThread(()->{
+            try{
+                if(Build.VERSION.SDK_INT>=31&&!RihabAdhanAlarms.permitted(getContext()))
+                    getActivity().startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getContext().getPackageName())));
+                call.resolve();
+            }catch(RuntimeException e){call.reject("Cannot open exact alarm settings");}
+        });
+    }
+    @PluginMethod public void scheduleAlarms(PluginCall call) {
+        JSONArray events=call.getArray("events");
+        if(events==null){call.reject("Missing events");return;}
+        getActivity().runOnUiThread(()->{
+            try{
+                if(!RihabAdhanService.allowed(getContext()))throw new IllegalStateException("Notifications or DND block playback");
+                RihabAdhanAlarms.replace(getContext(),events);
+                JSObject result=new JSObject();result.put("count",RihabAdhanAlarms.futureCount(getContext()));call.resolve(result);
+            }catch(Exception e){call.reject("Cannot schedule full adhan; verify exact alarm and notification access");}
+        });
+    }
+    @PluginMethod public void cancelAlarms(PluginCall call) {
+        getActivity().runOnUiThread(()->{try{RihabAdhanAlarms.cancel(getContext());call.resolve();}catch(RuntimeException e){call.reject("Cannot cancel alarms");}});
     }
     @PluginMethod public void status(PluginCall call) {
         JSObject result = new JSObject();

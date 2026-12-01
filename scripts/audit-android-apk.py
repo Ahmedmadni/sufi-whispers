@@ -39,7 +39,6 @@ BLOCKED_PERMISSIONS = frozenset({
     "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
     "android.permission.BIND_ACCESSIBILITY_SERVICE",
     "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE",
-    "android.permission.SCHEDULE_EXACT_ALARM",
     "android.permission.USE_EXACT_ALARM",
 })
 PACKAGE_NAME = "com.rihabalkhaliliyya.app"
@@ -52,6 +51,8 @@ ALLOWED_PERMISSIONS = frozenset({
     "android.permission.POST_NOTIFICATIONS",
     "android.permission.RECEIVE_BOOT_COMPLETED",
     "android.permission.WAKE_LOCK",
+    # User-granted special access for time-sensitive full adhan only.
+    "android.permission.SCHEDULE_EXACT_ALARM",
     # Explicit user-initiated offline audio playback only.
     "android.permission.FOREGROUND_SERVICE",
     "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",

@@ -10,7 +10,7 @@
  */
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { validateReleaseConfig, validateReleaseEnvironment } from "./android-release-utils.mjs";
-import { addAdhanServiceManifest, installAdhanService } from "./android-adhan-service.mjs";
+import { addAdhanServiceManifest, addExactAdhanManifest, installAdhanService } from "./android-adhan-service.mjs";
 import { installAndroidAdhanAudio } from "./android-adhan-audio.mjs";
 import { installAndroidCompass } from "./android-compass.mjs";
 import { enableAdaptiveAndroidOrientation } from "./android-orientation.mjs";
@@ -103,6 +103,8 @@ for (const permission of ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]) {
 }
 // Never allow a portrait lock: respect system auto-rotate for phones/tablets.
 manifest = addAdhanServiceManifest(manifest);
+// Only explicitly enabled full adhan uses special access; Wird stays inexact.
+manifest = addExactAdhanManifest(manifest);
 manifest = enableAdaptiveAndroidOrientation(manifest);
 writeFileSync(manifestFile, manifest);
 // Capacitor regenerates native icons every sync; restore the authentic logo.

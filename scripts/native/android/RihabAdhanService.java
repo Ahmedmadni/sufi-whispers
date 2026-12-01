@@ -6,7 +6,7 @@ import android.content.pm.ServiceInfo;
 import android.media.*;
 import android.os.*;
 
-/** Explicit user-started, one-shot local playback. No background alarm start. */
+/** One-shot local playback, explicit user action or approved exact alarm. */
 public class RihabAdhanService extends Service {
     static final String CHANNEL = "rihab-adhan-playback-v1";
     static final String PLAY = "com.rihabalkhaliliyya.app.PLAY_ADHAN";
@@ -62,12 +62,14 @@ public class RihabAdhanService extends Service {
             releasePlayer();
             if (!allowed(this)) { finish("blocked"); return START_NOT_STICKY; }
             audio = getSystemService(AudioManager.class);
-            if (audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0) { finish("blocked"); return START_NOT_STICKY; }
-            AudioAttributes attrs = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
+            boolean scheduled = intent.getBooleanExtra("scheduled", false);
+            int stream = scheduled ? AudioManager.STREAM_ALARM : AudioManager.STREAM_MUSIC;
+            if (audio.getStreamVolume(stream) == 0) { finish("blocked"); return START_NOT_STICKY; }
+            AudioAttributes attrs = new AudioAttributes.Builder().setUsage(scheduled ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
             if (Build.VERSION.SDK_INT >= 26) {
                 focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(attrs).setOnAudioFocusChangeListener(listener, handler).build();
                 held = audio.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
-            } else held = audio.requestAudioFocus(listener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+            } else held = audio.requestAudioFocus(listener, stream, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
             if (!held) { finish("interrupted"); return START_NOT_STICKY; }
             player = MediaPlayer.create(this, resource(intent.getStringExtra("voice")), attrs, 0);
             if (player == null) { finish("error"); return START_NOT_STICKY; }
