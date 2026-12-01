@@ -139,7 +139,7 @@ function VisitTools() {
         </div>
         <a className={action} href={mapsSearch("مقامات آل البيت والأولياء", point ?? undefined)} target="_blank" rel="noopener noreferrer">البحث في Google Maps بالقرب مني</a>
         <p className="text-xs text-muted-foreground">البحث الخارجي يرسل الموقع إلى Google فقط عند الضغط على الرابط. المسافات تقديرية بخط مستقيم وليست مسافات الطريق؛ المواقع بلا إحداثيات موثقة تُعرض دون مسافة.</p>
-        <p className="text-sm" role="status">{shown.length} من {visitPlaces.filter(p=>!country||p.country===country).length} موقعًا · {countries.length} دولتين/دول في الدليل</p>
+        <p className="text-sm" role="status">{shown.length} من {visitPlaces.filter(p=>!country||p.country===country).length} موقعًا · الدول المتاحة: {countries.length}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {shown.map(({place:p,distance}) => <article key={p.id} className="rounded-2xl border border-gold/20 bg-card p-4 space-y-2">
             <p className="text-xs text-muted-foreground">{p.country} · {p.governorate} · {p.category}</p>
