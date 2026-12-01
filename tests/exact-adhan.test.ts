@@ -25,7 +25,7 @@ test("boot restores only; stale and duplicate alarms are guarded",()=>{
  expect(receiver).toContain("RihabAdhanAlarms.consume");
  expect(alarms).toContain("setExactAndAllowWhileIdle");
  expect(alarms).toContain("MAX_LATE");
- expect(alarms).toContain("if(now<at){remaining.put(e);continue;}");
+ expect(alarms).toContain("if(at!=expectedAt||now<at){remaining.put(e);continue;}");
  expect(alarms).toContain("setAndAllowWhileIdle");
  expect(alarms).toContain("remaining.toString()");
 });

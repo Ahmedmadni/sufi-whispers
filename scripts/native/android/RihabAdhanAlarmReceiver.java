@@ -18,7 +18,7 @@ public class RihabAdhanAlarmReceiver extends BroadcastReceiver {
             }
             if(RihabAdhanAlarms.MAINTAIN.equals(action)){RihabAdhanAlarms.restore(c);return;}
             if(!RihabAdhanAlarms.ACTION.equals(action))return;
-            String voice=RihabAdhanAlarms.consume(c,intent.getIntExtra("id",-1));
+            String voice=RihabAdhanAlarms.consume(c,intent.getIntExtra("id",-1),intent.getLongExtra("at",-1));
             if(RihabAdhanAlarms.continuous(c)){try{RihabAdhanAlarms.restore(c);}catch(RuntimeException e){Log.w("RihabAdhan","Renewal unavailable",e);}}
             if("system".equals(voice)){
                 NotificationManager manager=c.getSystemService(NotificationManager.class);

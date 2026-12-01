@@ -21,9 +21,12 @@ final class RihabAdhanAlarms {
     private static AlarmManager manager(Context c) { return c.getSystemService(AlarmManager.class); }
     static boolean permitted(Context c) { return Build.VERSION.SDK_INT < 31 || manager(c).canScheduleExactAlarms(); }
     static String zone() { return TimeZone.getDefault().getID(); }
-    private static PendingIntent pending(Context c, int id, int flag) {
-        return PendingIntent.getBroadcast(c, id, new Intent(c, RihabAdhanAlarmReceiver.class).setAction(ACTION).putExtra("id", id), flag | PendingIntent.FLAG_IMMUTABLE);
+    private static PendingIntent pending(Context c, int id, int flag) {return pending(c,id,flag,-1);}
+    private static PendingIntent pending(Context c, int id, int flag,long at) {
+        return PendingIntent.getBroadcast(c, id, new Intent(c, RihabAdhanAlarmReceiver.class).setAction(ACTION).putExtra("id", id).putExtra("at",at), flag | PendingIntent.FLAG_IMMUTABLE);
     }
+    private static long lateness(JSONObject e){return "system".equals(e.optString("voice"))?15*60000L:MAX_LATE;}
+    private static long delivered(Context c,int id){return prefs(c).getLong("delivered_"+id,Long.MIN_VALUE);}
     private static PendingIntent maintenance(Context c,int flag){return PendingIntent.getBroadcast(c,MAINTENANCE,new Intent(c,RihabAdhanAlarmReceiver.class).setAction(MAINTAIN),flag|PendingIntent.FLAG_IMMUTABLE);}
     static boolean continuous(Context c){return prefs(c).contains("renewal");}
     static void cancel(Context c) {
@@ -77,7 +80,19 @@ final class RihabAdhanAlarms {
         if(continuous(c)){
             try{
                 JSONObject config=RihabAdhanRenewal.validate(new JSONObject(prefs(c).getString("renewal","")));
-                JSONArray next=RihabAdhanRenewal.plan(config,now);
+                JSONArray generated=RihabAdhanRenewal.plan(config,now),next=new JSONArray();
+                HashSet<Integer> seen=new HashSet<>();
+                for(int i=0;i<generated.length();i++){
+                    JSONObject e=generated.getJSONObject(i);int id=e.getInt("id");
+                    if(e.getLong("at")>delivered(c,id)){next.put(e);seen.add(id);}
+                }
+                // Preserve still-due alarms during a simultaneous maintenance/other prayer delivery.
+                // Never generate an alarm for an already consumed timestamp after a clock rollback.
+                for(int i=0;i<events.length();i++){
+                    JSONObject e=events.optJSONObject(i);if(e==null)continue;
+                    int id=e.optInt("id",-1);long at=e.optLong("at");
+                    if(id>=FIRST&&id<FIRST+COUNT&&!seen.contains(id)&&at<=now&&now-at<=lateness(e)&&at>delivered(c,id)){next.put(e);seen.add(id);}
+                }
                 // Remove expired slot alarms; do not discard other reminder namespaces.
                 HashSet<Integer> keep=new HashSet<>();for(int i=0;i<next.length();i++)keep.add(next.getJSONObject(i).getInt("id"));
                 for(int id=FIRST;id<FIRST+COUNT;id++)if(!keep.contains(id)){PendingIntent p=pending(c,id,PendingIntent.FLAG_NO_CREATE);if(p!=null){manager(c).cancel(p);p.cancel();}}
@@ -89,23 +104,29 @@ final class RihabAdhanAlarms {
         for(int i=0;i<events.length();i++){
             JSONObject e=events.optJSONObject(i); if(e==null)continue;
             int id=e.optInt("id",-1); long at=e.optLong("at");
-            if(id>=FIRST&&id<FIRST+COUNT&&at>now&&at<=now+HORIZON){
+            if(id>=FIRST&&id<FIRST+COUNT&&at>now&&at<=now+HORIZON&&at>delivered(c,id)){
                 String voice=e.optString("voice");
-                if("system".equals(voice))manager(c).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pending(c,id,PendingIntent.FLAG_UPDATE_CURRENT));
-                else if(RihabAdhanService.resource(voice)!=0)manager(c).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pending(c,id,PendingIntent.FLAG_UPDATE_CURRENT));
+                if("system".equals(voice))manager(c).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pending(c,id,PendingIntent.FLAG_UPDATE_CURRENT,at));
+                else if(RihabAdhanService.resource(voice)!=0)manager(c).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pending(c,id,PendingIntent.FLAG_UPDATE_CURRENT,at));
             }
         }
     }
-    static String consume(Context c,int id) {
+    static String consume(Context c,int id,long expectedAt) {
         if(!permitted(c)||!zone().equals(prefs(c).getString("zone","")))return null;
         JSONArray events=read(c),remaining=new JSONArray(); String voice=null; long now=System.currentTimeMillis();
+        long consumedAt=Long.MIN_VALUE;
         for(int i=0;i<events.length();i++){
             JSONObject e=events.optJSONObject(i);if(e==null)continue;
-            if(e.optInt("id")==id){long at=e.optLong("at"); if(now<at){remaining.put(e);continue;} if(now-at<=("system".equals(e.optString("voice"))?15*60000L:MAX_LATE))voice=e.optString("voice");}
-            else if(e.optLong("at")>now-MAX_LATE)remaining.put(e);
+            if(e.optInt("id")==id){
+                long at=e.optLong("at");
+                if(at!=expectedAt||now<at){remaining.put(e);continue;}
+                if(at>delivered(c,id)&&now-at<=lateness(e)){voice=e.optString("voice");consumedAt=at;}
+            }else if(e.optLong("at")>now-lateness(e))remaining.put(e);
         }
         // Consume before playback; duplicate or stale delivery cannot replay.
-        if(!prefs(c).edit().putString("events",remaining.toString()).commit())return null;
+        SharedPreferences.Editor editor=prefs(c).edit().putString("events",remaining.toString());
+        if(consumedAt!=Long.MIN_VALUE)editor.putLong("delivered_"+id,consumedAt);
+        if(!editor.commit())return null;
         return "system".equals(voice)||RihabAdhanService.resource(voice)!=0?voice:null;
     }
 }
