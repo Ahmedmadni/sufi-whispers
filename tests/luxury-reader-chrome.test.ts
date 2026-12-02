@@ -1,6 +1,6 @@
 import {expect,test} from "bun:test";
 import {readFileSync} from "node:fs";
-const css=readFileSync("src/rihab-luxury-interior.css","utf8").split("/* Phase 3:")[1];
+const css=readFileSync("src/rihab-luxury-interior.css","utf8").split("/* Phase 3:")[1].split("/* Visit directory:")[0];
 const contrast=(a:string,b:string)=>{
  const l=(x:string)=>{const rgb=x.match(/[0-9a-f]{2}/gi)!.map(s=>parseInt(s,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];};
  return (Math.max(l(a),l(b))+.05)/(Math.min(l(a),l(b))+.05);

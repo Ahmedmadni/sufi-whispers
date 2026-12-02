@@ -75,11 +75,11 @@ jobs:
             exit 1
           fi
           RIHAB_BROWSER_TOOLS="$RUNNER_TEMP/rihab-browser-tools" CHROME_BIN="$CHROME_BIN" node scripts/smoke-mobile-books.mjs
-      - name: Upload screenshots from failed book routes
+      - name: Upload rendered interface screenshots and reader failure evidence
         uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
-          name: rihab-mobile-books-failures
+          name: rihab-mobile-visual-evidence
           path: mobile-book-smoke-results/
           if-no-files-found: ignore
           retention-days: 7

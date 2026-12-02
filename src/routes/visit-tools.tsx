@@ -140,9 +140,9 @@ function VisitTools() {
         {positionLabel && <p className="text-sm text-muted-foreground">{positionLabel} — لا يُحفظ الموقع إلا عند اختيار تجديد مواقيت الصلاة محليًا.</p>}
         {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
       </section>
-      {tab === "prayer" ? <PrayerTools point={point} choosePoint={(p,name)=>{setPoint(p);setPositionLabel(name);setMessage("");}}/> : tab === "visit" ? <section className="space-y-4">
+      {tab === "prayer" ? <PrayerTools point={point} choosePoint={(p,name)=>{setPoint(p);setPositionLabel(name);setMessage("");}}/> : tab === "visit" ? <section className="rihab-visit-directory space-y-4 min-w-0">
         <p className="text-sm text-muted-foreground">دليل لمواقع الزيارة التاريخية في مصر والسعودية، مع توثيق المصادر وتمييز المواقع المنسوبة عن المواضع المؤكدة. لا يحدد الدليل موضع قبر فرد داخل المقابر. تحقق من شروط الدخول ومواعيد الزيارة قبل التوجه.</p>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="rihab-visit-filters grid grid-cols-1 gap-2 sm:grid-cols-2">
           <select aria-label="الدولة" className={control} value={country} onChange={e=>{setCountry(e.target.value);setRegion("");}}><option value="">كل الدول</option>{countries.map(c=><option key={c}>{c}</option>)}</select>
           <input aria-label="البحث عن مقام" className={control} placeholder="ابحث عن اسم أو منطقة" value={query} onChange={e => setQuery(e.target.value)} />
           <select aria-label="المحافظة" className={control} value={region} onChange={e => setRegion(e.target.value)}><option value="">جميع المناطق</option>{regionOptions.map(g => <option key={g}>{g}</option>)}</select>
@@ -152,13 +152,13 @@ function VisitTools() {
         <a className={action} href={mapsSearch("مقامات آل البيت والأولياء", point ?? undefined)} target="_blank" rel="noopener noreferrer">البحث في Google Maps بالقرب مني</a>
         <p className="text-xs text-muted-foreground">البحث الخارجي يرسل الموقع إلى Google فقط عند الضغط على الرابط. المسافات تقديرية بخط مستقيم وليست مسافات الطريق؛ المواقع بلا إحداثيات موثقة تُعرض دون مسافة.</p>
         <p className="text-sm" role="status">{shown.length} من {visitPlaces.filter(p=>!country||p.country===country).length} موقعًا · الدول المتاحة: {countries.length}</p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {shown.map(({place:p,distance}) => <article key={p.id} className="rihab-visit-card rounded-2xl border border-gold/20 bg-card p-4 space-y-2">
+        <div className="rihab-visit-results grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {shown.map(({place:p,distance}) => <article key={p.id} className="rihab-visit-card min-w-0 rounded-2xl border border-gold/20 bg-card p-4 space-y-2">
             <p className="text-xs text-muted-foreground">{p.country} · {p.governorate} · {p.category}</p>
             <h2 className="font-display text-lg text-gold-soft">{p.name}</h2><p>{p.area}</p>
             {point&&<p className="text-sm text-muted-foreground">{distance===null?"المسافة غير متاحة":new Intl.NumberFormat("ar",{maximumFractionDigits:1}).format(distance)+" كم تقريبًا (خط مستقيم)"}</p>}
             {p.note&&<p className="text-xs text-muted-foreground">{p.note}</p>}
-            <div className="flex flex-wrap gap-2"><a className={action} href={mapsDirections(p.destination)} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> الاتجاهات</a><a className={action} href={p.source} target="_blank" rel="noopener noreferrer">المصدر</a>{p.coordinateSource&&<a className={action} href={p.coordinateSource} target="_blank" rel="noopener noreferrer">مصدر الإحداثيات</a>}{p.visitInfoUrl&&<a className={action} href={p.visitInfoUrl} target="_blank" rel="noopener noreferrer">تعليمات الزيارة الرسمية</a>}</div>
+            <div className="rihab-visit-actions flex flex-wrap gap-2"><a className={action} href={mapsDirections(p.destination)} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> الاتجاهات</a><a className={action} href={p.source} target="_blank" rel="noopener noreferrer">المصدر</a>{p.coordinateSource&&<a className={action} href={p.coordinateSource} target="_blank" rel="noopener noreferrer">مصدر الإحداثيات</a>}{p.visitInfoUrl&&<a className={action} href={p.visitInfoUrl} target="_blank" rel="noopener noreferrer">تعليمات الزيارة الرسمية</a>}</div>
           </article>)}
           {!shown.length && <p role="status">لا توجد نتائج في الدليل الحالي. جرّب البحث الخارجي.</p>}
         </div>
