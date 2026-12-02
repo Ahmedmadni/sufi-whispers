@@ -18,6 +18,7 @@ import refinementsCss from "../ios-refinements.css?url";
 import daylightCss from "../rihab-daylight.css?url";
 import identityCss from "../rihab-identity.css?url";
 import luxuryCss from "../rihab-luxury-glass.css?url";
+import interiorCss from "../rihab-luxury-interior.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { SalawatReminder } from "@/components/Salawat";
 import { BottomNav } from "@/components/BottomNav";
@@ -103,6 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: daylightCss },
       { rel: "stylesheet", href: identityCss },
       { rel: "stylesheet", href: luxuryCss },
+      { rel: "stylesheet", href: interiorCss },
       { rel: "preload", href: "/__l5e/assets-v1/0672fba1-2706-4d5c-a2ab-244997041972/uthmanic_hafs_v20.ttf", as: "font", type: "font/ttf", crossOrigin: "anonymous" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", href: "/icon-192.png", type: "image/png" },
@@ -156,10 +158,12 @@ function RootComponent() {
     pathname !== "/quran/printed" && pathname !== "/books/ward";
   return (
     <QueryClientProvider client={queryClient}>
-      {animateMobileRoute
-        ? <div key={pathname} className="rihab-mobile-route"><Outlet /></div>
-        : <Outlet />}
-      <BottomNav />
+      <div className="rihab-luxury-app">
+        {animateMobileRoute
+          ? <div key={pathname} className="rihab-mobile-route"><Outlet /></div>
+          : <Outlet />}
+        <BottomNav />
+      </div>
       <SalawatReminder />
       <Toaster position="bottom-center" />
     </QueryClientProvider>

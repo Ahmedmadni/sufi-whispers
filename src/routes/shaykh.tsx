@@ -54,7 +54,7 @@ export const Route = createFileRoute("/shaykh")({
 
 function ShaykhPage() {
   return (
-    <div className="min-h-screen flex flex-col" dir="rtl">
+    <div className="min-h-screen flex flex-col rihab-shaykh-page" dir="rtl">
       <SiteHeader />
       <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-8">
         <header className="text-center">

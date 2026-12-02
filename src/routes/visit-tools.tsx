@@ -126,16 +126,16 @@ function VisitTools() {
   const bearing = point ? qiblaBearing(point) : null;
   const regionOptions = [...new Set(visitPlaces.filter(p=>!country||p.country===country).map(p=>p.governorate))];
   const shown = rankVisitPlaces(visitPlaces.filter(p => (!country||p.country===country) && (!region || p.governorate === region) && (!category || p.category===category) && arabicSearch([p.name,p.area,p.governorate,p.country,...(p.aliases ?? [])].join(" ")).includes(arabicSearch(query))),point,nearest);
-  return <div className="min-h-screen flex flex-col" dir="rtl">
+  return <div className="min-h-screen flex flex-col rihab-visit-tools" dir="rtl">
     <SiteHeader />
-    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-10 space-y-5 font-body">
+    <main className="rihab-visit-tools mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-10 space-y-5 font-body">
       <h1 className="font-display text-2xl text-gold-soft">الزيارة والقبلة والصلاة</h1>
       <div className="grid grid-cols-3 gap-2">
-        <button className={action} aria-pressed={tab === "visit"} onClick={() => {setTab("visit");setSensorEnabled(false);setHeading(null);}}><MapPin size={20}/> زيارة آل البيت</button>
-        <button className={action} aria-pressed={tab === "qibla"} onClick={() => setTab("qibla")}><Compass size={20}/> القبلة</button>
-        <button className={action} aria-pressed={tab === "prayer"} onClick={() => {setTab("prayer");setSensorEnabled(false);setHeading(null);}}><Clock size={20}/> الصلاة</button>
+        <button className={action + " rihab-luxury-tab"} aria-pressed={tab === "visit"} onClick={() => {setTab("visit");setSensorEnabled(false);setHeading(null);}}><MapPin size={20}/> زيارة آل البيت</button>
+        <button className={action + " rihab-luxury-tab"} aria-pressed={tab === "qibla"} onClick={() => setTab("qibla")}><Compass size={20}/> القبلة</button>
+        <button className={action + " rihab-luxury-tab"} aria-pressed={tab === "prayer"} onClick={() => {setTab("prayer");setSensorEnabled(false);setHeading(null);}}><Clock size={20}/> الصلاة</button>
       </div>
-      <section className="space-y-2 rounded-2xl border border-gold/20 p-4">
+      <section className="rihab-location-panel space-y-2 rounded-2xl border border-gold/20 p-4">
         <button className={action} disabled={busy} onClick={locate}><LocateFixed size={18}/>{busy ? "جارٍ تحديد الموقع…" : "استخدم موقعي الحالي"}</button>
         {positionLabel && <p className="text-sm text-muted-foreground">{positionLabel} — لا يُحفظ الموقع إلا عند اختيار تجديد مواقيت الصلاة محليًا.</p>}
         {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
@@ -153,7 +153,7 @@ function VisitTools() {
         <p className="text-xs text-muted-foreground">البحث الخارجي يرسل الموقع إلى Google فقط عند الضغط على الرابط. المسافات تقديرية بخط مستقيم وليست مسافات الطريق؛ المواقع بلا إحداثيات موثقة تُعرض دون مسافة.</p>
         <p className="text-sm" role="status">{shown.length} من {visitPlaces.filter(p=>!country||p.country===country).length} موقعًا · الدول المتاحة: {countries.length}</p>
         <div className="grid gap-3 sm:grid-cols-2">
-          {shown.map(({place:p,distance}) => <article key={p.id} className="rounded-2xl border border-gold/20 bg-card p-4 space-y-2">
+          {shown.map(({place:p,distance}) => <article key={p.id} className="rihab-visit-card rounded-2xl border border-gold/20 bg-card p-4 space-y-2">
             <p className="text-xs text-muted-foreground">{p.country} · {p.governorate} · {p.category}</p>
             <h2 className="font-display text-lg text-gold-soft">{p.name}</h2><p>{p.area}</p>
             {point&&<p className="text-sm text-muted-foreground">{distance===null?"المسافة غير متاحة":new Intl.NumberFormat("ar",{maximumFractionDigits:1}).format(distance)+" كم تقريبًا (خط مستقيم)"}</p>}
@@ -177,8 +177,8 @@ function VisitTools() {
           {sensorMessage && <p role="status" className="text-sm text-muted-foreground">{sensorMessage}</p>}
           <p className="text-xs text-muted-foreground">الاتجاه الحسابي من الشمال الحقيقي. Android يصحح الانحراف المغناطيسي حسب الموقع؛ في المتصفح قد يكون الاتجاه تقريبيًا. أبعد الجهاز عن المعادن وعايره بحركة رقم ٨.</p>
         </div>
-        <div className="rounded-2xl border border-gold/20 p-4 text-center space-y-3">
-          <div className="relative mx-auto aspect-square w-full max-w-64 rounded-full border-2 border-gold/50 bg-card" aria-hidden="true">
+        <div className="rihab-qibla-compass rounded-2xl border border-gold/20 p-4 text-center space-y-3">
+          <div className="rihab-qibla-dial relative mx-auto aspect-square w-full max-w-64 rounded-full border-2 border-gold/50 bg-card" aria-hidden="true">
             <span className="absolute top-2 left-1/2 -translate-x-1/2 text-sm">شمال</span>
             <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-sm">جنوب</span>
             <span className="absolute right-2 top-1/2 -translate-y-1/2 text-sm">شرق</span>
