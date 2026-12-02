@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as DhikrRouteImport } from './routes/dhikr'
 import { Route as LibraryRouteImport } from './routes/library'
+import { Route as RadioRouteImport } from './routes/radio'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShaykhRouteImport } from './routes/shaykh'
 import { Route as VisitToolsRouteImport } from './routes/visit-tools'
@@ -40,6 +41,11 @@ const DhikrRoute = DhikrRouteImport.update({
 const LibraryRoute = LibraryRouteImport.update({
   id: '/library',
   path: '/library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RadioRoute = RadioRouteImport.update({
+  id: '/radio',
+  path: '/radio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -88,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/dhikr': typeof DhikrRoute
   '/library': typeof LibraryRoute
+  '/radio': typeof RadioRoute
   '/settings': typeof SettingsRoute
   '/shaykh': typeof ShaykhRoute
   '/visit-tools': typeof VisitToolsRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/dhikr': typeof DhikrRoute
   '/library': typeof LibraryRoute
+  '/radio': typeof RadioRoute
   '/settings': typeof SettingsRoute
   '/shaykh': typeof ShaykhRoute
   '/visit-tools': typeof VisitToolsRoute
@@ -117,6 +125,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/dhikr': typeof DhikrRoute
   '/library': typeof LibraryRoute
+  '/radio': typeof RadioRoute
   '/settings': typeof SettingsRoute
   '/shaykh': typeof ShaykhRoute
   '/visit-tools': typeof VisitToolsRoute
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/dhikr'
     | '/library'
+    | '/radio'
     | '/settings'
     | '/shaykh'
     | '/visit-tools'
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/dhikr'
     | '/library'
+    | '/radio'
     | '/settings'
     | '/shaykh'
     | '/visit-tools'
@@ -161,6 +172,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/dhikr'
     | '/library'
+    | '/radio'
     | '/settings'
     | '/shaykh'
     | '/visit-tools'
@@ -176,6 +188,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   DhikrRoute: typeof DhikrRoute
   LibraryRoute: typeof LibraryRoute
+  RadioRoute: typeof RadioRoute
   SettingsRoute: typeof SettingsRoute
   ShaykhRoute: typeof ShaykhRoute
   VisitToolsRoute: typeof VisitToolsRoute
@@ -214,6 +227,13 @@ declare module '@tanstack/react-router' {
       path: '/library'
       fullPath: '/library'
       preLoaderRoute: typeof LibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/radio': {
+      id: '/radio'
+      path: '/radio'
+      fullPath: '/radio'
+      preLoaderRoute: typeof RadioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -280,6 +300,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   DhikrRoute: DhikrRoute,
   LibraryRoute: LibraryRoute,
+  RadioRoute: RadioRoute,
   SettingsRoute: SettingsRoute,
   ShaykhRoute: ShaykhRoute,
   VisitToolsRoute: VisitToolsRoute,
