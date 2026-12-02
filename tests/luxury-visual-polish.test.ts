@@ -2,7 +2,7 @@ import {expect,test} from "bun:test";
 import {readFileSync} from "node:fs";
 test("hourly Wird and library search use explicit contrast colors despite legacy light-mobile theme",()=>{
  const ui=readFileSync("src/components/DhikrCard.tsx","utf8");
- const css=readFileSync("src/rihab-luxury-interior.css","utf8").split("/* Visual acceptance polish:")[1];
+ const css=readFileSync("src/rihab-luxury-interior.css","utf8").split("/* Visual acceptance polish:")[1].split("/* User-approved Cairo")[0];
  expect(ui).toContain("rihab-home-wird-card");
  expect(ui).toContain("rihab-home-wird-cta");
  expect(css).toContain("--foreground:#F5F7F4");

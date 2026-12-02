@@ -35,7 +35,7 @@ for (const path of required) {
 }
 const premiumFonts = ["ibm-light.ttf","ibm-regular.ttf","ibm-medium.ttf",
   "ibm-semibold.ttf","ibm-bold.ttf","cairo-variable.ttf",
-  "amiri-regular.ttf","amiri-bold.ttf","fonts.css"];
+  "amiri-regular.ttf","amiri-bold.ttf","tajawal-regular.ttf","tajawal-medium.ttf","tajawal-bold.ttf","tajawal-OFL.txt","fonts.css"];
 const fontDir = join(assetDir, "fonts");
 for (const name of premiumFonts) {
   const file = join(fontDir, name);
@@ -48,6 +48,7 @@ const fontCss = readFileSync(join(fontDir, "fonts.css"), "utf8");
 for (const [family, file] of [
   ["IBM Plex Sans Arabic", "ibm-regular.ttf"],
   ["Cairo", "cairo-variable.ttf"],
+  ["Tajawal", "tajawal-regular.ttf"],
   ["Amiri", "amiri-regular.ttf"],
 ]) {
   if (!fontCss.includes(`font-family:"${family}"`) || !fontCss.includes(`/mobile-assets/fonts/${file}`)) {

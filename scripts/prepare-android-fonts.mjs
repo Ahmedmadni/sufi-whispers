@@ -11,6 +11,9 @@ const target = resolve("mobile/.public/mobile-assets/fonts");
 mkdirSync(target, { recursive: true });
 
 const sources = [
+  ["tajawal/Tajawal-Regular.ttf", "tajawal-regular.ttf", 60364],
+  ["tajawal/Tajawal-Medium.ttf", "tajawal-medium.ttf", 62280],
+  ["tajawal/Tajawal-Bold.ttf", "tajawal-bold.ttf", 59988],
   ["ibmplexsansarabic/IBMPlexSansArabic-Light.ttf", "ibm-light.ttf", 238564],
   ["ibmplexsansarabic/IBMPlexSansArabic-Regular.ttf", "ibm-regular.ttf", 235924],
   ["ibmplexsansarabic/IBMPlexSansArabic-Medium.ttf", "ibm-medium.ttf", 242100],
@@ -23,6 +26,9 @@ const sources = [
 ];
 const faces = [];
 const families = [
+  ["Tajawal", "tajawal-regular.ttf", "400"],
+  ["Tajawal", "tajawal-medium.ttf", "500"],
+  ["Tajawal", "tajawal-bold.ttf", "700"],
   ["IBM Plex Sans Arabic", "ibm-light.ttf", "300"],
   ["IBM Plex Sans Arabic", "ibm-regular.ttf", "400"],
   ["IBM Plex Sans Arabic", "ibm-medium.ttf", "500"],
@@ -44,7 +50,7 @@ for (const [path, name, expectedBytes] of sources) {
   writeFileSync(resolve(target, name), bytes);
   console.log(`Verified offline Arabic font: ${name} (${bytes.length} bytes)`);
 }
-for (const family of ["ibmplexsansarabic","notokufiarabic","cairo","amiri"]) {
+for (const family of ["ibmplexsansarabic","notokufiarabic","cairo","amiri","tajawal"]) {
   const response=await fetch(`${base}/${family}/OFL.txt`,{signal:AbortSignal.timeout(45000)});
   if(!response.ok) throw new Error(`Missing license for ${family}`);
   const text=await response.text();

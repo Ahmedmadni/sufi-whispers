@@ -60,12 +60,14 @@
 
   --font-display: "Cairo", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-quran: "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --font-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-body: "Tajawal", "IBM Plex Sans Arabic", system-ui, sans-serif;
 
   --font-uthmani: "UthmanicHafs", serif;
 }
 
 :root {
+  --text-display:44px;--text-h1:34px;--text-h2:24px;--text-h3:18px;
+  --text-body:14px;--text-small:12.5px;--text-mono:11px;
   --radius: 0.875rem;
 
   /* Core palette — Velvet Black canvas */
@@ -356,7 +358,7 @@
   --shadow-soft: 0 8px 20px -10px rgb(60 50 40 / 0.28);
 
   --font-display: "Cairo", "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --font-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-body: "Tajawal", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-quran: "IBM Plex Sans Arabic", system-ui, sans-serif;
 
 }
