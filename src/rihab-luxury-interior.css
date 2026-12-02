@@ -110,3 +110,23 @@
 @media(prefers-reduced-motion:reduce){
  .printed-immersive__top .printed-immersive__button,.printed-immersive__bottom .printed-immersive__button,.book-reader-layout .reader-floating-index button{transition:none;}
 }
+
+/* Visit directory: allow Arabic labels, native select intrinsic widths and
+   external-link buttons to reflow on 320px screens without hiding overflow. */
+.rihab-visit-directory,.rihab-visit-filters,.rihab-visit-results,.rihab-visit-card{min-width:0;max-width:100%;}
+.rihab-visit-filters{grid-template-columns:minmax(0,1fr);}
+.rihab-visit-results{grid-template-columns:minmax(0,1fr);}
+.rihab-visit-filters :where(input:not([type="checkbox"]),select){width:100%;min-width:0;max-width:100%;}
+.rihab-visit-directory :where(p,h2,a,label){overflow-wrap:anywhere;}
+.rihab-visit-directory a{min-width:0;max-width:100%;white-space:normal;text-align:center;}
+.rihab-visit-actions{min-width:0;}
+.rihab-visit-actions a svg{flex-shrink:0;}
+@media(min-width:640px){
+ .rihab-visit-filters,.rihab-visit-results{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:359px){
+ .rihab-visit-directory .rihab-visit-card{padding:12px;}
+ .rihab-visit-directory a{padding-inline:10px;font-size:.8rem;}
+ .rihab-visit-tools .rihab-luxury-tab{white-space:normal;line-height:1.35;gap:4px;}
+ .rihab-visit-tools .rihab-luxury-tab svg{flex:0 0 16px;width:16px;}
+}

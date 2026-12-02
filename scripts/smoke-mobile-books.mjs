@@ -41,7 +41,12 @@ async function verifyLuxuryScreens(browser) {
       await page.screenshot({path:join(out,"luxury-"+size.width+"-"+name+".png"),fullPage:false,animations:"disabled"});
       const state=await target.evaluate(el=>{
         const rect=el.getBoundingClientRect(),width=document.documentElement.clientWidth;
-        return {rtl:getComputedStyle(el).direction==="rtl",left:rect.left,right:rect.right,width,overflow:document.documentElement.scrollWidth>width+2};
+        const overflow=document.documentElement.scrollWidth>width+2;
+        const offenders=overflow?[...document.querySelectorAll("body *")].map(node=>{
+          const r=node.getBoundingClientRect();
+          return {tag:node.tagName,cls:typeof node.className==="string"?node.className.slice(0,160):"",left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),text:node.textContent?.trim().slice(0,80)};
+        }).filter(r=>r.width>0&&(r.left<-2||r.right>width+2)).slice(0,20):[];
+        return {rtl:getComputedStyle(el).direction==="rtl",left:rect.left,right:rect.right,width,overflow,offenders};
       });
       if(!state.rtl||state.left<-2||state.right>state.width+2||state.overflow||errors.length)throw new Error("Luxury layout failure "+name+": "+JSON.stringify({state,errors}));
       console.log(JSON.stringify({check:"luxury-layout",size,screen:name,...state}));
