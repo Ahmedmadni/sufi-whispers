@@ -26,6 +26,77 @@ async function waitReady() {
   throw new Error("Mobile preview did not start");
 }
 const BOOKS = ["ward","sirah","kashf","nafahat-khaliliyya","murabbi","manaqib","manahil","nafahat"];
+async function verifyLuxuryScreens(browser) {
+  for (const size of [{width:320,height:720},{width:390,height:844},{width:1280,height:800}]) {
+    const page=await browser.newPage({viewport:size,deviceScaleFactor:1,reducedMotion:"reduce"});
+    const errors=[];
+    page.on("pageerror",error=>errors.push(String(error)));
+    let screen="home";
+    async function capture(name, selector) {
+      screen=name;
+      const target=page.locator(selector).first();
+      await target.waitFor({state:"visible",timeout:30000});
+      await page.evaluate(()=>document.fonts.ready);
+      await page.evaluate(()=>window.scrollTo(0,0));
+      await page.screenshot({path:join(out,"luxury-"+size.width+"-"+name+".png"),fullPage:false,animations:"disabled"});
+      const state=await target.evaluate(el=>{
+        const rect=el.getBoundingClientRect(),width=document.documentElement.clientWidth;
+        return {rtl:getComputedStyle(el).direction==="rtl",left:rect.left,right:rect.right,width,overflow:document.documentElement.scrollWidth>width+2};
+      });
+      if(!state.rtl||state.left<-2||state.right>state.width+2||state.overflow||errors.length)throw new Error("Luxury layout failure "+name+": "+JSON.stringify({state,errors}));
+      console.log(JSON.stringify({check:"luxury-layout",size,screen:name,...state}));
+    }
+    try {
+      await page.goto(BASE+"/#/",{waitUntil:"domcontentloaded"});
+      await capture("home",".rihab-luxury-home");
+      const tiles=page.locator(".luxury-bento .luxury-shortcut");
+      if(await tiles.count()!==6)throw new Error("Expected six home shortcuts");
+      await tiles.filter({hasText:"الإذاعة والأذان"}).click();
+      await capture("radio",".rihab-classic-radio");
+      const records=page.locator(".radio-recording");
+      if(await records.count()!==3)throw new Error("Expected three radio recordings");
+      for(const record of await records.all()){
+        const href=await record.locator("a.radio-action--primary").getAttribute("href");
+        if(!href||new URL(href).hostname!=="misrquran.gov.eg")throw new Error("Unexpected archive link");
+      }
+      await page.locator(".radio-prayer-link").click();
+      await capture("prayer",".rihab-prayer-tools");
+      await page.getByRole("button",{name:"القبلة",exact:true}).click();
+      await page.getByLabel("اختيار مدينة تقريبية").selectOption({label:"الرياض"});
+      await page.locator(".rihab-qibla-dial svg").waitFor({state:"visible"});
+      await capture("qibla",".rihab-qibla-compass");
+      await page.getByRole("button",{name:"زيارة آل البيت",exact:true}).click();
+      await page.locator(".rihab-visit-card").first().waitFor();
+      await capture("visit",".rihab-visit-tools main");
+      await page.locator('a[href$="/library"]:visible').first().click();
+      await capture("library",".rihab-luxury-library main");
+      const cards=page.locator(".library-book-card");
+      if(await cards.count()!==8)throw new Error("Expected eight books");
+      const filter=page.locator(".library-category-chip").nth(1);
+      await filter.click();
+      if(await filter.getAttribute("aria-pressed")!=="true"||await cards.count()>=8||await cards.count()===0)throw new Error("Category filter failed");
+      await page.getByRole("button",{name:"الكل",exact:true}).click();
+      if(await cards.count()!==8)throw new Error("Category reset failed");
+      await page.getByRole("button",{name:"البحث في الكتب"}).click();
+      const search=page.getByRole("searchbox",{name:"اسم الكتاب"});
+      await search.fill("zzzz-no-such-book");
+      await page.getByText("لا توجد كتب مطابقة للبحث.",{exact:true}).waitFor();
+      await page.getByRole("button",{name:"إغلاق البحث"}).click();
+      await page.goto(BASE+"/#/quran/printed?page=1",{waitUntil:"domcontentloaded"});
+      await page.locator(".printed-immersive__original:not(.is-loading)").waitFor({state:"visible",timeout:30000});
+      await capture("mushaf",".printed-immersive");
+      await page.getByRole("button",{name:"فهرس السور"}).click();
+      await capture("mushaf-index",".printed-immersive__drawer.is-open");
+      await page.getByRole("button",{name:"إغلاق اللوحة"}).click();
+      await page.getByRole("button",{name:"الصفحة التالية، باتجاه اليمين"}).click();
+      await page.waitForURL(/page=2(?:$|&)/);
+      await page.locator(".printed-immersive__original:not(.is-loading)").waitFor({state:"visible",timeout:30000});
+    } catch(error) {
+      await page.screenshot({path:join(out,"failed-luxury-"+size.width+"-"+screen+".png"),fullPage:false}).catch(()=>{});
+      throw error;
+    } finally {await page.close();}
+  }
+}
 let browser;
 let errorsFound = 0;
 try {
@@ -35,6 +106,8 @@ try {
     executablePath: process.env.CHROME_BIN,
     args: ["--no-sandbox", "--disable-dev-shm-usage"]
   });
+  // Capture actual rendered app screens before the existing reader acceptance checks.
+  await verifyLuxuryScreens(browser);
   for (const size of [{ width: 360, height: 800 }, { width: 1280, height: 800 }]) {
     const page = await browser.newPage({ viewport: size, deviceScaleFactor: 1 });
     const consoleErrors = [];
