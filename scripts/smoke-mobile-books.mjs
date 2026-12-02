@@ -55,7 +55,7 @@ try {
         await cover.click({trial:true,timeout:30000});
         await cta.click({trial:true,timeout:30000});
         const link = size.width === 360 ? cover : cta;
-        await link.click({timeout:30000});
+        await link.click({ timeout: 30000 });
       } catch (error) {
         await page.screenshot({path:join(out,"failed-library-entry-"+size.width+"-"+book+".png"),fullPage:false}).catch(()=>{});
         console.error("Library cover and CTA actionability failure",book,size, String(error));
