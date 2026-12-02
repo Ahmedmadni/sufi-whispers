@@ -49,16 +49,18 @@ try {
       // Each original cover has its own containing block and must be clickable.
       const cover = page.locator('.library-book-card__cover[href$="/books/' + book + '"]');
       const cta = page.locator('.library-book-card__cta[href$="/books/' + book + '"]');
-      await cover.scrollIntoViewIfNeeded();
-      const coverHit = await cover.evaluate(el => {
-        const rect = el.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0 &&
-          el.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
-      });
-      if (!coverHit) throw new Error("Book cover is obscured: " + book);
-      // Exercise both cover and text entry links across the two screen sizes.
-      const link = size.width === 360 ? cover : cta;
-      await link.click({ timeout: 30000 });
+      // Wait for real browser actionability (including route animations and lazy cover layout).
+      // A trial click checks hit testing without dispatching navigation.
+      try {
+        await cover.click({trial:true,timeout:30000});
+        await cta.click({trial:true,timeout:30000});
+        const link = size.width === 360 ? cover : cta;
+        await link.click({timeout:30000});
+      } catch (error) {
+        await page.screenshot({path:join(out,"failed-library-entry-"+size.width+"-"+book+".png"),fullPage:false}).catch(()=>{});
+        console.error("Library cover and CTA actionability failure",book,size, String(error));
+        throw error;
+      }
       await page.waitForTimeout(3800);
       const state = await page.evaluate(() => ({
         title: document.title,

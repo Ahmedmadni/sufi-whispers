@@ -44,6 +44,8 @@ test("absolute BookCover layers are confined to their own links and both entry p
  expect(css).toContain(".library-book-card__cover{position:relative;");
  expect(css).toContain(".library-featured-book__cover{position:relative;");
  expect(css).toContain(".library-book-card__cta{display:inline-flex;align-items:center;min-height:44px;");
- expect(smoke).toContain("el.contains(document.elementFromPoint");
+ expect(smoke).toContain("await cover.click({trial:true,timeout:30000})");
+ expect(smoke).toContain("await cta.click({trial:true,timeout:30000})");
+ expect(smoke).toContain("failed-library-entry-");
  expect(smoke.split("\n").some(line=>line.trim()==="const link = size.width === 360 ? cover : cta;")).toBe(true);
 });
