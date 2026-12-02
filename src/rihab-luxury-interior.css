@@ -130,3 +130,19 @@
  .rihab-visit-tools .rihab-luxury-tab{white-space:normal;line-height:1.35;gap:4px;}
  .rihab-visit-tools .rihab-luxury-tab svg{flex:0 0 16px;width:16px;}
 }
+
+/* Visual acceptance polish: override legacy light-mobile glass, only for
+   the hourly Wird card and specific search controls, not the reading paper. */
+.rihab-luxury-app .rihab-luxury-page .rihab-home-wird-card{
+ --foreground:#F5F7F4;--muted-foreground:#D9E8DF;--gold-soft:#F0D79E;--gold:#D4AA62;
+ background:linear-gradient(145deg,#1F4D41,#0E2B24);color:#F5F7F4;border:1px solid #D4AA6266;
+ box-shadow:inset 0 1px 0 #ffffff26,0 8px 24px #001b1838;
+}
+.rihab-home-wird-card .rihab-home-wird-heading{min-width:0;}
+.rihab-luxury-app .rihab-luxury-page .rihab-home-wird-card .rihab-home-wird-cta{
+ background:linear-gradient(135deg,#F0D79E,#D4AA62);color:#0E2B24;border:1px solid #F0D79E;
+}
+.rihab-library-search .rihab-library-search__icon{background:#1F4D41;color:#F5F7F4!important;}
+.rihab-library-search .rihab-library-search__icon svg{color:#F5F7F4;}
+.rihab-luxury-app .printed-immersive__drawer .printed-immersive__input{background:#FFFFFF;color:#0E2B24;border-color:#A8BFB3;}
+.rihab-luxury-app .printed-immersive__drawer .printed-immersive__input::placeholder{color:#385E51;}

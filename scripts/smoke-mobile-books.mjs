@@ -38,6 +38,25 @@ async function verifyLuxuryScreens(browser) {
       await target.waitFor({state:"visible",timeout:30000});
       await page.evaluate(()=>document.fonts.ready);
       await page.evaluate(()=>window.scrollTo(0,0));
+      if(name==="library"){
+        // All covers are local: force lazy images into the decode queue for
+        // evidence only, then wait for React's real loaded/opacity state.
+        const covers=page.locator(".library-featured-book__cover img,.library-book-card__cover img");
+        await covers.evaluateAll(imgs=>imgs.forEach(img=>{img.loading="eager";}));
+        await page.waitForFunction(()=>[...document.querySelectorAll(".library-featured-book__cover img,.library-book-card__cover img")].every(img=>img.complete&&img.naturalWidth>0&&img.classList.contains("opacity-100")));
+        await covers.evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+      }
+      if(name==="mushaf"||name==="mushaf-index"){
+        const original=page.locator(".printed-immersive__original:not(.is-loading)");
+        await original.evaluate(async img=>{await img.decode();if(!img.complete||img.naturalWidth<=0)throw new Error("Original page not decoded");});
+      }
+      // Ensure decoded pixels are painted before capturing the viewport.
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      if(name==="home"){
+        const card=page.locator(".rihab-home-wird-card");
+        const colors=await card.evaluate(el=>({background:getComputedStyle(el).backgroundImage,foreground:getComputedStyle(el).getPropertyValue("--foreground").trim(),muted:getComputedStyle(el).getPropertyValue("--muted-foreground").trim()}));
+        if(!colors.background.includes("31, 77, 65")||colors.foreground.toUpperCase()!=="#F5F7F4"||colors.muted.toUpperCase()!=="#D9E8DF")throw new Error("Hourly Wird contrast regressed: "+JSON.stringify(colors));
+      }
       await page.screenshot({path:join(out,"luxury-"+size.width+"-"+name+".png"),fullPage:false,animations:"disabled"});
       const state=await target.evaluate(el=>{
         const rect=el.getBoundingClientRect(),width=document.documentElement.clientWidth;

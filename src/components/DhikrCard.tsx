@@ -41,9 +41,9 @@ export function DhikrCard() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-40px" }}
         transition={{ duration: 0.5 }}
-        className="glass rounded-2xl p-4 sm:p-6"
+        className="rihab-home-wird-card glass rounded-2xl p-4 sm:p-6"
       >
-        <div className="flex items-center justify-between gap-3">
+        <div className="rihab-home-wird-heading flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2 text-gold-soft font-display text-base sm:text-lg">
             <TasbihIcon className="w-4 h-4 shrink-0" />
             ورد هذه الساعة
@@ -75,7 +75,7 @@ export function DhikrCard() {
 
         <Link
           to="/dhikr"
-          className="mt-4 inline-flex items-center gap-1.5 rounded-lg glass-gold px-4 py-2 text-sm font-body text-gold-soft hover:scale-105 transition-transform"
+          className="rihab-home-wird-cta mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-lg glass-gold px-4 py-2 text-sm font-body text-gold-soft hover:scale-105 transition-transform"
         >
           <span>افتح لوحة الذكر</span>
           <ChevronLeft className="w-4 h-4" />
