@@ -46,7 +46,18 @@ try {
     await page.locator('a[href*="books/"]').first().waitFor({ timeout: 30000 });
     for (const book of BOOKS) {
       consoleErrors.length = 0;
-      // Prefer the explicit text CTA, not the lazy-loaded cover image. The cover's\n      // image decode can temporarily intercept pointer events in Chromium.\n      const link = page.locator('a[href$="/books/' + book + '"]').last();
+      // Each original cover has its own containing block and must be clickable.
+      const cover = page.locator('.library-book-card__cover[href$="/books/' + book + '"]');
+      const cta = page.locator('.library-book-card__cta[href$="/books/' + book + '"]');
+      await cover.scrollIntoViewIfNeeded();
+      const coverHit = await cover.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 &&
+          el.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
+      });
+      if (!coverHit) throw new Error("Book cover is obscured: " + book);
+      // Exercise both cover and text entry links across the two screen sizes.
+      const link = size.width === 360 ? cover : cta;
       await link.click({ timeout: 30000 });
       await page.waitForTimeout(3800);
       const state = await page.evaluate(() => ({

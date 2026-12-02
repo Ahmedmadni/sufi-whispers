@@ -37,3 +37,13 @@ test("visit, qibla, prayer, dhikr and settings keep their original functional co
  expect(settings).toContain("exportPersonalBackup");
  expect(settings).toContain("restorePersonalBackup");
 });
+
+test("absolute BookCover layers are confined to their own links and both entry paths are exercised",()=>{
+ const css=readFileSync("src/rihab-luxury-interior.css","utf8");
+ const smoke=readFileSync("scripts/smoke-mobile-books.mjs","utf8");
+ expect(css).toContain(".library-book-card__cover{position:relative;");
+ expect(css).toContain(".library-featured-book__cover{position:relative;");
+ expect(css).toContain(".library-book-card__cta{display:inline-flex;align-items:center;min-height:44px;");
+ expect(smoke).toContain("el.contains(document.elementFromPoint");
+ expect(smoke.split("\n").some(line=>line.trim()==="const link = size.width === 360 ? cover : cta;")).toBe(true);
+});

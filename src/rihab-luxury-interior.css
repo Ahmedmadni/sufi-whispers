@@ -20,25 +20,25 @@
 .rihab-luxury-app .luxury-resume .glass{background:linear-gradient(135deg,#FFFFFF,#F5F7F4);color:#0E2B24;border:1px solid #DCEAE4;}
 .rihab-luxury-app .luxury-resume .glass span,.rihab-luxury-app .luxury-resume .glass a,.rihab-luxury-app .luxury-resume .glass svg{color:#163B34;}
 .library-featured-book{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;padding:13px;border:1px solid rgb(212 170 98 / 48%);border-radius:22px;background:linear-gradient(135deg,#2E6B5D 0%,#1F4D41 52%,#0E2B24 100%);box-shadow:inset 0 1px 0 rgb(255 255 255 / 16%),0 12px 28px rgb(0 15 10 / 24%);}
-.library-featured-book__cover{display:block;width:88px;aspect-ratio:3/4;overflow:hidden;border-radius:11px;box-shadow:0 8px 18px rgb(0 0 0 / 32%);}
+.library-featured-book__cover{position:relative;display:block;width:88px;aspect-ratio:3/4;overflow:hidden;border-radius:11px;box-shadow:0 8px 18px rgb(0 0 0 / 32%);}
 .library-featured-book__cover img{width:100%;height:100%;object-fit:cover;}
 .library-featured-book__eyebrow{display:block;color:#F0D79E;font-size:.72rem;}
 .library-featured-book__body h2{margin-top:3px;color:#FFFFFF;font-family:var(--font-display);font-size:clamp(1.05rem,4.4vw,1.4rem);font-weight:700;}
 .library-featured-book__body p{margin-top:2px;color:#E1ECE7;font-size:.78rem;line-height:1.6;}
-.library-featured-book__cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;margin-top:9px;padding:6px 14px;border-radius:999px;background:linear-gradient(135deg,#F2CB78,#D4AA62);color:#0E2B24;font-size:.78rem;font-weight:700;text-decoration:none;}
+.library-featured-book__cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin-top:9px;padding:6px 14px;border-radius:999px;background:linear-gradient(135deg,#F2CB78,#D4AA62);color:#0E2B24;font-size:.78rem;font-weight:700;text-decoration:none;}
 .rihab-library-search{background:linear-gradient(135deg,#FFFFFF,#F5F7F4)!important;color:#0E2B24!important;border-color:#D8E6DF!important;}
 .rihab-library-search__icon,.rihab-library-search__count{color:#1F4D41!important;}
 .library-category-chip{min-height:38px;padding:6px 15px;border-radius:999px;border:1px solid rgb(245 247 244 / 30%);background:rgb(31 77 65 / 72%);color:#F5F7F4;font-size:.78rem;font-weight:600;transition:background .16s,color .16s,border-color .16s;}
 .library-category-chip[aria-pressed="true"]{background:linear-gradient(135deg,#F2CB78,#D4AA62);color:#0E2B24;border-color:#F5D58F;box-shadow:0 4px 14px rgb(0 0 0 / 18%);}
 .library-book-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;}
 .library-book-card{display:flex;align-items:center;gap:13px;min-width:0;padding:11px;border-radius:19px;border:1px solid #E1EAE5;background:linear-gradient(145deg,#FFFFFF,#F5F7F4);color:#0E2B24;box-shadow:0 8px 22px rgb(0 18 13 / 17%);}
-.library-book-card__cover{display:block;flex:0 0 72px;width:72px;aspect-ratio:3/4;overflow:hidden;border-radius:9px;box-shadow:0 4px 12px rgb(0 0 0 / 18%);}
+.library-book-card__cover{position:relative;display:block;flex:0 0 72px;width:72px;aspect-ratio:3/4;overflow:hidden;border-radius:9px;box-shadow:0 4px 12px rgb(0 0 0 / 18%);}
 .library-book-card__cover img{width:100%;height:100%;object-fit:cover;}
 .library-book-card__body{min-width:0;flex:1;}
 .library-book-card__category{color:#2E6B5D;font-size:.68rem;font-weight:700;}
 .library-book-card__body h2{margin-top:3px;color:#0E2B24;font-family:var(--font-display);font-size:.96rem;font-weight:700;line-height:1.6;}
 .library-book-card__body p{margin-top:2px;color:#557168;font-size:.72rem;line-height:1.5;}
-.library-book-card__cta{display:inline-flex;align-items:center;gap:4px;margin-top:8px;color:#1F4D41;font-size:.75rem;font-weight:700;text-decoration:none;}
+.library-book-card__cta{display:inline-flex;align-items:center;min-height:44px;gap:4px;margin-top:8px;color:#1F4D41;font-size:.75rem;font-weight:700;text-decoration:none;}
 .library-empty-state{grid-column:1/-1;padding:30px 14px;border:1px dashed rgb(245 247 244 / 35%);border-radius:18px;color:#E1ECE7;text-align:center;}
 @media(min-width:640px){.library-featured-book{grid-template-columns:130px minmax(0,1fr);padding:18px;gap:22px;}.library-featured-book__cover{width:130px;}.library-book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}.library-book-card{padding:13px;}}
 .rihab-visit-tools .rihab-luxury-tab{flex:1;min-width:0;padding-inline:5px;white-space:nowrap;font-size:clamp(.68rem,2.8vw,.84rem);}
