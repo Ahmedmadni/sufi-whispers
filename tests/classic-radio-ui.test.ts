@@ -1,0 +1,30 @@
+import {expect,test} from "bun:test";
+import {readFileSync} from "node:fs";
+const read=(p:string)=>readFileSync(p,"utf8");
+test("direct radio route shares existing library and stored choice without modifying alarm configuration",()=>{
+ const route=read("src/routes/radio.tsx"),home=read("src/components/LuxuryHome.tsx"),tree=read("src/routeTree.gen.ts");
+ expect(route).toContain('createFileRoute("/radio")');
+ expect(route).toContain("readRadioChoice(localStorage)");
+ expect(route).toContain("saveRadioChoice(localStorage,id)");
+ expect(route).toContain("<RadioAdhanLibrary");
+ expect(route).toContain('search={{tab:"prayer"}}');
+ expect(route).not.toContain("scheduleAlarms");
+ expect(home).toContain('to="/radio"');
+ expect(tree).toContain("'/radio': typeof RadioRoute");
+});
+test("classic console displays actual native playback state and distinguishes archive links from local imports",()=>{
+ const ui=read("src/components/RadioAdhanLibrary.tsx"),css=read("src/rihab-luxury-glass.css");
+ expect(ui).toContain("bridge.status()");
+ expect(ui).toContain("playbackLabels[playback]");
+ expect(ui).toContain("تسجيلات أرشيفية، وليست بثًا مباشرًا");
+ expect(ui).toContain("href={v.source}");
+ expect(ui).toContain("bridge.importRadioVoice({id,authorized})");
+ expect(ui).toContain("if(kind===\"import\"&&!authorized)return;");
+ expect(ui).toContain("bridge.play({voice:id})");
+ expect(ui).toContain("bridge.stop()");
+ expect(ui).toContain("window.clearInterval(timer)");
+ expect(css).toContain(".radio-speaker__grille");
+ expect(css).toContain("grid-template-columns:repeat(3,minmax(0,1fr))");
+ expect(css).not.toContain(".react-pdf__Page");
+ expect(css).not.toContain(".mushaf-text");
+});
