@@ -13,7 +13,12 @@ export function nextHomePrayer(settings:RenewalSettings|null,now:Date,deviceZone
  }catch{return null;}
 }
 
-export type HomeAlarmStatus={allowed:boolean;count:number;continuous?:boolean;needsLocationRefresh?:boolean;missingVoices?:string[];nextAlarm?:unknown};
+export type HomeAlarmStatus={allowed:boolean;count:number;continuous?:boolean;needsLocationRefresh?:boolean;configuredVoices?:string[];missingVoices?:string[];nextAlarm?:unknown};
+/** A saved exact schedule wins over estimated ordinary prayer times, even if
+ * permission or an unavailable recording prevents the next alarm from playing. */
+export function hasNativeSchedule(status:HomeAlarmStatus):boolean{
+ return !!(status.continuous||status.needsLocationRefresh||status.count>0||status.configuredVoices?.length||status.missingVoices?.length);
+}
 /** Native schedule is authoritative; do not approximate a scheduled alarm in JS. */
 export function nextNativeHomePrayer(status:HomeAlarmStatus,now:Date):({prayer:Prayer;at:Date;zone:string;remainingMs:number;system:boolean})|null{
  if(!status.allowed||status.needsLocationRefresh||!(status.count>0)||status.missingVoices?.length)return null;
