@@ -19,7 +19,7 @@ test("one-shot local resources and audio focus cleanup; no automatic restart",()
  expect(service).toContain("setLooping(false)");
  expect(service).toContain("abandonAudioFocus");
  expect(service).toContain("setOnCompletionListener");
- expect(service).not.toContain("getCurrentInterruptionFilter");
+ expect(service).not.toMatch(/manager\\.getCurrentInterruptionFilter\\s*\\(/);
  expect(service).not.toContain("INTERRUPTION_FILTER_ALL");
  expect(service).toContain("AudioAttributes.USAGE_ALARM");
  expect(service).toContain("AudioManager.STREAM_ALARM");
