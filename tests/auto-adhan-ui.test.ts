@@ -1,6 +1,7 @@
 import {expect,test} from "bun:test";
 import {readFileSync} from "node:fs";
 import {parseExactRenewal} from "../src/lib/exact-adhan";
+import {nextNativeHomePrayer} from "../src/lib/home-prayer";
 const valid={latitude:24.7,longitude:46.6,method:"umm-al-qura",shadow:1,zone:"Asia/Riyadh",enabled:["fajr","dhuhr"],voice:"beautiful"};
 test("next native alarm is shown for both continuous and one-shot schedules",()=>{
  const now=new Date("2026-12-03T12:00:00.000Z");
