@@ -18,3 +18,11 @@ test("explicit activation defaults to continuous local renewal, with actual nati
  expect(ui).toContain("الفجر تنبيه عادي");
  expect(readFileSync("scripts/native/android/RihabAdhanPlugin.java","utf8")).toContain('result.put("config",config)');
 });
+
+test("automatic adhan screen shows the next native alarm and states delivery limits plainly",()=>{
+ const ui=readFileSync("src/components/PrayerTools.tsx","utf8");
+ expect(ui).toContain("nextNativeHomePrayer(s,new Date())");
+ expect(ui).toContain("الموعد التالي المحفوظ");
+ expect(ui).toContain("الإيقاف القسري يوقف الجدولة حتى فتح التطبيق مجددًا");
+ expect(ui).toContain("الفجر تنبيه نظام عادي، وليس أذانًا كاملًا");
+});
