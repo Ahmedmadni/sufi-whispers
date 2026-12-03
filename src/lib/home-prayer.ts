@@ -12,3 +12,15 @@ export function nextHomePrayer(settings:RenewalSettings|null,now:Date,deviceZone
   return candidates.sort((a,b)=>a.at.getTime()-b.at.getTime())[0]??null;
  }catch{return null;}
 }
+
+export type HomeAlarmStatus={allowed:boolean;count:number;continuous?:boolean;needsLocationRefresh?:boolean;missingVoices?:string[];nextAlarm?:unknown};
+/** Native schedule is authoritative; do not approximate a scheduled alarm in JS. */
+export function nextNativeHomePrayer(status:HomeAlarmStatus,now:Date):({prayer:Prayer;at:Date;zone:string;remainingMs:number;system:boolean})|null{
+ if(!status.continuous||!status.allowed||status.needsLocationRefresh||!(status.count>0)||status.missingVoices?.length)return null;
+ const v=status.nextAlarm;
+ if(!v||typeof v!=="object")return null;
+ const x=v as {prayer?:Prayer;at?:number;zone?:string;system?:boolean};
+ if(!x.prayer||!PRAYERS.includes(x.prayer)||typeof x.at!=="number"||!Number.isFinite(x.at)||x.at<=now.getTime()||x.at>now.getTime()+8*86400000||typeof x.zone!=="string"||typeof x.system!=="boolean")return null;
+ try{civilDate(now,x.zone);}catch{return null;}
+ return {prayer:x.prayer,at:new Date(x.at),zone:x.zone,remainingMs:x.at-now.getTime(),system:x.system};
+}

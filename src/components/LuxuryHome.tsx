@@ -4,17 +4,34 @@ import {BookOpen,BookMarked,Compass,MapPin,AudioLines,Sun,ChevronLeft} from "luc
 import {TasbihIcon} from "@/components/TasbihIcon";
 import mosque from "@/assets/green-dome.jpg";
 import {readRenewal} from "@/lib/prayer-renewal";
-import {nextHomePrayer} from "@/lib/home-prayer";
+import {nextHomePrayer,nextNativeHomePrayer} from "@/lib/home-prayer";
+import {exactAdhan} from "@/lib/exact-adhan";
 import {PRAYER_LABELS,prayerClock} from "@/lib/prayer-times";
 import {ResumeBar} from "@/components/ResumeBar";
 export function LuxuryHome(){
- const [next,setNext]=useState<ReturnType<typeof nextHomePrayer>>(null);
- const [ready,setReady]=useState(false);
+ const [next,setNext]=useState<ReturnType<typeof nextHomePrayer>|ReturnType<typeof nextNativeHomePrayer>>(null);
+ const [ready,setReady]=useState(false),[hint,setHint]=useState("");
  useEffect(()=>{
-   function refresh(){try{setNext(nextHomePrayer(readRenewal(localStorage),new Date(),Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"));}catch{setNext(null);}setReady(true);}
-   refresh();const timer=window.setInterval(refresh,30000);
+   let mounted=true,checking=false;
+   async function refresh(){
+    if(checking||document.visibilityState==="hidden")return;checking=true;
+    try{
+      const native=exactAdhan(),now=new Date();
+      if(native){
+        const status=await native.alarmStatus();if(!mounted)return;
+        if(status.continuous){
+          const alarm=nextNativeHomePrayer(status,now);setNext(alarm);
+          setHint(status.needsLocationRefresh?"الأذان معلّق · حدّث موقعك":!status.allowed?"تحقق من إذن المنبّهات الدقيقة":status.missingVoices?.length?"ملف صوت الأذان غير متاح":alarm?"":"تعذر قراءة الموعد المحفوظ");
+          return;
+        }
+      }
+      if(mounted){setNext(nextHomePrayer(readRenewal(localStorage),now,Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"));setHint("");}
+    }catch{if(mounted){setNext(null);setHint("تعذر التحقق من مواقيت الصلاة");}}
+    finally{checking=false;if(mounted)setReady(true);}
+   }
+   void refresh();const timer=window.setInterval(refresh,30000);
    window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);
-   return()=>{window.clearInterval(timer);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh);};
+   return()=>{mounted=false;window.clearInterval(timer);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh);};
  },[]);
  return <section className="rihab-luxury-home" dir="rtl" aria-label="الصفحة الرئيسية">
   <div className="luxury-masthead">
@@ -25,8 +42,8 @@ export function LuxuryHome(){
   <div className="luxury-bento">
    <Link to="/visit-tools" search={{tab:"prayer"}} className="luxury-tile luxury-prayer" aria-label="الصلاة القادمة وإعدادات الأذان">
     <div className="luxury-prayer-art" aria-hidden="true"><img src={mosque} alt="" /><span><ChevronLeft size={18}/></span></div>
-    <div className="luxury-prayer-content"><div className="luxury-prayer-label"><Sun size={27} aria-hidden="true"/><span>الصلاة القادمة</span></div>
-     {next?<><strong>{PRAYER_LABELS[next.prayer]}</strong><time dir="ltr">{prayerClock(next.at,next.zone)}</time><small>موعد تقريبي · متبقي {Math.ceil(next.remainingMs/60000).toLocaleString("ar")} دقيقة</small></>:<><strong>مواقيت الصلاة</strong><small>{ready?"اضبط موقعك وطريقة الحساب لعرض الموعد":"جارٍ قراءة الإعدادات…"}</small></>}
+    <div className="luxury-prayer-content"><div className="luxury-prayer-label"><Sun size={27} aria-hidden="true"/><span>{next&&"system" in next?"التنبيه القادم":"الصلاة القادمة"}</span></div>
+     {next?<><strong>{PRAYER_LABELS[next.prayer]}</strong><time dir="ltr">{prayerClock(next.at,next.zone)}</time><small>{"system" in next?(next.system?"تنبيه مجدول":"أذان مجدول"):"موعد تقريبي"} · متبقي {Math.ceil(next.remainingMs/60000).toLocaleString("ar")} دقيقة</small></>:<><strong>مواقيت الصلاة</strong><small>{ready?(hint||"اضبط موقعك وطريقة الحساب لعرض الموعد"):"جارٍ قراءة الإعدادات…"}</small></>}
     </div>
    </Link>
    <Link to="/quran/printed" search={{page:1}} className="luxury-tile luxury-shortcut"><BookMarked aria-hidden="true"/><span>المصحف</span></Link>

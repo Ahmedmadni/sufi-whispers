@@ -115,6 +115,27 @@ final class RihabAdhanAlarms {
         for(int i=0;i<events.length();i++){JSONObject e=events.optJSONObject(i);if(e!=null&&e.optLong("at")>now&&("system".equals(e.optString("voice"))||RihabAdhanService.available(c,e.optString("voice"))))count++;}
         return count;
     }
+    // Read only the next actually saved, playable alarm. No network or new location.
+    static JSONObject nextAlarm(Context c) {
+        if(!continuous(c)||futureCount(c)==0)return null;
+        JSONObject config=savedConfig(c);
+        if(config==null)return null;
+        long now=System.currentTimeMillis(),best=Long.MAX_VALUE;
+        JSONObject result=null;JSONArray events=read(c);
+        for(int i=0;i<events.length();i++){
+            JSONObject e=events.optJSONObject(i);if(e==null)continue;
+            int id=e.optInt("id",-1);long at=e.optLong("at");
+            String voice=e.optString("voice");
+            if(id<FIRST||id>=FIRST+COUNT||at<=now||at>=best||at<=delivered(c,id))continue;
+            if(!"system".equals(voice)&&!RihabAdhanService.available(c,voice))continue;
+            try{
+                result=new JSONObject().put("prayer",RihabAdhanRenewal.PRAYERS[(id-FIRST)%5])
+                    .put("at",at).put("zone",config.getString("zone")).put("system", "system".equals(voice));
+                best=at;
+            }catch(Exception ignored){return null;}
+        }
+        return result;
+    }
     static void restore(Context c) {
         if(needsLocationRefresh(c))return;
         if(!zone().equals(prefs(c).getString("zone",""))){pauseForTimezoneChange(c);return;}
