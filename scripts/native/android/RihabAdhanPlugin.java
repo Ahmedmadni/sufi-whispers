@@ -84,6 +84,10 @@ public class RihabAdhanPlugin extends Plugin {
             result.put("allowed",RihabAdhanAlarms.permitted(getContext()));
             result.put("count",RihabAdhanAlarms.futureCount(getContext()));
             result.put("continuous",RihabAdhanAlarms.continuous(getContext()));
+            JSONObject config=RihabAdhanAlarms.savedConfig(getContext());
+            if(config!=null)result.put("config",config);
+            JSONObject next=RihabAdhanAlarms.nextAlarm(getContext());
+            if(next!=null)result.put("nextAlarm",next);
             result.put("needsLocationRefresh",RihabAdhanAlarms.needsLocationRefresh(getContext()));
             JSONArray voices=RihabAdhanAlarms.configuredVoices(getContext());
             result.put("configuredVoices",voices);
