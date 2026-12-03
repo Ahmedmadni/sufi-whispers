@@ -13,6 +13,7 @@ import { validateReleaseConfig, validateReleaseEnvironment } from "./android-rel
 import { addAdhanServiceManifest, addExactAdhanManifest, installAdhanService } from "./android-adhan-service.mjs";
 import { installAndroidAdhanAudio } from "./android-adhan-audio.mjs";
 import { installAndroidCompass } from "./android-compass.mjs";
+import {addFmQueries,installFmRadio} from "./android-fm-radio.mjs";
 import { enableAdaptiveAndroidOrientation } from "./android-orientation.mjs";
 import { enforceInexactAndroidReminders } from "./android-manifest-permissions.mjs";
 import { join, resolve } from "node:path";
@@ -88,6 +89,7 @@ run("bunx", ["cap", "sync", "android"]);
 installAndroidCompass();
 installAndroidAdhanAudio();
 installAdhanService();
+installFmRadio();
 // Third-party notification plugins may inject exact alarm permissions into
 // the app manifest BEFORE Gradle's library manifest merger. Re-apply explicit
 // tools:node="remove" rules even if the permission was already present.
@@ -105,6 +107,7 @@ for (const permission of ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]) {
 manifest = addAdhanServiceManifest(manifest);
 // Only explicitly enabled full adhan uses special access; Wird stays inexact.
 manifest = addExactAdhanManifest(manifest);
+manifest = addFmQueries(manifest);
 manifest = enableAdaptiveAndroidOrientation(manifest);
 writeFileSync(manifestFile, manifest);
 // Capacitor regenerates native icons every sync; restore the authentic logo.
