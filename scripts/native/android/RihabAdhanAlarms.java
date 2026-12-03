@@ -117,9 +117,12 @@ final class RihabAdhanAlarms {
     }
     // Read only the next actually saved, playable alarm. No network or new location.
     static JSONObject nextAlarm(Context c) {
-        if(!continuous(c)||futureCount(c)==0)return null;
+        // Show the next alarm for both continuous renewal and a saved one-shot
+        // seven-day schedule. The stored zone is authoritative in either mode.
+        if(futureCount(c)==0)return null;
         JSONObject config=savedConfig(c);
-        if(config==null)return null;
+        String zone=config!=null?config.optString("zone",prefs(c).getString("zone","")):prefs(c).getString("zone","");
+        if(!java.util.Arrays.asList(TimeZone.getAvailableIDs()).contains(zone))return null;
         long now=System.currentTimeMillis(),best=Long.MAX_VALUE;
         JSONObject result=null;JSONArray events=read(c);
         for(int i=0;i<events.length();i++){
@@ -130,7 +133,7 @@ final class RihabAdhanAlarms {
             if(!"system".equals(voice)&&!RihabAdhanService.available(c,voice))continue;
             try{
                 result=new JSONObject().put("prayer",RihabAdhanRenewal.PRAYERS[(id-FIRST)%5])
-                    .put("at",at).put("zone",config.getString("zone")).put("system", "system".equals(voice));
+                    .put("at",at).put("zone",zone).put("system", "system".equals(voice));
                 best=at;
             }catch(Exception ignored){return null;}
         }
