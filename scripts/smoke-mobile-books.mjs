@@ -99,6 +99,40 @@ async function verifyLuxuryScreens(browser) {
       await page.getByRole("button",{name:"زيارة آل البيت",exact:true}).click();
       await page.locator(".rihab-visit-card").first().waitFor();
       await capture("visit",".rihab-visit-tools main");
+      // Regression: remove the conditional frame, resize while absent, restore it,
+      // then interact with real markers and pointer capture without network tiles.
+      const visitSearch=page.getByRole("textbox",{name:"البحث عن مقام",exact:true});
+      const mapFrame=page.locator('[aria-label="مواقع المقامات الجغرافية"]');
+      const mapSelect=page.getByLabel("اختيار مقام على الخريطة",{exact:true});
+      const initialSize=page.viewportSize();
+      await visitSearch.fill("zzzz-no-such-shrine");
+      await mapFrame.waitFor({state:"detached"});
+      await page.setViewportSize({width:initialSize.width+48,height:initialSize.height});
+      await visitSearch.fill("");
+      await mapFrame.waitFor({state:"visible"});
+      await mapSelect.selectOption({index:1});
+      const centerMarker=mapFrame.locator('button[aria-pressed="true"]');
+      await page.waitForFunction(()=>{
+        const frame=document.querySelector('[aria-label="مواقع المقامات الجغرافية"]');
+        const marker=frame?.querySelector('button[aria-pressed="true"]');
+        return !!marker&&Math.abs(parseFloat(marker.style.left)-frame.clientWidth/2)<2&&Math.abs(parseFloat(marker.style.top)-frame.clientHeight/2)<2;
+      });
+      await mapFrame.scrollIntoViewIfNeeded();
+      const bounds=await mapFrame.boundingBox();
+      const before=await centerMarker.evaluate(el=>parseFloat(el.style.left));
+      await page.mouse.move(bounds.x+20,bounds.y+20);
+      await page.mouse.down();
+      await page.mouse.move(bounds.x+60,bounds.y+20);
+      await page.mouse.up();
+      await page.waitForFunction(previous=>{
+        const marker=document.querySelector('[aria-label="مواقع المقامات الجغرافية"] button[aria-pressed="true"]');
+        return !!marker&&Math.abs(parseFloat(marker.style.left)-previous-40)<2;
+      },before);
+      await mapSelect.selectOption("");
+      if(await centerMarker.count())throw Error("Clearing map selection failed");
+      if(await mapFrame.locator("img").count())throw Error("Offline map interactions requested tile images");
+      await page.setViewportSize(initialSize);
+      console.log(JSON.stringify({check:"visit-map-filter-resize-and-pointer",size}));
       await page.locator('a[href$="/library"]:visible').first().click();
       await capture("library",".rihab-luxury-library main");
       const cards=page.locator(".library-book-card");
