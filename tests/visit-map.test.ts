@@ -40,3 +40,12 @@ test("conditional map frame reconnects resize observation and clears any interru
  expect(ui).toContain("ro.disconnect();drag.current=null;};},[hasPoints])");
  expect(ui).toContain("prev.width===width&&prev.height===height?prev");
 });
+
+test("map resets selection only for changed marker sets, not late resize measurements",()=>{
+ const ui=readFileSync("src/components/VisitMap.tsx","utf8");
+ expect(ui).toContain(".sort().join(\"|\")");
+ expect(ui).toContain("const changed=previousKey.current!==key;");
+ expect(ui).toContain('if(changed){setSelected("");setTileError(false);}');
+ expect(ui).toContain("if(changed||!selected)setView(");
+ expect(ui).toContain("useLayoutEffect(()=>{");
+});
