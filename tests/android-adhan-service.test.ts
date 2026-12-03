@@ -13,6 +13,13 @@ test("private media-only service, idempotent permissions and activity bridge",()
  expect(activity.indexOf("registerPlugin")).toBeLessThan(activity.indexOf("super.onCreate"));
  expect(registerAdhanActivity(activity)).toBe(activity);
 });
+test("playback failure copy does not claim Do Not Disturb access is required",()=>{
+ const plugin=readFileSync("scripts/native/android/RihabAdhanPlugin.java","utf8");
+ expect(plugin).toContain("Notifications or alarm audio settings block playback");
+ expect(plugin).not.toContain("Do Not Disturb block playback");
+ expect(plugin).not.toContain("DND block playback");
+});
+
 test("one-shot local resources and audio focus cleanup; no automatic restart",()=>{
  const service=readFileSync("scripts/native/android/RihabAdhanService.java","utf8");
  expect(service).toContain("START_NOT_STICKY");
