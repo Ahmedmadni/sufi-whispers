@@ -7,13 +7,15 @@ const btn="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg 
 export function VisitMap({places}:{places:VisitPlace[]}){
  const points=useMemo(()=>places.filter((p):p is VisitPlace&{coordinates:Coordinates}=>!!p.coordinates&&validCoordinates(p.coordinates)),[places]);
  const key=points.map(p=>p.id+":"+p.coordinates.latitude+":"+p.coordinates.longitude).join("|");
+ const hasPoints=points.length>0;
  const frame=useRef<HTMLDivElement>(null);
  const drag=useRef<{id:number;x:number;y:number}|null>(null);
  const [size,setSize]=useState({width:300,height:320});
  const [view,setView]=useState(()=>fitMap(points.map(p=>p.coordinates),300,320));
  const [selected,setSelected]=useState("");
  const [tileError,setTileError]=useState(false),[connected,setConnected]=useState(false);
- useEffect(()=>{const el=frame.current;if(!el)return;const measure=()=>setSize({width:Math.max(1,Math.round(el.clientWidth)),height:Math.max(1,Math.round(el.clientHeight))});measure();const ro=new ResizeObserver(measure);ro.observe(el);return()=>ro.disconnect();},[]);
+ // The map frame is conditionally mounted after filtering. Observe every new frame.
+ useEffect(()=>{const el=frame.current;if(!hasPoints||!el)return;const measure=()=>{const width=Math.max(1,Math.round(el.clientWidth)),height=Math.max(1,Math.round(el.clientHeight));setSize(prev=>prev.width===width&&prev.height===height?prev:{width,height});};measure();const ro=new ResizeObserver(measure);ro.observe(el);return()=>{ro.disconnect();drag.current=null;};},[hasPoints]);
  useEffect(()=>{setView(fitMap(points.map(p=>p.coordinates),size.width,size.height));setSelected("");setTileError(false);},[key,size.width,size.height]);
  useEffect(()=>{setTileError(false);},[view.center.latitude,view.center.longitude,view.zoom,connected]);
  const current=points.find(p=>p.id===selected);

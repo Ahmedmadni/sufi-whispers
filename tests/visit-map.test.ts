@@ -32,3 +32,11 @@ test("map supports primary pointer release, cancellation and clearing selection 
  expect(ui).toContain('closest("button,a")');expect(ui).toContain("Math.hypot(dx,dy)>=8");
  expect(ui).not.toContain("onPointerMove=");expect(ui).toContain('if(!id){setSelected("");return;}');
 });
+
+test("conditional map frame reconnects resize observation and clears any interrupted drag",()=>{
+ const ui=readFileSync("src/components/VisitMap.tsx","utf8");
+ expect(ui).toContain("const hasPoints=points.length>0;");
+ expect(ui).toContain("if(!hasPoints||!el)return");
+ expect(ui).toContain("ro.disconnect();drag.current=null;};},[hasPoints])");
+ expect(ui).toContain("prev.width===width&&prev.height===height?prev");
+});
