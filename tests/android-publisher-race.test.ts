@@ -38,12 +38,12 @@ describe("Android 1.0.20 release publisher synchronization", () => {
     expect(publisher).toContain("Immutable release already exists; leaving original assets unchanged.");
   });
 
-  test("release metadata stays compatible with the already installed 1.0.19", () => {
+  test("release metadata advances beyond the already published 1.0.20", () => {
     const meta = JSON.parse(read("config/android-release.json"));
     expect(meta).toMatchObject({
       applicationId: "com.rihabalkhaliliyya.app",
-      versionName: "1.0.20",
-      versionCode: 21,
+      versionName: "1.0.21",
+      versionCode: 22,
       signing: { keyAlias: "rihab-production" },
     });
     expect(read("scripts/android-orientation.mjs")).toContain('export const ANDROID_ORIENTATION = "fullUser"');

@@ -10,6 +10,7 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "config/android-release.json"
       - "mobile/**"
       - "scripts/smoke-mobile-books.mjs"
       - ".github/workflows/android-book-smoke.yml"
@@ -20,6 +21,7 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "config/android-release.json"
       - "mobile/**"
       - "scripts/smoke-mobile-books.mjs"
       - ".github/workflows/android-book-smoke.yml"
