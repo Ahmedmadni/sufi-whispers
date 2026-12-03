@@ -170,8 +170,7 @@ final class RihabAdhanAlarms {
             int id=e.optInt("id",-1); long at=e.optLong("at");
             if(id>=FIRST&&id<FIRST+COUNT&&at>now&&at<=now+HORIZON&&at>delivered(c,id)){
                 String voice=e.optString("voice");
-                if("system".equals(voice))manager(c).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pending(c,id,PendingIntent.FLAG_UPDATE_CURRENT,at));
-                else if(RihabAdhanService.available(c,voice))manager(c).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pending(c,id,PendingIntent.FLAG_UPDATE_CURRENT,at));
+                if("system".equals(voice)||RihabAdhanService.available(c,voice))manager(c).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pending(c,id,PendingIntent.FLAG_UPDATE_CURRENT,at));
             }
         }
     }
