@@ -19,10 +19,11 @@ describe("Phase 35 official Android launcher icon", () => {
     const script = read("scripts/android-dev.mjs");
     const point = script.indexOf('run("bunx", ["cap", "sync", "android"]);');
     const icons = script.indexOf('run("python", ["scripts/prepare-android-launcher-icons.py"]);');
-    const gradle = script.indexOf('run(gradle, ["assembleRelease", "bundleRelease"]');
+    const gradle = script.indexOf('spawnGradleAttempt(gradle, ["assembleRelease", "bundleRelease"]');
     expect(point).toBeGreaterThan(0);
     expect(icons).toBeGreaterThan(point);
     expect(gradle).toBeGreaterThan(icons);
+    expect(script.indexOf("const status = await retryGradleDownloads(")).toBeGreaterThan(icons);
     expect(script.indexOf('run(gradle, ["assembleDebug"]')).toBeGreaterThan(icons);
     const assets = read("scripts/prepare-android-launcher-icons.py");
     expect(assets).toContain('SOURCE = ROOT / "public" / "icon-512.png"');
