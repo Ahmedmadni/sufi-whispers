@@ -77,13 +77,17 @@ async function verifyLuxuryScreens(browser) {
       if(await tiles.count()!==6)throw new Error("Expected six home shortcuts");
       await tiles.filter({hasText:"الإذاعة والأذان"}).click();
       await capture("radio",".rihab-classic-radio");
-      const stations=page.locator(".radio-live-stations button");
+      const stations=page.getByRole("group",{name:"المحطات",exact:true}).getByRole("button");
       if(await stations.count()!==2)throw new Error("Expected two live stations");
       await page.getByRole("button",{name:"المحطة التالية",exact:true}).click();
       if(await stations.nth(1).getAttribute("aria-pressed")!=="true")throw new Error("Station switch failed");
       await page.getByRole("button",{name:"المحطة السابقة",exact:true}).click();
       if(await stations.nth(0).getAttribute("aria-pressed")!=="true")throw new Error("Previous station failed");
       if(await page.locator(".rihab-live-radio audio").getAttribute("src"))throw new Error("Radio must not connect without play");
+      await page.getByRole("button",{name:"راديو FM بدون إنترنت",exact:true}).click();
+      await page.getByRole("heading",{name:"استقبال المحطات المحلية",exact:true}).waitFor();
+      if(await page.locator(".rihab-live-radio audio").getAttribute("src"))throw new Error("FM mode must not connect to a stream");
+      await page.getByRole("button",{name:"العودة إلى راديو الإنترنت",exact:true}).click();
       await page.getByRole("button",{name:"كتم الصوت",exact:true}).click();
       if(await page.getByRole("button",{name:"إلغاء كتم الصوت",exact:true}).getAttribute("aria-pressed")!=="true")throw new Error("Mute control failed");
       await page.locator(".radio-prayer-link").click();
@@ -124,6 +128,46 @@ async function verifyLuxuryScreens(browser) {
     } finally {await page.close();}
   }
 }
+// Mock only the native bridge boundary. This tests real rendered controls,
+// not actual FM hardware or reception. Never contact an external stream.
+async function verifyFmHandoff(browser){
+ for(const mode of ["available","unavailable","error","launch-error"]){
+  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"});
+  const requests=[];
+  page.on("request",request=>{if(request.url().startsWith("https://")&&!request.url().startsWith(BASE))requests.push(request.url());});
+  try{
+   await page.goto(BASE+"/#/",{waitUntil:"domcontentloaded"});
+   const radio=page.locator('.luxury-shortcut').filter({hasText:"الإذاعة والأذان"});
+   await radio.waitFor({state:"visible"});
+   await page.evaluate(mode=>{
+    window.__fmCalls=0;
+    window.Capacitor={...(window.Capacitor||{}),getPlatform:()=>"android",Plugins:{...(window.Capacitor?.Plugins||{}),
+      RihabFmRadio:{status:async()=>{if(mode==="error")throw Error("mock unavailable bridge");return {available:mode!=="unavailable"};},
+      open:async()=>{window.__fmCalls++;if(mode==="launch-error")throw Error("mock launch failure");}},
+      RihabAdhan:{status:async()=>({state:"idle"})}}};
+   },mode);
+   await radio.click();
+   await page.getByRole("button",{name:"راديو FM بدون إنترنت",exact:true}).click();
+   const panel=page.locator('[aria-label="راديو FM المحلي"]');
+   const open=panel.getByRole("button",{name:"فتح راديو FM المدمج",exact:true});
+   const available=mode==="available"||mode==="launch-error";
+   await panel.getByText(available?"يوجد تطبيق FM مدمج يمكن فتحه":mode==="unavailable"?"لم يُعثر على تطبيق FM مدمج مدعوم":"تعذر التحقق من دعم FM في هذه النسخة",{exact:true}).waitFor();
+   if(available){
+    await open.click();
+    await panel.getByText(mode==="launch-error"?"تعذر فتح راديو الجهاز. تحقق من تطبيق FM المثبت أو استخدم راديو الإنترنت.":"تم طلب فتح راديو الجهاز. اختر التردد من تطبيق الراديو، وقد تحتاج إلى سماعة سلكية.",{exact:true}).waitFor();
+   }else if(await open.count())throw Error("Unavailable FM must not expose launch button");
+   const calls=await page.evaluate(()=>window.__fmCalls);
+   if(calls!==(available?1:0))throw Error("Unexpected FM native handoff count "+calls);
+   if(await page.locator(".rihab-live-radio audio").getAttribute("src"))throw Error("FM must not start online audio");
+   if(requests.some(url=>/\.m3u8(?:[?#]|$)|stream\.zeno\.fm/.test(url)))throw Error("Unexpected stream network request");
+   await page.screenshot({path:join(out,"hybrid-fm-"+mode+".png"),animations:"disabled"});
+   await panel.getByRole("button",{name:"العودة إلى راديو الإنترنت",exact:true}).click();
+   await page.getByRole("button",{name:"تشغيل البث",exact:true}).waitFor();
+   if(await page.locator(".rihab-live-radio audio").getAttribute("src"))throw Error("Returning to online must not autoplay");
+   console.log(JSON.stringify({check:"fm-handoff-mocked",mode,calls}));
+  }finally{await page.close();}
+ }
+}
 let browser;
 let errorsFound = 0;
 try {
@@ -135,6 +179,7 @@ try {
   });
   // Capture actual rendered app screens before the existing reader acceptance checks.
   await verifyLuxuryScreens(browser);
+  await verifyFmHandoff(browser);
   for (const size of [{ width: 360, height: 800 }, { width: 1280, height: 800 }]) {
     const page = await browser.newPage({ viewport: size, deviceScaleFactor: 1 });
     const consoleErrors = [];
