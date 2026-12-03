@@ -51,7 +51,8 @@ describe("Android 1.0.20 portrait AND landscape on phone and tablet", () => {
     expect(script).not.toContain('cap sync.\\nmanifest');
 
     expect(write).toBeGreaterThan(orientation);
-    expect(script.indexOf('run(gradle, ["assembleRelease", "bundleRelease"]')).toBeGreaterThan(orientation);
+    expect(script.indexOf("const status = await retryGradleDownloads(")).toBeGreaterThan(write);
+    expect(script.indexOf('spawnGradleAttempt(gradle, ["assembleRelease", "bundleRelease"]')).toBeGreaterThan(orientation);
     expect(script.indexOf('run(gradle, ["assembleDebug"]')).toBeGreaterThan(orientation);
     const audit = read("scripts/audit-android-apk.py");
     expect(audit).toContain("has_full_user_orientation(xmltree)");
