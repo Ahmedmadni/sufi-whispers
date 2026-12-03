@@ -108,7 +108,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
  }
  async function scheduleFull(){
    const exact=exactAdhan(),native=prayerNative();if(!exact||!native||!point)return;
-   setBusy(true);setMessage("");
+   setBusy(true);setMessage("");setNextExactAlarm(null);
    try{
     if(!(await exact.alarmStatus()).allowed){await exact.openAlarmSettings();setMessage("اسمح بالمنبّهات الدقيقة من إعدادات Android، ثم ارجع واضغط تفعيل مرة أخرى.");return;}
     if(radioVoice&&!(await nativeAdhan()?.listRadioVoices())?.ids.includes(radioVoice))throw new Error("الملف الإذاعي المحلي غير متاح. استورده أولًا.");
@@ -130,7 +130,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
           if(fajr.length)await replacePrayerNotices(native,fajr,SYSTEM_SOUND);
         }
         setExactCount(result.count);setConfiguredVoices([fullVoice]);setMissingVoices([]);try{const current=await exact.alarmStatus();setNextExactAlarm(nextNativeHomePrayer(current,new Date()));}catch{setNextExactAlarm(null);}
-      }catch(e){await exact.cancelAlarms();await cancelPrayerNotices(native);setExactCount(0);setConfiguredVoices([]);setMissingVoices([]);setExactRenewing(false);setSavedExact(null);throw e;}
+      }catch(e){await exact.cancelAlarms();await cancelPrayerNotices(native);setExactCount(0);setConfiguredVoices([]);setMissingVoices([]);setExactRenewing(false);setSavedExact(null);setNextExactAlarm(null);throw e;}
     });
     setAutoRenew(false);setSavedLabel("");setMessage(continuousExact?"فُعّل التجديد المستمر على Android. حدّث موقعك عند السفر؛ الفجر تنبيه عادي.":"جُدول الأذان الكامل لمدة سبعة أيام؛ الفجر تنبيه عادي. عند انتهاء المدة أو السفر أعد الجدولة.");
    }catch(e){setMessage(e instanceof Error?e.message:"تعذر جدولة الأذان الكامل.");}
