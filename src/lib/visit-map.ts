@@ -28,3 +28,10 @@ export function visibleTiles(center:Coordinates,z:number,width:number,height:num
  }
  return {left,top,tiles};
 }
+
+/** Pan in projected pixels; a released drag requests just the final viewport. */
+export function panMap(center:Coordinates,zoom:number,dx:number,dy:number):Coordinates{
+ if(!Number.isFinite(dx)||!Number.isFinite(dy))return center;
+ const p=project(center,zoom),world=TILE*2**zoom;
+ return unproject({x:clamp(p.x+dx,0,world),y:clamp(p.y+dy,0,world)},zoom);
+}
