@@ -59,3 +59,17 @@ test("foreground clock refresh and cancellation clear stale scheduling UI",()=>{
  expect(ui).toContain('const refreshClock=()=>{setDeviceZone(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC");setNow(new Date());}');
  expect(ui).toContain("setExactRenewing(false);setContinuousExact(true);setNeedsLocationRefresh(false)");
 });
+
+test("next saved alarm supports one-shot schedules without inventing a renewal config",()=>{
+ const alarms=readFileSync("scripts/native/android/RihabAdhanAlarms.java","utf8");
+ expect(alarms).toContain("if(futureCount(c)==0)return null;");
+ expect(alarms).toContain('prefs(c).getString("zone","")');
+ expect(alarms).toContain('config!=null?config.optString("zone",prefs(c).getString("zone",""))');
+ expect(alarms).not.toContain("if(!continuous(c)||futureCount(c)==0)return null;");
+});
+
+test("all prayer events including the Fajr system alert use exact idle delivery",()=>{
+ const alarms=readFileSync("scripts/native/android/RihabAdhanAlarms.java","utf8");
+ expect(alarms).toContain('if("system".equals(voice)||RihabAdhanService.available(c,voice))manager(c).setExactAndAllowWhileIdle');
+ expect(alarms).not.toContain('if("system".equals(voice))manager(c).setAndAllowWhileIdle');
+});
