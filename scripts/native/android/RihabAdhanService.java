@@ -42,7 +42,9 @@ public class RihabAdhanService extends Service {
     static boolean allowed(Context context) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (!manager.areNotificationsEnabled()) return false;
-        if (manager.getCurrentInterruptionFilter() != NotificationManager.INTERRUPTION_FILTER_ALL) return false;
+        // Do not query getCurrentInterruptionFilter: Android returns UNKNOWN without
+        // notification-policy access. Keep that sensitive permission out of this app;
+        // USAGE_ALARM/STREAM_ALARM lets Android enforce the user's DND policy itself.
         channel(context);
         return Build.VERSION.SDK_INT < 26 || manager.getNotificationChannel(CHANNEL).getImportance() != NotificationManager.IMPORTANCE_NONE;
     }
