@@ -1,13 +1,14 @@
-import {useEffect,useMemo,useRef,useState} from "react";
+import {useEffect,useMemo,useRef,useState,type PointerEvent as ReactPointerEvent} from "react";
 import {MapPin,Minus,Plus,Navigation,Maximize,ArrowUp,ArrowDown,ArrowLeft,ArrowRight} from "lucide-react";
 import type {VisitPlace} from "@/data/visit-places";
-import {fitMap,project,unproject,visibleTiles,TILE} from "@/lib/visit-map";
+import {fitMap,project,panMap,visibleTiles,TILE} from "@/lib/visit-map";
 import {mapsDirections,validCoordinates,type Coordinates} from "@/lib/visit-tools";
 const btn="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[#B8C8C0] bg-[#F5F7F4] text-[#0E2B24]";
 export function VisitMap({places}:{places:VisitPlace[]}){
  const points=useMemo(()=>places.filter((p):p is VisitPlace&{coordinates:Coordinates}=>!!p.coordinates&&validCoordinates(p.coordinates)),[places]);
  const key=points.map(p=>p.id+":"+p.coordinates.latitude+":"+p.coordinates.longitude).join("|");
  const frame=useRef<HTMLDivElement>(null);
+ const drag=useRef<{id:number;x:number;y:number}|null>(null);
  const [size,setSize]=useState({width:300,height:320});
  const [view,setView]=useState(()=>fitMap(points.map(p=>p.coordinates),300,320));
  const [selected,setSelected]=useState("");
@@ -18,18 +19,30 @@ export function VisitMap({places}:{places:VisitPlace[]}){
  const current=points.find(p=>p.id===selected);
  const map=visibleTiles(view.center,view.zoom,size.width,size.height);
  function zoom(delta:number){setView(v=>({...v,zoom:Math.min(17,Math.max(3,v.zoom+delta))}));}
- function pan(dx:number,dy:number){setView(v=>{const p=project(v.center,v.zoom),max=TILE*2**v.zoom;return {...v,center:unproject({x:Math.max(0,Math.min(max,p.x+dx)),y:Math.max(0,Math.min(max,p.y+dy))},v.zoom)};});}
+ function pan(dx:number,dy:number){setView(v=>{return {...v,center:panMap(v.center,v.zoom,dx,dy)};});}
  function fit(){setView(fitMap(points.map(p=>p.coordinates),size.width,size.height));setSelected("");}
- function focus(id:string){const p=points.find(x=>x.id===id);if(p){setSelected(id);setView({center:p.coordinates,zoom:Math.max(view.zoom,14)});}}
+ function focus(id:string){if(!id){setSelected("");return;}const p=points.find(x=>x.id===id);if(p){setSelected(id);setView({center:p.coordinates,zoom:Math.max(view.zoom,14)});}}
+ function beginDrag(e:ReactPointerEvent<HTMLDivElement>){
+  if(!e.isPrimary||e.button!==0||drag.current||(e.target instanceof Element&&e.target.closest("button,a")))return;
+  drag.current={id:e.pointerId,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);
+ }
+ function endDrag(e:ReactPointerEvent<HTMLDivElement>){
+  const start=drag.current;if(!start||start.id!==e.pointerId)return;drag.current=null;
+  const dx=start.x-e.clientX,dy=start.y-e.clientY;
+  // Commit only on release so dragging does not request a stream of intermediate tiles.
+  if(Math.hypot(dx,dy)>=8)pan(dx,dy);
+ }
+ function cancelDrag(e:ReactPointerEvent<HTMLDivElement>){if(drag.current?.id===e.pointerId)drag.current=null;}
  return <section className="rihab-visit-map rounded-2xl border border-[#D4AA62]/50 bg-[#F5F7F4] p-3 space-y-3" style={{color:"#0E2B24"}} aria-label="خريطة المقامات">
   <div className="flex flex-wrap justify-between items-center gap-2"><h2 className="font-display text-lg font-bold">خريطة المقامات</h2><span className="text-sm">{points.length} من {places.length} على الخريطة</span></div>
   {points.length===0?<p role="status" className="text-sm">لا توجد إحداثيات في نتائج البحث الحالية. استخدم القائمة والاتجاهات.</p>:<>
-   <div ref={frame} dir="ltr" className="relative w-full overflow-hidden rounded-xl border border-[#B8C8C0] bg-[#E2EBE6]" style={{height:"clamp(300px,48vh,460px)"}} aria-label="مواقع المقامات الجغرافية">
+   <div ref={frame} dir="ltr" className="relative w-full overflow-hidden rounded-xl border border-[#B8C8C0] bg-[#E2EBE6]" style={{height:"clamp(300px,48vh,460px)",touchAction:"none",userSelect:"none",cursor:"grab"}} aria-label="مواقع المقامات الجغرافية" onPointerDown={beginDrag} onPointerUp={endDrag} onPointerCancel={cancelDrag} onLostPointerCapture={cancelDrag}>
     {connected&&map.tiles.map(t=><img key={t.key} src={t.url} alt="" aria-hidden="true" draggable={false} onError={()=>setTileError(true)} style={{position:"absolute",left:t.left,top:t.top,width:TILE,height:TILE,maxWidth:"none"}}/>)}
     {!connected&&<div className="absolute inset-0 grid place-items-center pointer-events-none" aria-hidden="true"><div className="bg-[#F5F7F4]/90 rounded-lg p-2 text-xs">عرض الإحداثيات · فعّل خلفية الخريطة</div></div>}
     {points.map(p=>{const m=project(p.coordinates,view.zoom),x=m.x-map.left,y=m.y-map.top;if(x<0||x>size.width||y<0||y>size.height)return null;return <button key={p.id} type="button" title={p.name} aria-label={p.name} aria-pressed={selected===p.id} onClick={()=>setSelected(p.id)} className="absolute grid place-items-center rounded-full shadow-md" style={{left:x,top:y,transform:"translate(-50%,-50%)",width:36,height:36,background:selected===p.id?"#D4AA62":"#1F4D41",color:selected===p.id?"#0E2B24":"#FFFFFF",border:"2px solid #FFFFFF",zIndex:selected===p.id?3:2}}><MapPin size={19}/></button>;})}
     <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="absolute bottom-0 right-0 bg-white/95 px-2 py-1 text-[11px] underline" style={{color:"#0E2B24",zIndex:4}}>© OpenStreetMap contributors</a>
    </div>
+   <p className="text-xs">اسحب داخل الخريطة بإصبعك أو بالفأرة لتحريكها، أو استخدم أزرار الاتجاهات.</p>
    <div className="flex flex-wrap items-center gap-1" role="group" aria-label="أدوات الخريطة">
     <button type="button" className={btn} aria-label="تكبير الخريطة" disabled={view.zoom>=17} onClick={()=>zoom(1)}><Plus size={19}/></button><button type="button" className={btn} aria-label="تصغير الخريطة" disabled={view.zoom<=3} onClick={()=>zoom(-1)}><Minus size={19}/></button><button type="button" className={btn} aria-label="إظهار كل المقامات" onClick={fit}><Maximize size={19}/></button>
     <button type="button" className={btn} aria-label="تحريك شمالًا" onClick={()=>pan(0,-100)}><ArrowUp size={17}/></button><button type="button" className={btn} aria-label="تحريك جنوبًا" onClick={()=>pan(0,100)}><ArrowDown size={17}/></button><button type="button" className={btn} aria-label="تحريك غربًا" onClick={()=>pan(-100,0)}><ArrowLeft size={17}/></button><button type="button" className={btn} aria-label="تحريك شرقًا" onClick={()=>pan(100,0)}><ArrowRight size={17}/></button>

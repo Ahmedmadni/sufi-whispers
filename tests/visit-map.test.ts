@@ -1,5 +1,5 @@
 import {expect,test} from "bun:test";
-import {fitMap,project,unproject,visibleTiles} from "../src/lib/visit-map";
+import {fitMap,project,unproject,visibleTiles,panMap,TILE} from "../src/lib/visit-map";
 import {visitPlaces} from "../src/data/visit-places";
 import {readFileSync} from "node:fs";
 test("Mercator round-trip and all known directory markers fit the viewport",()=>{
@@ -15,4 +15,20 @@ test("map is integrated with filtered directory, no inferred coordinates or user
  expect(route).toContain("<VisitMap places={shown.map(row=>row.place)}");
  expect(ui).toContain("validCoordinates(p.coordinates)");expect(ui).toContain("connected&&map.tiles.map");expect(ui).toContain("© OpenStreetMap contributors");expect(ui).not.toContain("navigator.geolocation");
  expect(ui).toContain("mapsDirections(current.destination)");
+});
+
+test("map pan moves in projected pixels, clamps world bounds and rejects invalid deltas",()=>{
+ const center={latitude:30,longitude:31},z=9,p=project(center,z);
+ const moved=project(panMap(center,z,120,-80),z);
+ expect(moved.x).toBeCloseTo(p.x+120,6);expect(moved.y).toBeCloseTo(p.y-80,6);
+ const edge=project(panMap(center,z,1e9,-1e9),z);
+ expect(edge.x).toBeCloseTo(TILE*2**z,6);expect(edge.y).toBeCloseTo(0,6);
+ expect(panMap(center,z,NaN,0)).toEqual(center);
+});
+test("map supports primary pointer release, cancellation and clearing selection without eager tile requests",()=>{
+ const ui=readFileSync("src/components/VisitMap.tsx","utf8");
+ expect(ui).toContain("onPointerDown={beginDrag}");expect(ui).toContain("onPointerUp={endDrag}");
+ expect(ui).toContain("onPointerCancel={cancelDrag}");expect(ui).toContain("onLostPointerCapture={cancelDrag}");
+ expect(ui).toContain('closest("button,a")');expect(ui).toContain("Math.hypot(dx,dy)>=8");
+ expect(ui).not.toContain("onPointerMove=");expect(ui).toContain('if(!id){setSelected("");return;}');
 });
