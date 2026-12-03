@@ -2,6 +2,7 @@ import {RadioAdhanLibrary} from "@/components/RadioAdhanLibrary";
 import {radioTitle,readRadioChoice,saveRadioChoice,describeVoiceSchedule} from "@/lib/radio-adhan";
 import {nativeAdhan} from "@/lib/native-adhan";
 import {exactAdhan,exactAdhanPlan,type ExactRenewalConfig,parseExactRenewal} from "@/lib/exact-adhan";
+import {nextNativeHomePrayer} from "@/lib/home-prayer";
 import {useEffect,useState} from "react";
 import {ADHAN_VOICES,readVoice} from "@/lib/adhan-voices";
 import {readRenewal,writeRenewal,RENEWAL_KEY,serializePrayer} from "@/lib/prayer-renewal";
@@ -33,6 +34,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
  const [exactCount,setExactCount]=useState(0),[exactAllowed,setExactAllowed]=useState(false),[continuousExact,setContinuousExact]=useState(true),[exactRenewing,setExactRenewing]=useState(false),[needsLocationRefresh,setNeedsLocationRefresh]=useState(false);
  const [radioVoice,setRadioVoice]=useState("");
  const [savedExact,setSavedExact]=useState<ExactRenewalConfig|null>(null),[statusKnown,setStatusKnown]=useState(false);
+ const [nextExactAlarm,setNextExactAlarm]=useState<ReturnType<typeof nextNativeHomePrayer>>(null);
  const [configuredVoices,setConfiguredVoices]=useState<string[]|null>(null),[missingVoices,setMissingVoices]=useState<string[]>([]);
  const voiceSchedule=describeVoiceSchedule(configuredVoices??[],radioVoice||voice,missingVoices);
  const selectedSound=useRecording?voice:SYSTEM_SOUND;
@@ -48,7 +50,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
    setNow(new Date());
    const saved=readRenewal(localStorage);
    if(saved){setAutoRenew(true);setMethod(saved.options.method);setShadow(saved.options.shadow);setRamadan(saved.options.ramadan);setZone(saved.options.zone);setEnabled(saved.enabled);setUseRecording(saved.voice!==SYSTEM_SOUND);if(saved.voice!==SYSTEM_SOUND)setVoice(saved.voice);setSavedLabel(saved.paused?"الجدولة معلّقة لتغيّر توقيت الجهاز. أعد تحديد موقعك والجدولة.":"توجد إعدادات تجديد محفوظة. استعد الموقع المحفوظ أو حدد موقعك الحالي.");}
-   const refreshExact=()=>{const exact=exactAdhan();if(exact)void exact.alarmStatus().then(s=>{setExactCount(s.count);setExactAllowed(s.allowed);setExactRenewing(!!s.continuous);setNeedsLocationRefresh(!!s.needsLocationRefresh);setConfiguredVoices(Array.isArray(s.configuredVoices)?s.configuredVoices:null);setMissingVoices(Array.isArray(s.missingVoices)?s.missingVoices:[]);setSavedExact(parseExactRenewal(s.config));setStatusKnown(true);}).catch(()=>{});};
+   const refreshExact=()=>{const exact=exactAdhan();if(exact)void exact.alarmStatus().then(s=>{setExactCount(s.count);setExactAllowed(s.allowed);setExactRenewing(!!s.continuous);setNeedsLocationRefresh(!!s.needsLocationRefresh);setConfiguredVoices(Array.isArray(s.configuredVoices)?s.configuredVoices:null);setMissingVoices(Array.isArray(s.missingVoices)?s.missingVoices:[]);setSavedExact(parseExactRenewal(s.config));setNextExactAlarm(nextNativeHomePrayer(s,new Date()));setStatusKnown(true);}).catch(()=>{});};
    refreshExact();
    const refreshClock=()=>{setDeviceZone(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC");setNow(new Date());};
    const onFocus=()=>{refreshClock();refreshExact();};
@@ -87,7 +89,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
    try{
     await serializePrayer(async()=>{
       // Do not resurrect old settings if an explicit replacement fails.
-      await exactAdhan()?.cancelAlarms();setExactCount(0);setExactRenewing(false);setContinuousExact(true);setNeedsLocationRefresh(false);setSavedExact(null);setConfiguredVoices([]);setMissingVoices([]);
+      await exactAdhan()?.cancelAlarms();setExactCount(0);setExactRenewing(false);setContinuousExact(true);setNeedsLocationRefresh(false);setSavedExact(null);setNextExactAlarm(null);setConfiguredVoices([]);setMissingVoices([]);
       localStorage.removeItem(RENEWAL_KEY);
       const scheduledAt=new Date();
       await replacePrayerNotices(native,prayerNoticePlan(point,options,enabled,scheduledAt,selectedSound),selectedSound);
@@ -101,7 +103,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
  }
  async function cancel(){
    const native=prayerNative();if(!native)return;
-   setBusy(true);try{await serializePrayer(async()=>{localStorage.removeItem(RENEWAL_KEY);await exactAdhan()?.cancelAlarms();setExactCount(0);setExactRenewing(false);setContinuousExact(true);setNeedsLocationRefresh(false);setSavedExact(null);setConfiguredVoices([]);setMissingVoices([]);await cancelPrayerNotices(native);});setAutoRenew(false);setSavedLabel("");setCount(await pendingPrayerCount(native));setMessage("أُلغيت تنبيهات الصلاة والتجديد التلقائي فقط.");}
+   setBusy(true);try{await serializePrayer(async()=>{localStorage.removeItem(RENEWAL_KEY);await exactAdhan()?.cancelAlarms();setExactCount(0);setExactRenewing(false);setContinuousExact(true);setNeedsLocationRefresh(false);setSavedExact(null);setNextExactAlarm(null);setConfiguredVoices([]);setMissingVoices([]);await cancelPrayerNotices(native);});setAutoRenew(false);setSavedLabel("");setCount(await pendingPrayerCount(native));setMessage("أُلغيت تنبيهات الصلاة والتجديد التلقائي فقط.");}
    catch{setMessage("تعذر إلغاء التنبيهات.");}finally{setBusy(false);}
  }
  async function scheduleFull(){
@@ -127,7 +129,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
           const fajr=prayerNoticePlan(point,options,["fajr"],new Date(),SYSTEM_SOUND);
           if(fajr.length)await replacePrayerNotices(native,fajr,SYSTEM_SOUND);
         }
-        setExactCount(result.count);setConfiguredVoices([fullVoice]);setMissingVoices([]);
+        setExactCount(result.count);setConfiguredVoices([fullVoice]);setMissingVoices([]);try{const current=await exact.alarmStatus();setNextExactAlarm(nextNativeHomePrayer(current,new Date()));}catch{setNextExactAlarm(null);}
       }catch(e){await exact.cancelAlarms();await cancelPrayerNotices(native);setExactCount(0);setConfiguredVoices([]);setMissingVoices([]);setExactRenewing(false);setSavedExact(null);throw e;}
     });
     setAutoRenew(false);setSavedLabel("");setMessage(continuousExact?"فُعّل التجديد المستمر على Android. حدّث موقعك عند السفر؛ الفجر تنبيه عادي.":"جُدول الأذان الكامل لمدة سبعة أيام؛ الفجر تنبيه عادي. عند انتهاء المدة أو السفر أعد الجدولة.");
@@ -157,17 +159,18 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
   <div className="md:col-span-2 rounded-2xl border border-gold/20 p-4 space-y-3">
    <h2 className="font-display text-lg text-gold-soft flex gap-2 items-center"><Bell size={20}/> الأذان التلقائي</h2>
    <div className="flex flex-wrap gap-3">{PRAYERS.map(p=><label key={p} className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={enabled.includes(p)} onChange={e=>setEnabled(old=>e.target.checked?[...old,p]:old.filter(x=>x!==p))}/>{PRAYER_LABELS[p]}</label>)}</div>
-   <p className="text-sm text-muted-foreground">اختر الموقع والصلوات والصوت ثم فعّل الأذان. التجديد المستمر يحفظ الموقع محليًا ويعمل دون اتصال أو فتح التطبيق، بشرط أذونات Android. الفجر تنبيه عادي حتى اعتماد صوت خاص به.</p>
+   <p className="text-sm text-muted-foreground">اختر الموقع والصلوات والصوت ثم فعّل الأذان. بعد التفعيل تُحفظ المواعيد محليًا ولا تحتاج إلى الإنترنت أو فتح التطبيق يوميًا. يلزم إذن المنبّهات الدقيقة والإشعارات؛ وقد تؤخر قيود البطارية التنبيه. الإيقاف القسري يوقف الجدولة حتى فتح التطبيق مجددًا. الفجر تنبيه نظام عادي، وليس أذانًا كاملًا.</p>
    {nativeAvailable?<><div className="space-y-2 rounded-xl border border-gold/25 p-3">
    <div className="rounded-xl border border-[#D4AA62]/50 bg-[#F5F7F4] p-3 text-[#0E2B24] space-y-2">
     <h3 className="font-display font-bold">حالة الأذان التلقائي</h3>
     <p role="status" className="font-semibold">{!statusKnown?"جارٍ التحقق من Android…":active?"مفعّل · التجديد المستمر":needsLocationRefresh?"معلّق · حدّث موقعك":!exactAllowed?"يحتاج إذن المنبّهات الدقيقة":exactCount>0?"جدول مؤقت محفوظ":"غير مفعّل"}</p>
     <p className="text-sm">المواعيد المستقبلية المحفوظة: {exactCount}</p>
+    {nextExactAlarm&&<p className="text-sm font-semibold">الموعد التالي المحفوظ: {PRAYER_LABELS[nextExactAlarm.prayer]} · {prayerClock(nextExactAlarm.at,nextExactAlarm.zone)} · {nextExactAlarm.system?"تنبيه النظام":"تشغيل الأذان الكامل"}</p>}
     {savedExact&&!needsLocationRefresh&&<button type="button" className="min-h-11 rounded-lg border border-[#1F4D41] px-3 text-[#0E2B24]" disabled={busy} onClick={restoreExactSettings}>استعادة إعدادات الأذان المحفوظة</button>}
    </div>
    <p className="text-xs text-muted-foreground">التفعيل يستبدل التنبيهات السابقة. يستخدم مستوى صوت المنبّه ويحترم عدم الإزعاج. حدّث الموقع عند السفر.</p>
    <details className="rounded-xl border border-gold/20 p-3 space-y-2"><summary className="min-h-11 cursor-pointer">خيارات الجدولة المتقدمة</summary><label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={continuousExact} disabled={busy} onChange={e=>setContinuousExact(e.target.checked)}/> التجديد المستمر دون فتح التطبيق (حفظ الإحداثيات محليًا)</label>
-   <p className="text-xs text-muted-foreground">عند تفعيل التجديد المستمر يُحسب رمضان تلقائيًا بتقويم أم القرى للجداول السعودية، بدل خيار رمضان اليدوي. لا تُطلب إحداثيات جديدة في الخلفية. لا يعمل بعد الإيقاف القسري حتى إعادة فتح التطبيق.</p></details>
+   <p className="text-xs text-muted-foreground">عند تفعيل التجديد المستمر يُحسب رمضان تلقائيًا بتقويم أم القرى للجداول السعودية، بدل خيار رمضان اليدوي. لا تُطلب إحداثيات جديدة في الخلفية؛ عند السفر حدّث الموقع يدويًا.</p></details>
    {exactRenewing&&<p className="text-sm">{needsLocationRefresh?"إعداد التجديد محفوظ لكن الجدولة متوقفة حتى تحديث الموقع.":"التجديد المستمر محفوظ على الجهاز."}</p>}
    {needsLocationRefresh&&<p role="alert" className="text-sm text-amber-600">أُوقفت الجدولة تلقائيًا بعد تغيير المنطقة الزمنية. حدّث موقعك وتحقق من طريقة الحساب ثم أعد تفعيل التجديد؛ لن تُستخدم إحداثيات قديمة لإطلاق أذان في توقيت غير موثوق.</p>}
    {exactRenewing&&!exactAllowed&&<p role="alert" className="text-sm text-amber-600">إذن المنبّهات الدقيقة غير متاح حاليًا؛ لن تعمل الجدولة حتى إعادة منحه من إعدادات Android.</p>}
