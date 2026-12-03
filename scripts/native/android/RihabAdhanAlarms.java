@@ -36,6 +36,10 @@ final class RihabAdhanAlarms {
         return false;
     }
     static boolean continuous(Context c){return prefs(c).contains("renewal");}
+    static JSONObject savedConfig(Context c){
+        if(!continuous(c))return null;
+        try{return new JSONObject(prefs(c).getString("renewal",""));}catch(Exception ignored){return null;}
+    }
     static boolean needsLocationRefresh(Context c){return prefs(c).getBoolean("needs_location_refresh",false);}
     static void pauseForTimezoneChange(Context c){
         if(!continuous(c)){cancel(c);return;}

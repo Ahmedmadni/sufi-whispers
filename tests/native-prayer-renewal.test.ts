@@ -41,15 +41,15 @@ test("timezone guard is valid Java source and UI selection is not overwritten by
  const ui=readFileSync("src/components/PrayerTools.tsx","utf8");
  expect(alarms).toMatch(/if\(needsLocationRefresh\(c\)\)return;\s+if\(!zone/);
  expect(alarms).not.toContain(String.raw`\n        if(!zone()`);
- expect(ui.match(/setContinuousExact\(!!s\.continuous\)/g)?.length).toBe(1);
- expect(ui).toContain("if(initialize)setContinuousExact(!!s.continuous)");
+ expect(ui.match(/setContinuousExact\(true\)/g)?.length).toBe(1);
+ expect(ui).toContain("if(initialize)setContinuousExact(true)");
  expect(ui).toContain("needsLocationRefresh");
 });
 
-test("continuous renewal preference initializes from saved native state once, then remains user-controlled",()=>{
+test("continuous renewal is the default once per mount, then remains user-controlled",()=>{
  const ui=readFileSync("src/components/PrayerTools.tsx","utf8");
  expect(ui).toContain("refreshExact(true)");
- expect(ui).toContain("if(initialize)setContinuousExact(!!s.continuous)");
+ expect(ui).toContain("if(initialize)setContinuousExact(true)");
  expect(ui).toContain("const onFocus=()=>{refreshClock();refreshExact();}");
  expect(ui).not.toContain("setContinuousExact(!!s.continuous);setNeedsLocationRefresh");
 });
