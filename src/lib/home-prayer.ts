@@ -16,7 +16,7 @@ export function nextHomePrayer(settings:RenewalSettings|null,now:Date,deviceZone
 export type HomeAlarmStatus={allowed:boolean;count:number;continuous?:boolean;needsLocationRefresh?:boolean;missingVoices?:string[];nextAlarm?:unknown};
 /** Native schedule is authoritative; do not approximate a scheduled alarm in JS. */
 export function nextNativeHomePrayer(status:HomeAlarmStatus,now:Date):({prayer:Prayer;at:Date;zone:string;remainingMs:number;system:boolean})|null{
- if(!status.continuous||!status.allowed||status.needsLocationRefresh||!(status.count>0)||status.missingVoices?.length)return null;
+ if(!status.allowed||status.needsLocationRefresh||!(status.count>0)||status.missingVoices?.length)return null;
  const v=status.nextAlarm;
  if(!v||typeof v!=="object")return null;
  const x=v as {prayer?:Prayer;at?:number;zone?:string;system?:boolean};
