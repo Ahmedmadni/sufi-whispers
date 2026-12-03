@@ -97,10 +97,10 @@ describe("Rihab app visual identity v2", () => {
     expect(style).not.toContain(".react-pdf__Page");
   });
 
-  test("existing Cairo title and IBM text choices are unchanged", () => {
+  test("Cairo titles and Tajawal interface body are approved", () => {
     const source = read("src/styles.css");
     expect(source).toContain('--font-display: "Cairo", "IBM Plex Sans Arabic"');
-    expect(source).toContain('--font-body: "IBM Plex Sans Arabic"');
+    expect(source).toContain('--font-body: "Tajawal", "IBM Plex Sans Arabic"');
     expect(source).toContain('--font-uthmani: "UthmanicHafs"');
   });
 });

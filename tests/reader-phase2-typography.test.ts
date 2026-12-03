@@ -5,13 +5,13 @@ import {
 } from "../src/lib/reader-continuous";
 
 describe("approved Arabic typography without source-book mutations", () => {
-  test("Cairo is display-only; IBM remains body; original Hafs script stays isolated", () => {
+  test("Cairo display and Tajawal body; original Hafs script stays isolated", () => {
     const css = readFileSync("src/styles.css", "utf8");
     const light = readFileSync("src/rihab-daylight.css", "utf8");
     const web = readFileSync("src/routes/__root.tsx", "utf8");
     const android = readFileSync("scripts/prepare-android-fonts.mjs", "utf8");
     expect(css).toContain('--font-display: "Cairo", "IBM Plex Sans Arabic"');
-    expect(css).toContain('--font-body: "IBM Plex Sans Arabic"');
+    expect(css).toContain('--font-body: "Tajawal", "IBM Plex Sans Arabic"');
     expect(css).toContain('--font-uthmani: "UthmanicHafs"');
     expect(light).toContain('font-family: "Cairo", "IBM Plex Sans Arabic"');
     expect(light).toContain('font-family: "UthmanicHafs", serif');

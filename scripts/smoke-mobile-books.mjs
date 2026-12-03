@@ -77,12 +77,15 @@ async function verifyLuxuryScreens(browser) {
       if(await tiles.count()!==6)throw new Error("Expected six home shortcuts");
       await tiles.filter({hasText:"الإذاعة والأذان"}).click();
       await capture("radio",".rihab-classic-radio");
-      const records=page.locator(".radio-recording");
-      if(await records.count()!==3)throw new Error("Expected three radio recordings");
-      for(const record of await records.all()){
-        const href=await record.locator("a.radio-action--primary").getAttribute("href");
-        if(!href||new URL(href).hostname!=="misrquran.gov.eg")throw new Error("Unexpected archive link");
-      }
+      const stations=page.locator(".radio-live-stations button");
+      if(await stations.count()!==2)throw new Error("Expected two live stations");
+      await page.getByRole("button",{name:"المحطة التالية",exact:true}).click();
+      if(await stations.nth(1).getAttribute("aria-pressed")!=="true")throw new Error("Station switch failed");
+      await page.getByRole("button",{name:"المحطة السابقة",exact:true}).click();
+      if(await stations.nth(0).getAttribute("aria-pressed")!=="true")throw new Error("Previous station failed");
+      if(await page.locator(".rihab-live-radio audio").getAttribute("src"))throw new Error("Radio must not connect without play");
+      await page.getByRole("button",{name:"كتم الصوت",exact:true}).click();
+      if(await page.getByRole("button",{name:"إلغاء كتم الصوت",exact:true}).getAttribute("aria-pressed")!=="true")throw new Error("Mute control failed");
       await page.locator(".radio-prayer-link").click();
       await capture("prayer",".rihab-prayer-tools");
       await page.getByRole("button",{name:"القبلة",exact:true}).click();

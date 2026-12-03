@@ -21,7 +21,7 @@
   background: #f7f9f7;
   background-image: none;
   color: var(--foreground);
-  font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  font-family: var(--font-body);
   line-height: 1.75;
 }
 .light :where(.font-display,h1,h2,h3,h4) { font-family: "Cairo", "IBM Plex Sans Arabic", sans-serif; line-height: 1.55; }
@@ -238,7 +238,7 @@
   box-shadow: 4px 0 18px rgb(14 34 24 / .16);
 }
 :where(html, body, button, input, select, textarea, .font-body) {
-  font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  font-family: var(--font-body);
 }
 /* Cairo is for interface headings only; never touch printed book pages or Mushaf glyphs. */
 :where(.font-display, h1, h2, h3, h4, h5, h6) {

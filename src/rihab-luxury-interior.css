@@ -146,3 +146,25 @@
 .rihab-library-search .rihab-library-search__icon svg{color:#F5F7F4;}
 .rihab-luxury-app .printed-immersive__drawer .printed-immersive__input{background:#FFFFFF;color:#0E2B24;border-color:#A8BFB3;}
 .rihab-luxury-app .printed-immersive__drawer .printed-immersive__input::placeholder{color:#385E51;}
+
+/* User-approved Cairo + Tajawal interface, preserve Quran glyphs and page pixels. */
+.rihab-luxury-app :where(.rihab-radio-page,.rihab-shaykh-page,.rihab-visit-tools,.rihab-luxury-page,.rihab-luxury-library,.rihab-prayer-tools){font-family:var(--font-body);}
+.rihab-radio-page h1,.rihab-shaykh-page h1,.rihab-luxury-library h1{font-size:clamp(24px,5vw,var(--text-h1));line-height:1.45;}
+.rihab-shaykh-page main>section.glass,.rihab-shaykh-page main>section.glass-gold{
+ --foreground:#0E2B24;--muted-foreground:#385E51;--gold-soft:#1F4D41;--gold:#D4AA62;
+ background:#F5F7F4;color:#0E2B24;border:1px solid #D4AA6277;
+}
+.rihab-shaykh-page main>section :where(p,li){color:#0E2B24!important;font-size:var(--text-body);line-height:1.95;}
+.rihab-shaykh-page main>section h2{color:#1F4D41!important;font-size:var(--text-h3);}
+.radio-live-player{display:grid;gap:10px;margin:14px 0;padding:18px;border-radius:18px;background:#0E2B24;color:#F5F7F4;border:1px solid #D4AA6277;text-align:center;}
+.radio-live-player h3{font-family:var(--font-display);font-size:var(--text-h3);color:#F5F7F4;}
+.radio-live-player .radio-eyebrow{justify-content:center;}
+.radio-live-player p{color:#D9E8DF;font-size:var(--text-body);}
+.radio-live-player .radio-live-note{font-size:var(--text-small);}
+.radio-live-controls,.radio-live-volume{display:flex;align-items:center;justify-content:center;gap:10px;}
+.radio-live-controls button,.radio-live-volume button{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;color:#F5F7F4;border:1px solid #D4AA6277;border-radius:50%;}
+.radio-live-controls .radio-live-main{flex-basis:58px;width:58px;height:58px;background:#D4AA62;color:#0E2B24;font-size:24px;font-weight:bold;}
+.radio-live-volume input[type="range"]{min-width:0;max-width:220px;width:100%;accent-color:#D4AA62;}
+.radio-live-stations{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-bottom:12px;}
+.radio-live-stations button{display:flex;align-items:center;gap:10px;min-height:52px;padding:12px;border-radius:13px;border:1px solid #D4AA6277;background:#1F4D41;color:#F5F7F4;text-align:start;}
+.radio-live-stations button[aria-pressed="true"]{background:#F5F7F4;color:#0E2B24;border-color:#D4AA62;}
