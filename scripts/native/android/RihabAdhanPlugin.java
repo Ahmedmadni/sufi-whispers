@@ -25,7 +25,7 @@ public class RihabAdhanPlugin extends Plugin {
         if (!RihabAdhanService.available(getContext(),voice)) { call.reject("Unknown recording"); return; }
         getActivity().runOnUiThread(() -> {
             try {
-                if (!RihabAdhanService.allowed(getContext())) { call.reject("Notifications or Do Not Disturb block playback"); return; }
+                if (!RihabAdhanService.allowed(getContext())) { call.reject("Notifications or alarm audio settings block playback"); return; }
                 Intent intent = new Intent(getContext(), RihabAdhanService.class).setAction(RihabAdhanService.PLAY).putExtra("voice", voice);
                 RihabAdhanService.state = "starting";
                 if (Build.VERSION.SDK_INT >= 26) getContext().startForegroundService(intent);
@@ -109,7 +109,7 @@ public class RihabAdhanPlugin extends Plugin {
         if(events==null){call.reject("Missing events");return;}
         getActivity().runOnUiThread(()->{
             try{
-                if(!RihabAdhanService.allowed(getContext()))throw new IllegalStateException("Notifications or DND block playback");
+                if(!RihabAdhanService.allowed(getContext()))throw new IllegalStateException("Notifications or alarm audio settings block playback");
                 RihabAdhanAlarms.replace(getContext(),events);
                 JSObject result=new JSObject();result.put("count",RihabAdhanAlarms.futureCount(getContext()));call.resolve(result);
             }catch(Exception e){call.reject("Cannot schedule full adhan; verify exact alarm and notification access");}
