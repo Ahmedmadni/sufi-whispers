@@ -8,13 +8,13 @@ const exactPoster = readFileSync("src/assets/rihab-approved-full-mobile-poster.w
 const sha256 = createHash("sha256").update(exactPoster).digest("hex");
 const expected = "3987f7f4fe27eaf9c68f677c91c09526f5f9854fbab252d402b413bc75b87598";
 
-describe("Android 1.0.20 release quality gates", () => {
+describe("Android 1.0.21 release quality gates", () => {
   test("app updates in place, never changes package/signing identity", () => {
     expect(meta).toEqual({
       appName: "رحاب الخليلية",
       applicationId: "com.rihabalkhaliliyya.app",
-      versionName: "1.0.20",
-      versionCode: 21,
+      versionName: "1.0.21",
+      versionCode: 22,
       signing: {
         keystoreFileName: "rihab-production.jks",
         keyAlias: "rihab-production",
