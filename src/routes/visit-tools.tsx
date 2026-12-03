@@ -6,6 +6,7 @@ import { PrayerTools } from "@/components/PrayerTools";
 import { SiteFooter } from "@/components/SiteFooter";
 import { isNativeAndroid, nativeCompass, usableHeading } from "@/lib/native-compass";
 import { visitPlaces } from "@/data/visit-places";
+import { VisitMap } from "@/components/VisitMap";
 import { arabicSearch, currentCoordinates, mapsDirections, mapsSearch, normalizeDegrees, qiblaBearing, validCoordinates, rankVisitPlaces, type Coordinates } from "@/lib/visit-tools";
 
 export const Route = createFileRoute("/visit-tools")({
@@ -152,6 +153,7 @@ function VisitTools() {
         <a className={action} href={mapsSearch("مقامات آل البيت والأولياء", point ?? undefined)} target="_blank" rel="noopener noreferrer">البحث في Google Maps بالقرب مني</a>
         <p className="text-xs text-muted-foreground">البحث الخارجي يرسل الموقع إلى Google فقط عند الضغط على الرابط. المسافات تقديرية بخط مستقيم وليست مسافات الطريق؛ المواقع بلا إحداثيات موثقة تُعرض دون مسافة.</p>
         <p className="text-sm" role="status">{shown.length} من {visitPlaces.filter(p=>!country||p.country===country).length} موقعًا · الدول المتاحة: {countries.length}</p>
+        <VisitMap places={shown.map(row=>row.place)} />
         <div className="rihab-visit-results grid grid-cols-1 gap-3 sm:grid-cols-2">
           {shown.map(({place:p,distance}) => <article key={p.id} className="rihab-visit-card min-w-0 rounded-2xl border border-gold/20 bg-card p-4 space-y-2">
             <p className="text-xs text-muted-foreground">{p.country} · {p.governorate} · {p.category}</p>
