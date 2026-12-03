@@ -18,6 +18,7 @@ import { enableAdaptiveAndroidOrientation } from "./android-orientation.mjs";
 import { enforceInexactAndroidReminders } from "./android-manifest-permissions.mjs";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+import { retryGradleDownloads, spawnGradleAttempt } from "./gradle-download-retry.mjs";
 
 function run(command, args, cwd = process.cwd()) {
   console.log(`> ${command} ${args.join(" ")}`);
@@ -120,7 +121,11 @@ if (buildRelease) {
     appendFileSync(buildGradle, `\n// Inject production signing after Capacitor generation. No credentials stored.\n${applying}\n`);
   }
   const gradle = process.platform === "win32" ? "gradlew.bat" : "./gradlew";
-  run(gradle, ["assembleRelease", "bundleRelease"], resolve("android"));
+  // Retry Gradle only; never repeat content generation or bypass release gates.
+  const status = await retryGradleDownloads(
+    () => spawnGradleAttempt(gradle, ["assembleRelease", "bundleRelease"], resolve("android")),
+  );
+  if (status !== 0) process.exit(status);
   for (const file of [
     "android/app/build/outputs/apk/release/app-release.apk",
     "android/app/build/outputs/bundle/release/app-release.aab",
