@@ -48,8 +48,8 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
    setNow(new Date());
    const saved=readRenewal(localStorage);
    if(saved){setAutoRenew(true);setMethod(saved.options.method);setShadow(saved.options.shadow);setRamadan(saved.options.ramadan);setZone(saved.options.zone);setEnabled(saved.enabled);setUseRecording(saved.voice!==SYSTEM_SOUND);if(saved.voice!==SYSTEM_SOUND)setVoice(saved.voice);setSavedLabel(saved.paused?"الجدولة معلّقة لتغيّر توقيت الجهاز. أعد تحديد موقعك والجدولة.":"توجد إعدادات تجديد محفوظة. استعد الموقع المحفوظ أو حدد موقعك الحالي.");}
-   const refreshExact=(initialize=false)=>{const exact=exactAdhan();if(exact)void exact.alarmStatus().then(s=>{setExactCount(s.count);setExactAllowed(s.allowed);setExactRenewing(!!s.continuous);setNeedsLocationRefresh(!!s.needsLocationRefresh);setConfiguredVoices(Array.isArray(s.configuredVoices)?s.configuredVoices:null);setMissingVoices(Array.isArray(s.missingVoices)?s.missingVoices:[]);setSavedExact(parseExactRenewal(s.config));setStatusKnown(true);if(initialize)setContinuousExact(true);}).catch(()=>{});};
-   refreshExact(true);
+   const refreshExact=()=>{const exact=exactAdhan();if(exact)void exact.alarmStatus().then(s=>{setExactCount(s.count);setExactAllowed(s.allowed);setExactRenewing(!!s.continuous);setNeedsLocationRefresh(!!s.needsLocationRefresh);setConfiguredVoices(Array.isArray(s.configuredVoices)?s.configuredVoices:null);setMissingVoices(Array.isArray(s.missingVoices)?s.missingVoices:[]);setSavedExact(parseExactRenewal(s.config));setStatusKnown(true);}).catch(()=>{});};
+   refreshExact();
    const refreshClock=()=>{setDeviceZone(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC");setNow(new Date());};
    const onFocus=()=>{refreshClock();refreshExact();};
    window.addEventListener("focus",onFocus);
@@ -87,7 +87,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
    try{
     await serializePrayer(async()=>{
       // Do not resurrect old settings if an explicit replacement fails.
-      await exactAdhan()?.cancelAlarms();setExactCount(0);setExactRenewing(false);setContinuousExact(false);setNeedsLocationRefresh(false);setSavedExact(null);setConfiguredVoices([]);setMissingVoices([]);
+      await exactAdhan()?.cancelAlarms();setExactCount(0);setExactRenewing(false);setContinuousExact(true);setNeedsLocationRefresh(false);setSavedExact(null);setConfiguredVoices([]);setMissingVoices([]);
       localStorage.removeItem(RENEWAL_KEY);
       const scheduledAt=new Date();
       await replacePrayerNotices(native,prayerNoticePlan(point,options,enabled,scheduledAt,selectedSound),selectedSound);
