@@ -7,6 +7,7 @@ test("private media-only service, idempotent permissions and activity bridge",()
  expect(out).toContain('android:exported="false" android:foregroundServiceType="mediaPlayback"');
  expect(out).toContain("android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK");
  expect(out).not.toContain("SCHEDULE_EXACT_ALARM");
+ expect(out).not.toContain("ACCESS_NOTIFICATION_POLICY");
  expect(addAdhanServiceManifest(out)).toBe(out);
  const activity=registerAdhanActivity("super.onCreate(savedInstanceState);");
  expect(activity.indexOf("registerPlugin")).toBeLessThan(activity.indexOf("super.onCreate"));
@@ -18,7 +19,12 @@ test("one-shot local resources and audio focus cleanup; no automatic restart",()
  expect(service).toContain("setLooping(false)");
  expect(service).toContain("abandonAudioFocus");
  expect(service).toContain("setOnCompletionListener");
- expect(service).toContain("INTERRUPTION_FILTER_ALL");
+ expect(service).not.toContain("getCurrentInterruptionFilter");
+ expect(service).not.toContain("INTERRUPTION_FILTER_ALL");
+ expect(service).toContain("AudioAttributes.USAGE_ALARM");
+ expect(service).toContain("AudioManager.STREAM_ALARM");
+ expect(service).toContain("areNotificationsEnabled()");
+ expect(service).toContain("NotificationManager.IMPORTANCE_NONE");
  expect(service).toContain("FLAG_IMMUTABLE");
  expect(service).toContain("41036");
  expect(service).not.toContain("http://");
