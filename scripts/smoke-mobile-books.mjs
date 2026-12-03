@@ -84,6 +84,10 @@ async function verifyLuxuryScreens(browser) {
       await page.getByRole("button",{name:"المحطة السابقة",exact:true}).click();
       if(await stations.nth(0).getAttribute("aria-pressed")!=="true")throw new Error("Previous station failed");
       if(await page.locator(".rihab-live-radio audio").getAttribute("src"))throw new Error("Radio must not connect without play");
+      await page.getByRole("button",{name:"راديو FM بدون إنترنت",exact:true}).click();
+      await page.getByRole("heading",{name:"استقبال المحطات المحلية",exact:true}).waitFor();
+      if(await page.locator(".rihab-live-radio audio").getAttribute("src"))throw new Error("FM mode must not connect to a stream");
+      await page.getByRole("button",{name:"العودة إلى راديو الإنترنت",exact:true}).click();
       await page.getByRole("button",{name:"كتم الصوت",exact:true}).click();
       if(await page.getByRole("button",{name:"إلغاء كتم الصوت",exact:true}).getAttribute("aria-pressed")!=="true")throw new Error("Mute control failed");
       await page.locator(".radio-prayer-link").click();
