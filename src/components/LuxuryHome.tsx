@@ -4,7 +4,7 @@ import {BookOpen,BookMarked,Compass,MapPin,AudioLines,Sun,ChevronLeft} from "luc
 import {TasbihIcon} from "@/components/TasbihIcon";
 import mosque from "@/assets/green-dome.jpg";
 import {readRenewal} from "@/lib/prayer-renewal";
-import {nextHomePrayer,nextNativeHomePrayer} from "@/lib/home-prayer";
+import {hasNativeSchedule,nextHomePrayer,nextNativeHomePrayer} from "@/lib/home-prayer";
 import {exactAdhan} from "@/lib/exact-adhan";
 import {PRAYER_LABELS,prayerClock} from "@/lib/prayer-times";
 import {ResumeBar} from "@/components/ResumeBar";
@@ -16,16 +16,16 @@ export function LuxuryHome(){
    async function refresh(){
     if(checking||document.visibilityState==="hidden")return;checking=true;
     try{
-      const native=exactAdhan(),now=new Date();
+      const native=exactAdhan();
       if(native){
         const status=await native.alarmStatus();if(!mounted)return;
-        if(status.continuous){
-          const alarm=nextNativeHomePrayer(status,now);setNext(alarm);
+        if(hasNativeSchedule(status)){
+          const alarm=nextNativeHomePrayer(status,new Date());setNext(alarm);
           setHint(status.needsLocationRefresh?"الأذان معلّق · حدّث موقعك":!status.allowed?"تحقق من إذن المنبّهات الدقيقة":status.missingVoices?.length?"ملف صوت الأذان غير متاح":alarm?"":"تعذر قراءة الموعد المحفوظ");
           return;
         }
       }
-      if(mounted){setNext(nextHomePrayer(readRenewal(localStorage),now,Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"));setHint("");}
+      if(mounted){setNext(nextHomePrayer(readRenewal(localStorage),new Date(),Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"));setHint("");}
     }catch{if(mounted){setNext(null);setHint("تعذر التحقق من مواقيت الصلاة");}}
     finally{checking=false;if(mounted)setReady(true);}
    }
