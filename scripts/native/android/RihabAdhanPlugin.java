@@ -20,6 +20,13 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class RihabAdhanPlugin extends Plugin {
     private final AtomicBoolean importing=new AtomicBoolean(false);
     private final Handler main=new Handler(Looper.getMainLooper());
+    @Override protected void handleOnResume() {
+        super.handleOnResume();
+        // Android force-stop may remove alarms while retaining the saved settings.
+        // Restore future alarms on explicit foreground return, never play media here.
+        try { RihabAdhanAlarms.restoreSavedOnResume(getContext()); }
+        catch(RuntimeException e) { android.util.Log.w("RihabAdhan","Saved schedule restoration unavailable",e); }
+    }
     @PluginMethod public void play(PluginCall call) {
         String voice = call.getString("voice");
         if (!RihabAdhanService.available(getContext(),voice)) { call.reject("Unknown recording"); return; }

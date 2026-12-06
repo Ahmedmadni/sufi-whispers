@@ -27,6 +27,8 @@ on:
       - "public/audio/wird/**"
       - "config/android-release.json"
       - "scripts/android-dev.mjs"
+      - "scripts/native/android/**"
+      - "scripts/android-adhan-service.mjs"
       - "scripts/android-fm-radio.mjs"
       - "scripts/native/android/RihabFmRadioPlugin.java"
       - "scripts/android-orientation.mjs"

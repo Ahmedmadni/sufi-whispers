@@ -36,3 +36,18 @@ test("one-shot local resources and audio focus cleanup; no automatic restart",()
  expect(service).toContain("41036");
  expect(service).not.toContain("http://");
 });
+
+test("foreground return restores saved exact alarms without starting media or enabling a new schedule",()=>{
+ const plugin=readFileSync("scripts/native/android/RihabAdhanPlugin.java","utf8");
+ const alarms=readFileSync("scripts/native/android/RihabAdhanAlarms.java","utf8");
+ const resume=plugin.slice(plugin.indexOf("protected void handleOnResume()"),plugin.indexOf("@PluginMethod public void play"));
+ expect(resume).toContain("super.handleOnResume()");
+ expect(resume).toContain("RihabAdhanAlarms.restoreSavedOnResume(getContext())");
+ expect(resume).not.toContain("startForegroundService");
+ const restore=alarms.slice(alarms.indexOf("static void restoreSavedOnResume"),alarms.indexOf("static String consume"));
+ expect(restore).toContain("if(!continuous(c)&&read(c).length()==0)return;");
+ expect(restore).toContain("if(needsLocationRefresh(c))return;");
+ expect(restore).toContain("if(!permitted(c))return;");
+ expect(restore).toContain("at>now&&at<=now+HORIZON&&at>delivered(c,id)");
+ expect(restore).not.toContain("startForegroundService");
+});

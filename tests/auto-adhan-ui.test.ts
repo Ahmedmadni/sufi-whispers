@@ -44,6 +44,6 @@ test("automatic adhan screen shows the next native alarm and states delivery lim
  const ui=readFileSync("src/components/PrayerTools.tsx","utf8");
  expect(ui).toContain("nextNativeHomePrayer(s,new Date())");
  expect(ui).toContain("الموعد التالي المحفوظ");
- expect(ui).toContain("الإيقاف القسري يوقف الجدولة حتى فتح التطبيق مجددًا");
+ expect(ui).toContain("الإيقاف القسري يوقف المنبّهات؛ عند فتح التطبيق يحاول Android استعادة المواعيد المستقبلية المحفوظة");
  expect(ui).toContain("الفجر تنبيه نظام عادي، وليس أذانًا كاملًا");
 });
