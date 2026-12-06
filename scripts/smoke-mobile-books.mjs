@@ -117,6 +117,13 @@ async function verifyLuxuryScreens(browser) {
         const marker=frame?.querySelector('button[aria-pressed="true"]');
         return !!marker&&Math.abs(parseFloat(marker.style.left)-frame.clientWidth/2)<2&&Math.abs(parseFloat(marker.style.top)-frame.clientHeight/2)<2;
       });
+      // A later ResizeObserver delivery must not clear the already selected place.
+      await page.setViewportSize({width:initialSize.width+64,height:initialSize.height});
+      await page.waitForFunction(()=>{
+        const frame=document.querySelector('[aria-label="مواقع المقامات الجغرافية"]');
+        const marker=frame?.querySelector('button[aria-pressed="true"]');
+        return !!marker&&Math.abs(parseFloat(marker.style.left)-frame.clientWidth/2)<2&&Math.abs(parseFloat(marker.style.top)-frame.clientHeight/2)<2;
+      });
       await mapFrame.scrollIntoViewIfNeeded();
       const bounds=await mapFrame.boundingBox();
       const before=await centerMarker.evaluate(el=>parseFloat(el.style.left));

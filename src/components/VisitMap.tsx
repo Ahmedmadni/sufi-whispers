@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useRef,useState,type PointerEvent as ReactPointerEvent} from "react";
+import {useEffect,useLayoutEffect,useMemo,useRef,useState,type PointerEvent as ReactPointerEvent} from "react";
 import {MapPin,Minus,Plus,Navigation,Maximize,ArrowUp,ArrowDown,ArrowLeft,ArrowRight} from "lucide-react";
 import type {VisitPlace} from "@/data/visit-places";
 import {fitMap,project,panMap,visibleTiles,TILE} from "@/lib/visit-map";
@@ -6,17 +6,24 @@ import {mapsDirections,validCoordinates,type Coordinates} from "@/lib/visit-tool
 const btn="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[#B8C8C0] bg-[#F5F7F4] text-[#0E2B24]";
 export function VisitMap({places}:{places:VisitPlace[]}){
  const points=useMemo(()=>places.filter((p):p is VisitPlace&{coordinates:Coordinates}=>!!p.coordinates&&validCoordinates(p.coordinates)),[places]);
- const key=points.map(p=>p.id+":"+p.coordinates.latitude+":"+p.coordinates.longitude).join("|");
+ const key=points.map(p=>p.id+":"+p.coordinates.latitude+":"+p.coordinates.longitude).sort().join("|");
  const hasPoints=points.length>0;
  const frame=useRef<HTMLDivElement>(null);
  const drag=useRef<{id:number;x:number;y:number}|null>(null);
  const [size,setSize]=useState({width:300,height:320});
  const [view,setView]=useState(()=>fitMap(points.map(p=>p.coordinates),300,320));
  const [selected,setSelected]=useState("");
+ const previousKey=useRef(key);
  const [tileError,setTileError]=useState(false),[connected,setConnected]=useState(false);
  // The map frame is conditionally mounted after filtering. Observe every new frame.
  useEffect(()=>{const el=frame.current;if(!hasPoints||!el)return;const measure=()=>{const width=Math.max(1,Math.round(el.clientWidth)),height=Math.max(1,Math.round(el.clientHeight));setSize(prev=>prev.width===width&&prev.height===height?prev:{width,height});};measure();const ro=new ResizeObserver(measure);ro.observe(el);return()=>{ro.disconnect();drag.current=null;};},[hasPoints]);
- useEffect(()=>{setView(fitMap(points.map(p=>p.coordinates),size.width,size.height));setSelected("");setTileError(false);},[key,size.width,size.height]);
+ // Filtering changes the set of markers; resizing alone must not erase a user's selection.
+ useLayoutEffect(()=>{
+  const changed=previousKey.current!==key;
+  previousKey.current=key;
+  if(changed){setSelected("");setTileError(false);}
+  if(changed||!selected)setView(fitMap(points.map(p=>p.coordinates),size.width,size.height));
+ },[key,size.width,size.height]);
  useEffect(()=>{setTileError(false);},[view.center.latitude,view.center.longitude,view.zoom,connected]);
  const current=points.find(p=>p.id===selected);
  const map=visibleTiles(view.center,view.zoom,size.width,size.height);
