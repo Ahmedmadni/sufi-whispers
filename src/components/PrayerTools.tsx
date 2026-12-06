@@ -159,7 +159,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
   <div className="md:col-span-2 rounded-2xl border border-gold/20 p-4 space-y-3">
    <h2 className="font-display text-lg text-gold-soft flex gap-2 items-center"><Bell size={20}/> الأذان التلقائي</h2>
    <div className="flex flex-wrap gap-3">{PRAYERS.map(p=><label key={p} className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={enabled.includes(p)} onChange={e=>setEnabled(old=>e.target.checked?[...old,p]:old.filter(x=>x!==p))}/>{PRAYER_LABELS[p]}</label>)}</div>
-   <p className="text-sm text-muted-foreground">اختر الموقع والصلوات والصوت ثم فعّل الأذان. بعد التفعيل تُحفظ المواعيد محليًا ولا تحتاج إلى الإنترنت أو فتح التطبيق يوميًا. يلزم إذن المنبّهات الدقيقة والإشعارات؛ وقد تؤخر قيود البطارية التنبيه. الإيقاف القسري يوقف الجدولة حتى فتح التطبيق مجددًا. الفجر تنبيه نظام عادي، وليس أذانًا كاملًا.</p>
+   <p className="text-sm text-muted-foreground">اختر الموقع والصلوات والصوت ثم فعّل الأذان. بعد التفعيل تُحفظ المواعيد محليًا ولا تحتاج إلى الإنترنت أو فتح التطبيق يوميًا. يلزم إذن المنبّهات الدقيقة والإشعارات؛ وقد تؤخر قيود البطارية التنبيه. الإيقاف القسري يوقف المنبّهات؛ عند فتح التطبيق يحاول Android استعادة المواعيد المستقبلية المحفوظة. تحقق من الحالة بعد العودة. الفجر تنبيه نظام عادي، وليس أذانًا كاملًا.</p>
    {nativeAvailable?<><div className="space-y-2 rounded-xl border border-gold/25 p-3">
    <div className="rounded-xl border border-[#D4AA62]/50 bg-[#F5F7F4] p-3 text-[#0E2B24] space-y-2">
     <h3 className="font-display font-bold">حالة الأذان التلقائي</h3>

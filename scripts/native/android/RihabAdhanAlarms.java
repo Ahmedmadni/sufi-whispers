@@ -139,6 +139,10 @@ final class RihabAdhanAlarms {
         }
         return result;
     }
+    static void restoreSavedOnResume(Context c) {
+        if(!continuous(c)&&read(c).length()==0)return;
+        restore(c);
+    }
     static void restore(Context c) {
         if(needsLocationRefresh(c))return;
         if(!zone().equals(prefs(c).getString("zone",""))){pauseForTimezoneChange(c);return;}
