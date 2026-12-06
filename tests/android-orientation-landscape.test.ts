@@ -89,8 +89,8 @@ describe("Android 1.0.20 portrait AND landscape on phone and tablet", () => {
 
   test("new release preserves signing identity and is strictly newer than 1.0.17", () => {
     const metadata = JSON.parse(read("config/android-release.json"));
-    expect(metadata.versionName).toBe("1.0.20");
-    expect(metadata.versionCode).toBe(21);
+    expect(metadata.versionName).toBe("1.0.21");
+    expect(metadata.versionCode).toBe(22);
     expect(metadata.applicationId).toBe("com.rihabalkhaliliyya.app");
     expect(metadata.signing.keyAlias).toBe("rihab-production");
     expect(read(".github/workflows/publish-signed-android-v1.0.20.yml")).toContain("v1.0.20-android-rc1");
