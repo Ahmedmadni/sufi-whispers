@@ -19,3 +19,6 @@ Both offline WebP and PDF readers now keep the latest pinch-scroll target in a s
 
 ### Phase 4 — virtual reader render efficiency (2026-12-07)
 Avoid React reconciliation for each scroll offset when the mounted page range has not changed. Native scrolling moves existing canvases/images; active-page reporting still uses live geometry on every sampled frame. Preserve exact jumps, zoom/rotation restoration and overscan changes. Three tests cover 200 same-window moves, active-page changes independent of rendering, and viewport/overscan transitions. No change to source page quality or dependencies; device memory/FPS measurements remain outstanding.
+
+### Phase 5 — final editorial regression coverage (2026-12-07)
+Extend Chromium evidence to settings, daily dhikr and Shaykh biography in addition to the previously covered home, radio, prayer, Qibla, visit, library and printed-reader screens. Check actual heading font/size/line height, RTL and horizontal overflow at 320, 390 and 1280px; settings backup text field must retain 12px corners, at least 48px height, text contrast 4.5:1 or better and visible keyboard focus. Capture evidence for each route. This is targeted automated coverage, not owner approval, full accessibility certification or physical-device performance testing. No changes to religious text or source artwork.

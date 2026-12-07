@@ -57,3 +57,12 @@ test("editorial forms preserve native input semantics and use accessible scoped 
  }
  expect(readFileSync("scripts/smoke-mobile-books.mjs","utf8")).toContain("editorial-control");
 });
+
+test("final visual acceptance covers settings, dhikr and shaykh without changing religious content",()=>{
+ const smoke=readFileSync("scripts/smoke-mobile-books.mjs","utf8");
+ for(const route of ["settings","dhikr","shaykh"])expect(smoke).toContain('["'+route+'",".rihab-'+route+'-page main"]');
+ expect(smoke).toContain("editorial-final-heading");
+ expect(smoke).toContain("editorial-final-settings");
+ expect(smoke).toContain("style.contrast<4.5");
+ expect(smoke).toContain('page.locator("#backup-paste")');
+});
