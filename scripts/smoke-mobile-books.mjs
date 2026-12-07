@@ -84,6 +84,15 @@ async function verifyLuxuryScreens(browser) {
     try {
       await page.goto(BASE+"/#/",{waitUntil:"domcontentloaded"});
       await capture("home",".rihab-luxury-home");
+      // Verify the equal header touch targets and glyphs at every viewport.
+      const headerActions=await page.locator(".site-header .rihab-header-action").evaluateAll(nodes=>nodes.map(el=>{
+        const r=el.getBoundingClientRect(), icon=el.querySelector("svg")?.getBoundingClientRect();
+        return {width:r.width,height:r.height,left:r.left,right:r.right,iconWidth:icon?.width,iconHeight:icon?.height};
+      }));
+      if(headerActions.length!==2||headerActions.some(r=>Math.abs(r.width-44)>1||Math.abs(r.height-44)>1||!Number.isFinite(r.iconWidth)||!Number.isFinite(r.iconHeight)||Math.abs(r.iconWidth-22)>1||Math.abs(r.iconHeight-22)>1||r.left<0||r.right>size.width))throw Error("Header action geometry regressed "+JSON.stringify(headerActions));
+      const gap=Math.max(headerActions[0].left,headerActions[1].left)-Math.min(headerActions[0].right,headerActions[1].right);
+      if(Math.abs(gap-8)>1)throw Error("Header action spacing regressed "+gap);
+      console.log(JSON.stringify({check:"equal-header-actions",size,headerActions,gap}));
       const tiles=page.locator(".luxury-bento .luxury-shortcut");
       if(await tiles.count()!==6)throw new Error("Expected six home shortcuts");
       await tiles.filter({hasText:"الإذاعة والأذان"}).click();
