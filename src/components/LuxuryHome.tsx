@@ -7,31 +7,32 @@ import {readRenewal} from "@/lib/prayer-renewal";
 import {hasNativeSchedule,nextHomePrayer,nextNativeHomePrayer} from "@/lib/home-prayer";
 import {exactAdhan} from "@/lib/exact-adhan";
 import {PRAYER_LABELS,prayerClock} from "@/lib/prayer-times";
+import {createHomePrayerPoll} from "@/lib/home-prayer-poll";
 import {ResumeBar} from "@/components/ResumeBar";
 export function LuxuryHome(){
  const [next,setNext]=useState<ReturnType<typeof nextHomePrayer>|ReturnType<typeof nextNativeHomePrayer>>(null);
  const [ready,setReady]=useState(false),[hint,setHint]=useState("");
  useEffect(()=>{
-   let mounted=true,checking=false;
-   async function refresh(){
-    if(checking||document.visibilityState==="hidden")return;checking=true;
+   const poll=createHomePrayerPoll(async isCurrent=>{
     try{
       const native=exactAdhan();
       if(native){
-        const status=await native.alarmStatus();if(!mounted)return;
+        const status=await native.alarmStatus();if(!isCurrent())return;
         if(hasNativeSchedule(status)){
           const alarm=nextNativeHomePrayer(status,new Date());setNext(alarm);
           setHint(status.needsLocationRefresh?"الأذان معلّق · حدّث موقعك":!status.allowed?"تحقق من إذن المنبّهات الدقيقة":status.missingVoices?.length?"ملف صوت الأذان غير متاح":alarm?"":"تعذر قراءة الموعد المحفوظ");
           return;
         }
       }
-      if(mounted){setNext(nextHomePrayer(readRenewal(localStorage),new Date(),Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"));setHint("");}
-    }catch{if(mounted){setNext(null);setHint("تعذر التحقق من مواقيت الصلاة");}}
-    finally{checking=false;if(mounted)setReady(true);}
-   }
-   void refresh();const timer=window.setInterval(refresh,30000);
-   window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);
-   return()=>{mounted=false;window.clearInterval(timer);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh);};
+      if(isCurrent()){setNext(nextHomePrayer(readRenewal(localStorage),new Date(),Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"));setHint("");}
+    }catch{if(isCurrent()){setNext(null);setHint("تعذر التحقق من مواقيت الصلاة");}}
+    finally{if(isCurrent())setReady(true);}
+   },{set:tick=>window.setInterval(tick,30000),clear:id=>window.clearInterval(id)});
+   const visibility=()=>poll.setVisible(document.visibilityState!=="hidden");
+   const focus=()=>{if(document.visibilityState!=="hidden")void poll.refresh();};
+   visibility();
+   window.addEventListener("focus",focus);document.addEventListener("visibilitychange",visibility);
+   return()=>{poll.dispose();window.removeEventListener("focus",focus);document.removeEventListener("visibilitychange",visibility);};
  },[]);
  return <section className="rihab-luxury-home" dir="rtl" aria-label="الصفحة الرئيسية">
   <div className="luxury-masthead">
