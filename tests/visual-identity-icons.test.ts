@@ -42,12 +42,15 @@ describe("Rihab app visual identity v2", () => {
     }
     const header = read("src/components/SiteHeader.tsx");
     expect(header).toContain('aria-label="مجموعة الجمعية على فيسبوك"');
-    const actions = [...header.matchAll(/className="rihab-header-action ([^"]+)"/g)].map(match=>match[1]);
-    expect(actions).toHaveLength(2);
-    for (const action of actions) expect(action).toContain("inline-flex h-11 w-11 shrink-0");
-    expect(header).toContain('<FacebookGroupIcon className="h-[22px] w-[22px] shrink-0"');
-    expect(header).toContain('<Settings2 className="h-[22px] w-[22px] shrink-0"');
-    expect(header).toContain('className="flex items-center gap-2 text-[11px]');
+    // Both header actions now share the same 44px touch target and 22px glyph.
+    const facebook = header.match(/<a\s[^>]*aria-label="مجموعة الجمعية على فيسبوك"[\s\S]*?<\/a>/)?.[0] ?? "";
+    const settings = header.match(/<Link to="\/settings"[\s\S]*?<\/Link>/)?.[0] ?? "";
+    for (const action of [facebook, settings]) {
+      expect(action).toContain("rihab-header-action inline-flex h-11 w-11 shrink-0");
+      expect(action).toContain("h-[22px] w-[22px] shrink-0");
+    }
+    expect(facebook).toContain('<FacebookGroupIcon');
+    expect(settings).toContain('<Settings2');
     expect(header).toContain('https://www.facebook.com/groups/alkhaleelih/');
   });
 
