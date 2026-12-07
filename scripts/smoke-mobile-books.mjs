@@ -181,8 +181,24 @@ async function verifyLuxuryScreens(browser) {
         const marker=document.querySelector('[aria-label="مواقع المقامات الجغرافية"] button[aria-pressed="true"]');
         return !!marker&&Math.abs(parseFloat(marker.style.left)-previous-40)<2;
       },before);
+      const markerName=await centerMarker.getAttribute("aria-label");
       await mapSelect.selectOption("");
       if(await centerMarker.count())throw Error("Clearing map selection failed");
+      // The map has been manually panned. Clearing selection and another
+      // viewport resize must not silently reset center or zoom.
+      await page.setViewportSize({width:initialSize.width+96,height:initialSize.height});
+      await page.waitForFunction(name=>{
+        const frame=document.querySelector('[aria-label="مواقع المقامات الجغرافية"]');
+        const marker=[...(frame?.querySelectorAll('button')??[])].find(el=>el.getAttribute("aria-label")===name);
+        return !!marker&&Math.abs(parseFloat(marker.style.left)-frame.clientWidth/2-40)<2;
+      },markerName);
+      // Explicit fit returns to auto-fit and restores all filtered markers.
+      await page.getByRole("button",{name:"إظهار كل المقامات",exact:true}).click();
+      await page.waitForFunction(()=>{
+        const frame=document.querySelector('[aria-label="مواقع المقامات الجغرافية"]');
+        const select=document.querySelector('select[aria-label="اختيار مقام على الخريطة"]');
+        return !!frame&&!!select&&frame.querySelectorAll('button').length===select.options.length-1;
+      });
       if(await mapFrame.locator("img").count())throw Error("Offline map interactions requested tile images");
       await page.setViewportSize(initialSize);
       console.log(JSON.stringify({check:"visit-map-filter-resize-and-pointer",size}));

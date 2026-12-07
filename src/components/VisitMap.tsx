@@ -14,23 +14,25 @@ export function VisitMap({places}:{places:VisitPlace[]}){
  const [view,setView]=useState(()=>fitMap(points.map(p=>p.coordinates),300,320));
  const [selected,setSelected]=useState("");
  const previousKey=useRef(key);
+ // Auto-fit only until the user explicitly navigates; selection and viewport intent are independent.
+ const manualView=useRef(false);
  const [tileError,setTileError]=useState(false),[connected,setConnected]=useState(false);
  // The map frame is conditionally mounted after filtering. Observe every new frame.
  useEffect(()=>{const el=frame.current;if(!hasPoints||!el)return;const measure=()=>{const width=Math.max(1,Math.round(el.clientWidth)),height=Math.max(1,Math.round(el.clientHeight));setSize(prev=>prev.width===width&&prev.height===height?prev:{width,height});};measure();const ro=new ResizeObserver(measure);ro.observe(el);return()=>{ro.disconnect();drag.current=null;};},[hasPoints]);
- // Filtering changes the set of markers; resizing alone must not erase a user's selection.
+ // Filtering changes the marker set; resizing must preserve manual navigation even with no selected marker.
  useLayoutEffect(()=>{
   const changed=previousKey.current!==key;
   previousKey.current=key;
-  if(changed){setSelected("");setTileError(false);}
-  if(changed||!selected)setView(fitMap(points.map(p=>p.coordinates),size.width,size.height));
+  if(changed){manualView.current=false;drag.current=null;setSelected("");setTileError(false);}
+  if(!manualView.current)setView(fitMap(points.map(p=>p.coordinates),size.width,size.height));
  },[key,size.width,size.height]);
  useEffect(()=>{setTileError(false);},[view.center.latitude,view.center.longitude,view.zoom,connected]);
  const current=points.find(p=>p.id===selected);
  const map=visibleTiles(view.center,view.zoom,size.width,size.height);
- function zoom(delta:number){setView(v=>({...v,zoom:Math.min(17,Math.max(3,v.zoom+delta))}));}
- function pan(dx:number,dy:number){setView(v=>{return {...v,center:panMap(v.center,v.zoom,dx,dy)};});}
- function fit(){setView(fitMap(points.map(p=>p.coordinates),size.width,size.height));setSelected("");}
- function focus(id:string){if(!id){setSelected("");return;}const p=points.find(x=>x.id===id);if(p){setSelected(id);setView({center:p.coordinates,zoom:Math.max(view.zoom,14)});}}
+ function zoom(delta:number){manualView.current=true;setView(v=>({...v,zoom:Math.min(17,Math.max(3,v.zoom+delta))}));}
+ function pan(dx:number,dy:number){manualView.current=true;setView(v=>{return {...v,center:panMap(v.center,v.zoom,dx,dy)};});}
+ function fit(){manualView.current=false;setView(fitMap(points.map(p=>p.coordinates),size.width,size.height));setSelected("");}
+ function focus(id:string){if(!id){setSelected("");return;}const p=points.find(x=>x.id===id);if(p){manualView.current=true;setSelected(id);setView(v=>({center:p.coordinates,zoom:Math.max(v.zoom,14)}));}}
  function beginDrag(e:ReactPointerEvent<HTMLDivElement>){
   if(!e.isPrimary||e.button!==0||drag.current||(e.target instanceof Element&&e.target.closest("button,a")))return;
   drag.current={id:e.pointerId,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);
@@ -48,7 +50,7 @@ export function VisitMap({places}:{places:VisitPlace[]}){
    <div ref={frame} dir="ltr" className="relative w-full overflow-hidden rounded-xl border border-[#B8C8C0] bg-[#E2EBE6]" style={{height:"clamp(300px,48vh,460px)",touchAction:"none",userSelect:"none",cursor:"grab"}} aria-label="مواقع المقامات الجغرافية" onPointerDown={beginDrag} onPointerUp={endDrag} onPointerCancel={cancelDrag} onLostPointerCapture={cancelDrag}>
     {connected&&map.tiles.map(t=><img key={t.key} src={t.url} alt="" aria-hidden="true" draggable={false} onError={()=>setTileError(true)} style={{position:"absolute",left:t.left,top:t.top,width:TILE,height:TILE,maxWidth:"none"}}/>)}
     {!connected&&<div className="absolute inset-0 grid place-items-center pointer-events-none" aria-hidden="true"><div className="bg-[#F5F7F4]/90 rounded-lg p-2 text-xs">عرض الإحداثيات · فعّل خلفية الخريطة</div></div>}
-    {points.map(p=>{const m=project(p.coordinates,view.zoom),x=m.x-map.left,y=m.y-map.top;if(x<0||x>size.width||y<0||y>size.height)return null;return <button key={p.id} type="button" title={p.name} aria-label={p.name} aria-pressed={selected===p.id} onClick={()=>setSelected(p.id)} className="absolute grid place-items-center rounded-full shadow-md" style={{left:x,top:y,transform:"translate(-50%,-50%)",width:36,height:36,background:selected===p.id?"#D4AA62":"#1F4D41",color:selected===p.id?"#0E2B24":"#FFFFFF",border:"2px solid #FFFFFF",zIndex:selected===p.id?3:2}}><MapPin size={19}/></button>;})}
+    {points.map(p=>{const m=project(p.coordinates,view.zoom),x=m.x-map.left,y=m.y-map.top;if(x<0||x>size.width||y<0||y>size.height)return null;return <button key={p.id} type="button" title={p.name} aria-label={p.name} aria-pressed={selected===p.id} onClick={()=>{manualView.current=true;setSelected(p.id);}} className="absolute grid place-items-center rounded-full shadow-md" style={{left:x,top:y,transform:"translate(-50%,-50%)",width:36,height:36,background:selected===p.id?"#D4AA62":"#1F4D41",color:selected===p.id?"#0E2B24":"#FFFFFF",border:"2px solid #FFFFFF",zIndex:selected===p.id?3:2}}><MapPin size={19}/></button>;})}
     <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="absolute bottom-0 right-0 bg-white/95 px-2 py-1 text-[11px] underline" style={{color:"#0E2B24",zIndex:4}}>© OpenStreetMap contributors</a>
    </div>
    <p className="text-xs">اسحب داخل الخريطة بإصبعك أو بالفأرة لتحريكها، أو استخدم أزرار الاتجاهات.</p>
