@@ -61,7 +61,9 @@ export function ContinuousBookStack({layout,width,initialPage,viewportRef,onActi
     setSnapshot(previous=>previous.top===currentTop && previous.height===currentHeight
       ? previous : {top:currentTop,height:currentHeight});
     const update=()=>{
-      if(frames.current!==null)cancelAnimationFrame(frames.current);
+      // Read live scroll geometry once per display frame; do not cancel and
+      // reschedule on every scroll/resize event.
+      if(frames.current!==null)return;
       frames.current=requestAnimationFrame(()=>{
         frames.current=null;
         const top=el.scrollTop,height=el.clientHeight||760;
