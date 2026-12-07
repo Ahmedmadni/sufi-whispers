@@ -4,3 +4,6 @@ Acceptance: compare mobile 320/390/430 widths and landscape tablets against appr
 
 ### Editorial Arabic typography — 2026-12-07
 In response to dissatisfaction with typography, unify interface headings, cards and navigation using the already bundled IBM Plex Sans Arabic family. Use 700 for primary titles, 600 for section/card titles, 500 for navigation, normal Arabic spacing, a rem-based hierarchy and readable wrapping. Retain exact 44px header targets and 8px gap from the preceding header correction. Preserve emerald/ivory/gold palette, source-authentic reading surfaces, poster and assets. Chromium checks the loaded face, hierarchy, header geometry and responsive overflow at 320/390/1280. Final visual acceptance remains with owner; no new font files.
+
+### Editorial surfaces — phase 2 (2026-12-07)
+Standardize key UI cards at 16px radius, controls at 12px where appropriate, 8/12/16px responsive gaps and 12/16/20px padding. Use a quieter emerald surface and one subtle shadow; remove duplicate decorative glow from shortcut cards. Preserve selected gold state, existing readable colors, circular instruments, original religious pages and poster. Chromium checks actual surface geometry and flat backgrounds across six sections at three viewport widths; final owner/device visual acceptance remains open.

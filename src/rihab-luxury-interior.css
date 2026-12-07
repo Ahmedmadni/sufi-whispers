@@ -240,3 +240,57 @@
 @media(min-width:720px) {
  .rihab-luxury-app .luxury-shortcut {min-height:112px;}
 }
+
+
+/* Editorial surfaces: consistent card geometry and quiet elevation, with
+   original reader pages, decorative poster and circular instruments untouched. */
+.rihab-luxury-app {
+ --rihab-card-radius:16px;
+ --rihab-control-radius:12px;
+ --rihab-card-gap:12px;
+ --rihab-card-padding:16px;
+ --rihab-card-shadow:0 3px 12px rgb(0 18 13 / 12%);
+ --rihab-dark-surface:#1B453B;
+ --rihab-dark-outline:rgb(218 235 224 / 24%);
+}
+.rihab-luxury-app :is(.luxury-tile,.luxury-association-details,.library-featured-book,.library-book-card,.rihab-location-panel,.rihab-qibla-compass,.rihab-visit-card,.rihab-classic-radio,.radio-console,.radio-console-status,.radio-recording,.radio-live-player,.radio-management) {
+ border-radius:var(--rihab-card-radius);
+ box-shadow:var(--rihab-card-shadow);
+}
+.rihab-luxury-app :is(.luxury-tile,.rihab-location-panel,.rihab-visit-card,.radio-recording) {
+ background:var(--rihab-dark-surface);
+ border-color:var(--rihab-dark-outline);
+}
+.rihab-luxury-app .luxury-tile::before {background:none;}
+.rihab-luxury-app .luxury-shortcut svg {filter:none;}
+.rihab-luxury-app .luxury-shortcut {padding-block:12px;}
+.rihab-luxury-app :is(.luxury-bento,.library-book-grid,.radio-recordings) {gap:var(--rihab-card-gap);}
+.rihab-luxury-app :is(.library-featured-book,.library-book-card,.radio-recording,.rihab-location-panel,.rihab-visit-card) {
+ padding:var(--rihab-card-padding);
+}
+.rihab-luxury-app .library-book-card {background:#F5F7F4;border-color:#DCE7DF;gap:12px;}
+.rihab-luxury-app .library-featured-book {background:linear-gradient(145deg,#1F4D41,#16392F);}
+.rihab-luxury-app .rihab-classic-radio {background:#143E36;}
+.rihab-luxury-app .radio-console {background:linear-gradient(145deg,#214C3F,#16392F);}
+.rihab-luxury-app :is(.radio-action,.radio-stop,.radio-live-stations button,.rihab-luxury-tab,.rihab-library-search,.library-featured-book__cta) {
+ border-radius:var(--rihab-control-radius);
+ min-height:44px;
+}
+.rihab-luxury-app .radio-recording[data-selected="true"] {border-color:#D4AA62;box-shadow:inset 0 0 0 1px #D4AA62;}
+.rihab-luxury-app .rihab-settings-page main>section.glass {
+ border-radius:var(--rihab-card-radius);box-shadow:var(--rihab-card-shadow);background:#F5F7F4;
+}
+.rihab-luxury-app .rihab-prayer-tools> :is(div,details) {
+ border-radius:var(--rihab-card-radius);
+}
+.rihab-luxury-app .rihab-luxury-page .rihab-home-wird-card {
+ border-radius:var(--rihab-card-radius);box-shadow:var(--rihab-card-shadow);
+}
+.rihab-luxury-app .site-header {box-shadow:0 2px 8px rgb(0 18 13 / 16%);}
+@media(max-width:359px) {
+ .rihab-luxury-app {--rihab-card-gap:8px;--rihab-card-padding:12px;}
+ .rihab-luxury-app .luxury-shortcut {padding-inline:4px;}
+}
+@media(min-width:720px) {
+ .rihab-luxury-app {--rihab-card-gap:16px;--rihab-card-padding:20px;}
+}

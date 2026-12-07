@@ -31,3 +31,14 @@ test("editorial interface uses one local Arabic face and readable sizing",()=>{
  expect(smoke).toContain("document.fonts.load");
  expect(smoke).toContain("editorial-arabic-typography");
 });
+
+test("editorial surfaces unify card geometry without changing reader assets",()=>{
+ const css=readFileSync("src/rihab-luxury-interior.css","utf8").split("/* Editorial surfaces:")[1];
+ expect(css).toContain("--rihab-card-radius:16px");
+ expect(css).toContain("--rihab-control-radius:12px");
+ expect(css).toContain("--rihab-card-gap:12px");
+ expect(css).toContain("--rihab-dark-surface:#1B453B");
+ expect(css).toContain(".luxury-tile::before {background:none;}");
+ for(const selector of [".mushaf-text",".printed-immersive",".react-pdf__Page",".hero-approved-scene",".rihab-qibla-dial"])expect(css).not.toContain(selector);
+ expect(readFileSync("scripts/smoke-mobile-books.mjs","utf8")).toContain("editorial-surface");
+});

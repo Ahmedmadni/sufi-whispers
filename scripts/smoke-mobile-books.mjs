@@ -68,6 +68,17 @@ async function verifyLuxuryScreens(browser) {
         const colors=await card.evaluate(el=>({background:getComputedStyle(el).backgroundImage,foreground:getComputedStyle(el).getPropertyValue("--foreground").trim(),muted:getComputedStyle(el).getPropertyValue("--muted-foreground").trim()}));
         if(!colors.background.includes("31, 77, 65")||colors.foreground.toUpperCase()!=="#F5F7F4"||colors.muted.toUpperCase()!=="#D9E8DF")throw new Error("Hourly Wird contrast regressed: "+JSON.stringify(colors));
       }
+      // Check rendered surface tokens across the actual main screens, not reader pages.
+      const surfaceSelectors={home:".luxury-shortcut",radio:".radio-console",prayer:".rihab-prayer-tools > div",qibla:".rihab-qibla-compass",visit:".rihab-visit-card",library:".library-book-card"};
+      if(surfaceSelectors[name]){
+        const surface=await page.locator(surfaceSelectors[name]).first().evaluate(el=>{
+          const s=getComputedStyle(el);
+          return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow,background:s.backgroundColor,backgroundImage:s.backgroundImage};
+        });
+        if(Math.abs(surface.radius-16)>0.5)throw Error("Editorial card radius regressed "+name+" "+JSON.stringify(surface));
+        if(["home","visit","library"].includes(name)&&surface.backgroundImage!=="none")throw Error("Unexpected card gradient "+name);
+        console.log(JSON.stringify({check:"editorial-surface",size,screen:name,surface}));
+      }
       await page.screenshot({path:join(out,"luxury-"+size.width+"-"+name+".png"),fullPage:false,animations:"disabled"});
       const state=await target.evaluate(el=>{
         const rect=el.getBoundingClientRect(),width=document.documentElement.clientWidth;
