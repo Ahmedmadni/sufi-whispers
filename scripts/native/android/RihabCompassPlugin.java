@@ -23,7 +23,11 @@ public class RihabCompassPlugin extends Plugin implements SensorEventListener {
     private float heading;
     private int accuracy = SensorManager.SENSOR_STATUS_UNRELIABLE;
     private boolean level;
+    private static final long MAX_SAMPLE_AGE_NS = 2_000_000_000L;
     private long sampledAt;
+    private long registeredAt;
+    private Sensor activeSensor;
+    private final float[] matrix = new float[9], adjusted = new float[9], orientation = new float[3];
     private boolean paused;
     private boolean listening;
 
@@ -55,8 +59,9 @@ public class RihabCompassPlugin extends Plugin implements SensorEventListener {
         String id = call.getString("session");
         getActivity().runOnUiThread(() -> {
             JSObject result = new JSObject();
+            long age = SystemClock.elapsedRealtimeNanos() - sampledAt;
             boolean fresh = id != null && id.equals(session) && listening &&
-                sampledAt > 0 && SystemClock.elapsedRealtime() - sampledAt < 2000;
+                sampledAt > 0 && age >= 0 && age < MAX_SAMPLE_AGE_NS;
             result.put("fresh", fresh);
             if (fresh) {
                 result.put("heading", heading);
@@ -80,16 +85,26 @@ public class RihabCompassPlugin extends Plugin implements SensorEventListener {
 
     private boolean register() {
         if (manager == null) return false;
-        Sensor sensor = manager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
-        if (sensor == null) sensor = manager.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR);
-        if (sensor == null) return false;
-        listening = manager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_UI);
-        return listening;
+        // Fall back even when the preferred absolute sensor exists but cannot register.
+        for (int type : new int[]{Sensor.TYPE_ROTATION_VECTOR, Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR}) {
+            Sensor sensor = manager.getDefaultSensor(type);
+            if (sensor == null) continue;
+            registeredAt = SystemClock.elapsedRealtimeNanos();
+            if (manager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_UI)) {
+                activeSensor = sensor;
+                listening = true;
+                return true;
+            }
+        }
+        registeredAt = 0;
+        return false;
     }
 
     private void unregister() {
         if (manager != null) manager.unregisterListener(this);
         listening = false;
+        activeSensor = null;
+        registeredAt = 0;
         sampledAt = 0;
         accuracy = SensorManager.SENSOR_STATUS_UNRELIABLE;
     }
@@ -101,11 +116,15 @@ public class RihabCompassPlugin extends Plugin implements SensorEventListener {
     }
     @Override protected void handleOnDestroy() { session = null; unregister(); }
 
-    @Override public void onAccuracyChanged(Sensor sensor, int value) { accuracy = value; }
+    @Override public void onAccuracyChanged(Sensor sensor, int value) {
+        if (listening && sensor == activeSensor) accuracy = value;
+    }
 
     @Override public void onSensorChanged(SensorEvent event) {
-        if (!listening) return;
-        float[] matrix = new float[9], adjusted = new float[9], orientation = new float[3];
+        if (!listening || event.sensor != activeSensor) return;
+        long age = SystemClock.elapsedRealtimeNanos() - event.timestamp;
+        // Reject queued pre-registration, out-of-order and stale readings.
+        if (event.timestamp < registeredAt || event.timestamp <= sampledAt || age < 0 || age >= MAX_SAMPLE_AGE_NS) return;
         SensorManager.getRotationMatrixFromVector(matrix, event.values);
         int rotation = getActivity().getWindowManager().getDefaultDisplay().getRotation();
         int x = SensorManager.AXIS_X, y = SensorManager.AXIS_Y;
@@ -119,6 +138,6 @@ public class RihabCompassPlugin extends Plugin implements SensorEventListener {
         heading = (float) ((azimuth % 360 + 360) % 360);
         level = Math.abs(Math.toDegrees(orientation[1])) <= 25 && Math.abs(Math.toDegrees(orientation[2])) <= 25;
         accuracy = event.accuracy;
-        sampledAt = SystemClock.elapsedRealtime();
+        sampledAt = event.timestamp;
     }
 }

@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { usableHeading } from "../src/lib/native-compass";
 import { registerCompassActivity } from "../scripts/android-compass.mjs";
 test("accept only fresh level calibrated true-north readings", () => {
@@ -17,4 +18,23 @@ test("register local Capacitor plugin before bridge creation exactly once", () =
   expect(patched.indexOf("registerPlugin(")).toBeLessThan(patched.indexOf("super.onCreate"));
   expect(registerCompassActivity(patched)).toBe(patched);
   expect(() => registerCompassActivity("unexpected")).toThrow();
+});
+
+test("native compass rejects stale or previous-session sensor events and reuses matrix buffers", () => {
+ const source=readFileSync("scripts/native/android/RihabCompassPlugin.java","utf8");
+ expect(source).toContain("event.sensor != activeSensor");
+ expect(source).toContain("event.timestamp < registeredAt || event.timestamp <= sampledAt");
+ expect(source).toContain("age < 0 || age >= MAX_SAMPLE_AGE_NS");
+ expect(source).toContain("sampledAt = event.timestamp");
+ expect(source).toContain("SystemClock.elapsedRealtimeNanos() - sampledAt");
+ expect(source).toContain("activeSensor = null");
+ expect(source).toContain("registeredAt = 0");
+ expect(source.slice(source.indexOf("void onSensorChanged"))).not.toContain("new float[");
+});
+test("native compass attempts geomagnetic fallback if the preferred absolute sensor cannot register", () => {
+ const source=readFileSync("scripts/native/android/RihabCompassPlugin.java","utf8");
+ const register=source.slice(source.indexOf("private boolean register()"),source.indexOf("private void unregister()"));
+ expect(register).toContain("Sensor.TYPE_ROTATION_VECTOR, Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR");
+ expect(register).toContain("if (manager.registerListener");
+ expect(register).not.toContain("TYPE_GAME_ROTATION_VECTOR");
 });
