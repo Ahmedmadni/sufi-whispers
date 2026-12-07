@@ -1,6 +1,6 @@
 import {describe,expect,test} from "bun:test";
 import {readFileSync} from "node:fs";
-import {createContinuousLayout,continuousWindow,pageAtContinuousOffset,preserveContinuousScroll,storedReaderMode,persistReaderMode} from "../src/lib/reader-continuous";
+import {createContinuousLayout,continuousWindow,pageAtContinuousOffset,preserveContinuousScroll,storedReaderMode,persistReaderMode,retainContinuousRenderSnapshot} from "../src/lib/reader-continuous";
 describe("G2 bounded continuous book geometry",()=>{
   const lay=createContinuousLayout(1040,360,()=>1.5,12);
   test("does not render or allocate page pixels to create a full scroll geometry",()=>{
@@ -67,4 +67,35 @@ describe("G2 bounded continuous book geometry",()=>{
     expect(s).toContain("scrollTo({top,behavior:\"auto\"})");
     expect(s).not.toContain("Array.from({length:layout.pageCount}");
   });
+});
+
+test("scrolling within an unchanged render window retains the same React snapshot",()=>{
+ const layout=createContinuousLayout(1040,360,()=>2,12);
+ const initial={top:0,height:300};
+ let snapshot=initial;
+ for(let top=1;top<=200;top++){
+  snapshot=retainContinuousRenderSnapshot(layout,snapshot,{top,height:300},1);
+  expect(snapshot).toBe(initial);
+ }
+ const moved={top:layout.starts[2],height:300};
+ expect(retainContinuousRenderSnapshot(layout,snapshot,moved,1)).toBe(moved);
+});
+test("active reading page can change without remounting the virtual window",()=>{
+ const layout=createContinuousLayout(5,200,()=>1,0);
+ const before={top:0,height:500},after={top:50,height:500};
+ const a=continuousWindow(layout,before.top,before.height,1);
+ const b=continuousWindow(layout,after.top,after.height,1);
+ expect(a.current).toBe(1);expect(b.current).toBe(2);
+ expect(a.first).toBe(b.first);expect(a.last).toBe(b.last);
+ expect(retainContinuousRenderSnapshot(layout,before,after,1)).toBe(before);
+ const reader=readFileSync("src/components/ContinuousBookStack.tsx","utf8");
+ expect(reader).toContain("const current=continuousWindow(layout,top,height).current");
+ expect(reader).toContain("liveCallback.current(current)");
+});
+test("viewport resize and overscan changes still update the visible page window",()=>{
+ const layout=createContinuousLayout(30,200,()=>1,0);
+ const previous={top:400,height:200},larger={top:400,height:800};
+ expect(retainContinuousRenderSnapshot(layout,previous,larger,0)).toBe(larger);
+ expect(retainContinuousRenderSnapshot(layout,previous,{...previous},0)).toBe(previous);
+ expect(continuousWindow(layout,400,200,0).rendered).toBeLessThan(continuousWindow(layout,400,200,1).rendered);
 });

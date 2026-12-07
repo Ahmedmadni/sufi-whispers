@@ -1,5 +1,5 @@
 import {useLayoutEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref, type RefObject} from "react";
-import {continuousWindow, preserveContinuousScroll, type ContinuousLayout} from "@/lib/reader-continuous";
+import {continuousWindow, preserveContinuousScroll, retainContinuousRenderSnapshot, type ContinuousLayout} from "@/lib/reader-continuous";
 
 export type ContinuousBookHandle = { jumpToPage: (page: number) => void };
 type Props = {
@@ -67,7 +67,9 @@ export function ContinuousBookStack({layout,width,initialPage,viewportRef,onActi
       frames.current=requestAnimationFrame(()=>{
         frames.current=null;
         const top=el.scrollTop,height=el.clientHeight||760;
-        setSnapshot(prev=>(prev.top===top && prev.height===height?prev:{top,height}));
+        // The native scroll container already moves the mounted pages.
+        // Skip React reconciliation if the visible/overscan range is unchanged.
+        setSnapshot(prev=>retainContinuousRenderSnapshot(layout,prev,{top,height},overscan));
         const current=continuousWindow(layout,top,height).current;
         if(current!==lastActive.current){
           lastActive.current=current;
@@ -84,7 +86,7 @@ export function ContinuousBookStack({layout,width,initialPage,viewportRef,onActi
       observer?.disconnect();
       if(frames.current!==null){cancelAnimationFrame(frames.current);frames.current=null;}
     };
-  },[layout,viewportRef]);
+  },[layout,viewportRef,overscan]);
 
   const view=continuousWindow(layout,snapshot.top,snapshot.height,overscan);
   const pages:number[]=[];
