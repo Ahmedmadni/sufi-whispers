@@ -30,7 +30,7 @@ test("native saved config is validated before restoration",()=>{
 test("explicit activation defaults to continuous local renewal, with actual native status and ordinary alerts kept separate",()=>{
  const ui=readFileSync("src/components/PrayerTools.tsx","utf8");
  expect(ui).toContain("[continuousExact,setContinuousExact]=useState(true)");
- expect(ui).toContain("const active=exactRenewing&&exactAllowed&&!needsLocationRefresh&&exactCount>0&&!missingVoices.length");
+ expect(ui).toContain("const active=statusKnown&&exactRenewing&&exactAllowed&&!needsLocationRefresh&&exactCount>0&&!missingVoices.length");
  expect(ui).toContain("parseExactRenewal(s.config)");
  expect(ui).toContain("onClick={restoreExactSettings}");
  expect(ui).toContain("onClick={()=>void scheduleFull()}");
@@ -46,4 +46,15 @@ test("automatic adhan screen shows the next native alarm and states delivery lim
  expect(ui).toContain("الموعد التالي المحفوظ");
  expect(ui).toContain("الإيقاف القسري يوقف المنبّهات؛ عند فتح التطبيق يحاول Android استعادة المواعيد المستقبلية المحفوظة");
  expect(ui).toContain("الفجر تنبيه نظام عادي، وليس أذانًا كاملًا");
+});
+
+test("native status refresh is guarded around all exact schedule mutations and failures are visible",()=>{
+ const ui=readFileSync("src/components/PrayerTools.tsx","utf8");
+ expect(ui).toContain("gate.beginRead()");
+ expect(ui).toContain("if(!gate.accepts(ticket))return;");
+ expect(ui).toContain("setStatusKnown(false);setStatusError(true);setNextExactAlarm(null)");
+ expect(ui).toContain("تعذر التحقق من حالة Android");
+ expect(ui.match(/!startExactMutation\(\)/g)?.length).toBe(3);
+ expect(ui.match(/finishExactMutation\(\);setBusy\(false\)/g)?.length).toBe(3);
+ expect(ui).toContain("gate.dispose()");
 });
