@@ -8,6 +8,8 @@ describe("Phase 1 release and transient download safeguards", () => {
     expect(workflow).toContain("./gradlew --no-daemon assembleDebug");
     expect(workflow).toContain("for attempt in 1 2 3");
     expect(workflow).toContain("HTTP response code:");
+    // Actual Gradle diagnostic from Maven Central; signed build already handles it.
+    expect(workflow).toContain("Received status code (429|50[0-4]) from server");
     expect(workflow).toContain("Gradle failed for a non-transient reason");
     expect(workflow).toContain("~/.gradle/wrapper/dists");
     expect(workflow).not.toContain("bun run mobile:android:apk");

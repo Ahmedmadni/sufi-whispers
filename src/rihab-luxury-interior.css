@@ -294,3 +294,62 @@
 @media(min-width:720px) {
  .rihab-luxury-app {--rihab-card-gap:16px;--rihab-card-padding:20px;}
 }
+
+
+/* Editorial controls — shared accessible control geometry; scope to interface
+   forms and explicit action classes, not reader controls or range sliders. */
+.rihab-luxury-app {
+ --rihab-control-height:48px;
+ --rihab-field-bg:#12382F;
+ --rihab-field-text:#F5F7F4;
+ --rihab-field-border:#749487;
+ --rihab-field-placeholder:#C4D7CF;
+ --rihab-focus:#F0D79E;
+}
+.rihab-luxury-app :is(.rihab-editorial-field,.rihab-visit-tools main select,.rihab-settings-page main input[type="time"],.rihab-settings-page main textarea,.rihab-luxury-library input[type="search"]) {
+ box-sizing:border-box;
+ min-height:var(--rihab-control-height);
+ max-width:100%;
+ min-width:0;
+ border:1px solid var(--rihab-field-border);
+ border-radius:var(--rihab-control-radius);
+ background:var(--rihab-field-bg);
+ color:var(--rihab-field-text);
+ font-family:var(--rihab-interface-font);
+ font-size:var(--rihab-ui-body);
+ line-height:1.55;
+ padding:10px 12px;
+}
+.rihab-luxury-app :is(.rihab-editorial-field,.rihab-settings-page main textarea,.rihab-luxury-library input[type="search"])::placeholder {
+ color:var(--rihab-field-placeholder);opacity:1;
+}
+.rihab-luxury-app .rihab-settings-page main>section.glass {
+ --rihab-field-bg:#FFFFFF;--rihab-field-text:#0E2B24;--rihab-field-border:#749487;
+ --rihab-field-placeholder:#526D63;--rihab-focus:#1F4D41;
+}
+.rihab-luxury-app .rihab-settings-page main>section.glass :is(input[type="time"],textarea) {
+ background:var(--rihab-field-bg);color:var(--rihab-field-text);border-color:var(--rihab-field-border);
+}
+.rihab-luxury-app :is(.rihab-editorial-action,.radio-action,.library-category-chip,.library-featured-book__cta) {
+ box-sizing:border-box;min-height:var(--rihab-control-height);border-radius:var(--rihab-control-radius);
+ font-family:var(--rihab-interface-font);font-size:var(--rihab-ui-label);font-weight:500;
+ line-height:1.5;letter-spacing:normal;white-space:normal;overflow-wrap:anywhere;
+}
+.rihab-luxury-app .rihab-editorial-action:not([aria-pressed="true"]) {
+ background:#1B453B;color:#F0D79E;border-color:#749487;
+}
+.rihab-luxury-app :is(.rihab-editorial-action,.library-category-chip)[aria-pressed="true"] {
+ background:#D4AA62;color:#0E2B24;border-color:#F0D79E;box-shadow:none;
+}
+.rihab-luxury-app :is(.rihab-editorial-field,.rihab-editorial-action,.radio-action,.library-category-chip,.library-featured-book__cta,.radio-live-stations button,.rihab-visit-tools main select,.rihab-settings-page main :is(button,input,textarea),.rihab-luxury-library input[type="search"]):focus-visible {
+ outline:2px solid var(--rihab-focus);outline-offset:2px;
+}
+.rihab-luxury-app :is(.rihab-editorial-field,.rihab-editorial-action,.radio-action,.rihab-settings-page main button):disabled {
+ opacity:.55;cursor:not-allowed;
+}
+.rihab-luxury-app .rihab-visit-tools .rihab-luxury-tab {
+ font-size:var(--rihab-ui-small);padding-inline:5px;
+}
+@media(hover:hover) {
+ .rihab-luxury-app .rihab-editorial-action:not(:disabled):not([aria-pressed="true"]):hover {background:#285B4D;border-color:#D4AA62;}
+}

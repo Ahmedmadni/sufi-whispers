@@ -14,8 +14,8 @@ export const Route = createFileRoute("/visit-tools")({
    search.tab==="visit"||search.tab==="qibla"||search.tab==="prayer"?{tab:search.tab}:{},
  component: VisitTools
 });
-const control = "min-h-12 rounded-xl border border-gold/30 bg-background px-3 py-2 text-foreground";
-const action = "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold/40 px-4 py-2 text-gold-soft hover:bg-gold/10";
+const control = "rihab-editorial-field min-h-12 rounded-xl border border-gold/30 bg-background px-3 py-2 text-foreground";
+const action = "rihab-editorial-action inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold/40 px-4 py-2 text-gold-soft hover:bg-gold/10";
 const countries = [...new Set(visitPlaces.map(p => p.country))];
 const cities = [
   {name: "القاهرة", latitude: 30.0444, longitude: 31.2357},

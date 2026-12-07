@@ -42,3 +42,18 @@ test("editorial surfaces unify card geometry without changing reader assets",()=
  for(const selector of [".mushaf-text",".printed-immersive",".react-pdf__Page",".hero-approved-scene",".rihab-qibla-dial"])expect(css).not.toContain(selector);
  expect(readFileSync("scripts/smoke-mobile-books.mjs","utf8")).toContain("editorial-surface");
 });
+
+test("editorial forms preserve native input semantics and use accessible scoped controls",()=>{
+ const css=readFileSync("src/rihab-luxury-interior.css","utf8").split("/* Editorial controls")[1];
+ expect(css).toContain("--rihab-control-height:48px");
+ expect(css).toContain("outline:2px solid var(--rihab-focus)");
+ expect(css).toContain('aria-pressed="true"');
+ expect(css).toContain(":disabled");
+ expect(css).not.toContain(".printed-immersive");
+ expect(css).not.toContain(".mushaf-text");
+ expect(css).not.toContain('input[type="range"]');
+ for(const path of ["src/routes/visit-tools.tsx","src/components/PrayerTools.tsx"]){
+  const ui=readFileSync(path,"utf8");expect(ui).toContain("rihab-editorial-field");expect(ui).toContain("rihab-editorial-action");
+ }
+ expect(readFileSync("scripts/smoke-mobile-books.mjs","utf8")).toContain("editorial-control");
+});
