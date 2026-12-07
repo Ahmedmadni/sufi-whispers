@@ -13,8 +13,8 @@ import {Bell,Clock} from "lucide-react";
 import {calculatePrayerTimes,civilDate,PRAYERS,PRAYER_LABELS,prayerClock,type Prayer,type Method,type PrayerOptions} from "@/lib/prayer-times";
 import {cancelPrayerNotices,pendingPrayerCount,prayerNative,prayerNoticePlan,replacePrayerNotices,scheduleAdhanTest,cancelAdhanTest} from "@/lib/prayer-notifications";
 import type {Coordinates} from "@/lib/visit-tools";
-const control="min-h-12 w-full rounded-xl border border-gold/30 bg-background px-3 py-2 text-foreground";
-const action="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold/40 px-4 py-2 text-gold-soft hover:bg-gold/10";
+const control="rihab-editorial-field min-h-12 w-full rounded-xl border border-gold/30 bg-background px-3 py-2 text-foreground";
+const action="rihab-editorial-action inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold/40 px-4 py-2 text-gold-soft hover:bg-gold/10";
 const cities=[
  {name:"القاهرة",latitude:30.0444,longitude:31.2357,zone:"Africa/Cairo",method:"egypt"},
  {name:"بني سويف",latitude:29.0661,longitude:31.0994,zone:"Africa/Cairo",method:"egypt"},

@@ -79,6 +79,25 @@ async function verifyLuxuryScreens(browser) {
         if(["home","visit","library"].includes(name)&&surface.backgroundImage!=="none")throw Error("Unexpected card gradient "+name);
         console.log(JSON.stringify({check:"editorial-surface",size,screen:name,surface}));
       }
+      // Inspect actual control geometry and keyboard focus on interactive screens.
+      const controlSelectors={radio:".radio-live-stations button",prayer:".rihab-prayer-tools select",qibla:'select[aria-label="اختيار مدينة تقريبية"]',visit:'input[aria-label="البحث عن مقام"]',library:".library-category-chip"};
+      if(controlSelectors[name]){
+        const control=page.locator(controlSelectors[name]).first();
+        await control.waitFor({state:"visible"});
+        const geometry=await control.evaluate(el=>{
+          const s=getComputedStyle(el),r=el.getBoundingClientRect();
+          return {height:r.height,radius:parseFloat(s.borderTopLeftRadius),font:s.fontFamily};
+        });
+        if(geometry.height<44||Math.abs(geometry.radius-12)>.5||!geometry.font.includes("IBM Plex Sans Arabic"))throw Error("Editorial control geometry regressed "+name+" "+JSON.stringify(geometry));
+        // Keyboard input makes :focus-visible apply even to buttons.
+        await page.keyboard.press("Tab");
+        await control.focus();
+        const focus=await control.evaluate(el=>{const s=getComputedStyle(el);return {visible:el.matches(":focus-visible"),width:parseFloat(s.outlineWidth),style:s.outlineStyle};});
+        if(!focus.visible||focus.width<2||focus.style==="none")throw Error("Editorial focus regressed "+name+" "+JSON.stringify(focus));
+        await control.blur();
+        await page.evaluate(()=>window.scrollTo(0,0));
+        console.log(JSON.stringify({check:"editorial-control",size,screen:name,geometry,focus}));
+      }
       await page.screenshot({path:join(out,"luxury-"+size.width+"-"+name+".png"),fullPage:false,animations:"disabled"});
       const state=await target.evaluate(el=>{
         const rect=el.getBoundingClientRect(),width=document.documentElement.clientWidth;

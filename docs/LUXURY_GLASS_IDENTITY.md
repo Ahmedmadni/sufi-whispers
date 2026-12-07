@@ -7,3 +7,6 @@ In response to dissatisfaction with typography, unify interface headings, cards 
 
 ### Editorial surfaces — phase 2 (2026-12-07)
 Standardize key UI cards at 16px radius, controls at 12px where appropriate, 8/12/16px responsive gaps and 12/16/20px padding. Use a quieter emerald surface and one subtle shadow; remove duplicate decorative glow from shortcut cards. Preserve selected gold state, existing readable colors, circular instruments, original religious pages and poster. Chromium checks actual surface geometry and flat backgrounds across six sections at three viewport widths; final owner/device visual acceptance remains open.
+
+### Editorial controls — phase 3 (2026-12-07)
+Use scoped 48px minimum field/action height, 12px control radius, clear emerald/ivory text contrast, gold selected state, keyboard focus outline and disabled feedback. Preserve native form semantics, radio transport circles, range/checkbox geometry and reader surfaces. Real Chromium checks control geometry and visible keyboard focus across five sections and three widths. No added dependencies, permissions or assets; actual device and visual acceptance remain open.
