@@ -34,7 +34,9 @@ export function ContinuousBookStack({layout,width,initialPage,viewportRef,onActi
       const index=Math.min(layout.pageCount,Math.max(1,Math.round(page)))-1;
       const top=layout.starts[index];
       el.scrollTo({top,behavior:"auto"});
-      setSnapshot({top,height:el.clientHeight||760});
+      // Scroll requests near the end are clamped by the actual scroll container.
+      // Render the real viewport immediately, even if no scroll event fires.
+      setSnapshot({top:el.scrollTop,height:el.clientHeight||760});
     },
   }),[layout,viewportRef]);
 

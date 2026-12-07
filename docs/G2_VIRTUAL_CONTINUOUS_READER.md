@@ -31,3 +31,7 @@ bun run test:integrity
 ```
 
 **قرار المرحلة:** الانتقال من بنية G2 إلى اعتماد G2 النهائي مشروط بنتائج الاختبارات على الأجهزة الحقيقية، وقد يتطلب تعديلات إضافية لضبط نسب صفحات PDF وتحسين scroll anchoring. لم يُطلب بناء نسخة متجر أو استبدال الحزم الموقعة السابقة.
+
+
+### Scroll-limit correctness (2026-12-07)
+Explicit jumps read the actual scrollTop after the browser clamps the requested offset, rather than temporarily virtualizing around an unreachable position. At the end of a scrollable document, a short final page becomes the active page even if it falls below the normal reading anchor. Non-scrolling documents retain the ordinary anchor. Overscan and source geometry remain unchanged. Physical-device acceptance remains open.

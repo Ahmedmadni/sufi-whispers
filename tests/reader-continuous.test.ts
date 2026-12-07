@@ -96,3 +96,17 @@ describe("continuous book reader geometry", () => {
     expect(createContinuousLayout(10001, 300, () => 1).totalHeight).toBe(0);
   });
 });
+
+test("a short final page is active at the actual scroll limit, not at the initial viewport",()=>{
+  const layout=createContinuousLayout(5,300,p=>p===5?.2:1,12);
+  const height=760, bottom=layout.totalHeight-height;
+  expect(bottom).toBeGreaterThan(0);
+  expect(pageAtContinuousOffset(layout,bottom+height*.32)).toBeLessThan(5);
+  const end=continuousWindow(layout,bottom,height);
+  expect(end.current).toBe(5);
+  expect(end.last).toBe(5);
+  expect(continuousWindow(layout,bottom-20,height).current).toBeLessThan(5);
+  expect(continuousWindow(layout,0,height).current).toBe(1);
+  const small=createContinuousLayout(2,300,()=>1);
+  expect(continuousWindow(small,0,760).current).toBe(1);
+});
