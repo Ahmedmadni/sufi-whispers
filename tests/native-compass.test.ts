@@ -38,3 +38,12 @@ test("native compass attempts geomagnetic fallback if the preferred absolute sen
  expect(register).toContain("if (manager.registerListener");
  expect(register).not.toContain("TYPE_GAME_ROTATION_VECTOR");
 });
+
+test("compass stops on page hiding and rejects late permission responses",()=>{
+ const source=readFileSync("src/routes/visit-tools.tsx","utf8");
+ expect(source).toContain('document.addEventListener("visibilitychange", visibilityChanged)');
+ expect(source).toContain('document.removeEventListener("visibilitychange", visibilityChanged)');
+ expect(source).toContain("request !== sensorRequest.current || document.hidden");
+ expect(source).toContain("cancelled || !plugin || document.hidden");
+ expect(source).toContain("setSensorEnabled(false)");
+});
