@@ -50,6 +50,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-reader-notice: oklch(0.97 0.012 90);
+  --color-reader-notice-foreground: oklch(0.3 0.04 160);
 
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);

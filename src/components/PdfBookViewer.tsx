@@ -439,9 +439,9 @@ export default function PdfBookViewer({ pdfUrl = "/book.pdf", bookId = "nafahat"
           aria-label="محتوى صفحة الكتاب — Enter أو المسافة لإظهار أدوات القراءة أو إخفائها"
       >
         {isOfflineAndroid && !readerSource ? (
-          <div role={sourceError ? "alert" : "status"} className="rounded-xl p-6 text-center font-body text-sm text-gold-soft">
+          <div role={sourceError ? "alert" : "status"} className="rounded-xl p-6 text-center font-body text-sm bg-reader-notice text-reader-notice-foreground">
             <p>{sourceError || "جارٍ تجهيز النسخة المحلية للكتاب…"}</p>
-            {sourceError && <button type="button" className="mt-3 rounded-lg border border-gold/30 px-4 py-2"
+            {sourceError && <button type="button" className="mt-3 rounded-lg border border-reader-notice-foreground/40 px-4 py-2"
               onClick={() => setRetry((n) => n + 1)}>إعادة المحاولة</button>}
           </div>
         ) : <Document
@@ -499,18 +499,18 @@ export default function PdfBookViewer({ pdfUrl = "/book.pdf", bookId = "nafahat"
           loading={
             <div className="flex flex-col items-center gap-3 py-8 w-full">
               <Skeleton className="w-full max-w-[800px] aspect-[1/1.4] rounded-lg" />
-              <p className="text-sm font-body text-gold-soft/80">جارٍ تحميل الكتاب…</p>
+              <p className="rounded-lg bg-reader-notice px-3 py-2 text-sm font-body text-reader-notice-foreground">جارٍ تحميل الكتاب…</p>
             </div>
           }
           error={
-            <div className="text-center py-12 px-4">
-              <p className="text-sm text-muted-foreground font-body mb-3">
+            <div role="alert" className="rounded-xl bg-reader-notice text-reader-notice-foreground text-center py-12 px-4">
+              <p className="text-sm font-body mb-3">
                 تعذّر تحميل الكتاب.
                 {readerError && <span className="block mt-2 text-xs break-words" dir="ltr">{readerError}</span>}
               </p>
               <button
                 type="button"
-                className="rounded-lg border border-gold/30 px-4 py-2 text-sm text-gold-soft"
+                className="rounded-lg border border-reader-notice-foreground/40 px-4 py-2 text-sm text-reader-notice-foreground hover:bg-reader-notice-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-reader-notice-foreground"
                 onClick={() => { setReaderError(""); setRetry((n) => n + 1); }}
               >
                 إعادة المحاولة
@@ -520,7 +520,7 @@ export default function PdfBookViewer({ pdfUrl = "/book.pdf", bookId = "nafahat"
                   href={PDF_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="block mt-3 text-gold-soft underline text-sm"
+                  className="block mt-3 text-reader-notice-foreground underline text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-reader-notice-foreground"
                 >
                   فتحه في نافذة جديدة
                 </a>
