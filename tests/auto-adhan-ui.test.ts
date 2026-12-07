@@ -58,3 +58,10 @@ test("native status refresh is guarded around all exact schedule mutations and f
  expect(ui.match(/finishExactMutation\(\);setBusy\(false\)/g)?.length).toBe(3);
  expect(ui).toContain("gate.dispose()");
 });
+
+test("unknown status permits explicit cancellation and missing bridge is a visible failure",()=>{
+ const ui=readFileSync("src/components/PrayerTools.tsx","utf8");
+ expect(ui).toContain('if(!exact)throw new Error("Native status unavailable")');
+ expect(ui).toContain("disabled={busy||(statusKnown&&!exactRenewing&&!exactCount&&!count)}");
+ expect(ui).toContain("if(!statusKnown||!savedExact||needsLocationRefresh)return");
+});

@@ -47,9 +47,9 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
    try{saveRadioChoice(localStorage,id);}catch{setMessage("تعذر حفظ اختيار التسجيل الإذاعي على الجهاز.");}
  }
  async function refreshExact(){
-   const exact=exactAdhan();if(!exact)return;
    const ticket=gate.beginRead();if(ticket===null)return;
    try{
+    const exact=exactAdhan();if(!exact)throw new Error("Native status unavailable");
     const s=await exact.alarmStatus();if(!gate.accepts(ticket))return;
     setExactCount(s.count);setExactAllowed(s.allowed);setExactRenewing(!!s.continuous);setNeedsLocationRefresh(!!s.needsLocationRefresh);setConfiguredVoices(Array.isArray(s.configuredVoices)?s.configuredVoices:null);setMissingVoices(Array.isArray(s.missingVoices)?s.missingVoices:[]);setSavedExact(parseExactRenewal(s.config));setNextExactAlarm(nextNativeHomePrayer(s,new Date()));setStatusError(false);setStatusKnown(true);
    }catch{if(gate.accepts(ticket)){setStatusKnown(false);setStatusError(true);setNextExactAlarm(null);}}
@@ -92,7 +92,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
  const next=times&&now?PRAYERS.find(p=>times?.[p]&&times[p]!.getTime()>now.getTime()):undefined;
  const active=statusKnown&&exactRenewing&&exactAllowed&&!needsLocationRefresh&&exactCount>0&&!missingVoices.length;
  function restoreExactSettings(){
-   if(!savedExact||needsLocationRefresh)return;
+   if(!statusKnown||!savedExact||needsLocationRefresh)return;
    choosePoint({latitude:savedExact.latitude,longitude:savedExact.longitude},"موقع الأذان المحفوظ");
    setMethod(savedExact.method);setShadow(savedExact.shadow);setZone(savedExact.zone);setEnabled([...savedExact.enabled]);
    if(ADHAN_VOICES.some(v=>v.id===savedExact.voice)){setVoice(savedExact.voice);chooseRadioVoice("");}
@@ -197,7 +197,7 @@ export function PrayerTools({point,choosePoint}:{point:Coordinates|null;choosePo
    {statusKnown&&voiceSchedule.different&&<p role="status" className="text-sm text-amber-600">الاختيار الجديد لا يغير الجدولة الحالية إلا بعد الضغط على تفعيل / تحديث الأذان الكامل.</p>}
    {statusKnown&&voiceSchedule.missing.length>0&&<p role="alert" className="text-sm text-amber-600">ملف صوت الجدولة غير متاح: {voiceSchedule.missing.join("، ")}. ألغِ الجدولة ثم استورد الملف وأعد التفعيل؛ لن يُشغّل صوت آخر بدلًا منه.</p>}
    <p className="text-sm">صوت الأذان الكامل عند التفعيل: {radioTitle(radioVoice)||ADHAN_VOICES.find(v=>v.id===voice)?.title}</p>
-   <div className="flex flex-wrap gap-2"><button className="min-h-12 rounded-xl bg-[#D4AA62] px-4 py-2 font-bold text-[#0E2B24] disabled:opacity-50" disabled={busy||!times||!(continuousExact?enabled.length:enabled.some(p=>p!=="fajr"))} onClick={()=>void scheduleFull()}>{active?"تحديث الأذان التلقائي":"تفعيل الأذان التلقائي"}</button><button className={action} disabled={busy||!statusKnown||(!exactRenewing&&!exactCount&&!count)} onClick={()=>void cancel()}>إيقاف الأذان</button></div>
+   <div className="flex flex-wrap gap-2"><button className="min-h-12 rounded-xl bg-[#D4AA62] px-4 py-2 font-bold text-[#0E2B24] disabled:opacity-50" disabled={busy||!times||!(continuousExact?enabled.length:enabled.some(p=>p!=="fajr"))} onClick={()=>void scheduleFull()}>{active?"تحديث الأذان التلقائي":"تفعيل الأذان التلقائي"}</button><button className={action} disabled={busy||(statusKnown&&!exactRenewing&&!exactCount&&!count)} onClick={()=>void cancel()}>إيقاف الأذان</button></div>
    </div><details className="rounded-xl border border-gold/20 p-3 space-y-3"><summary className="min-h-11 cursor-pointer">التنبيهات العادية واختبار الإشعار</summary><label className="flex items-center gap-2 min-h-11"><input type="checkbox" disabled={busy} checked={autoRenew} onChange={e=>{const checked=e.target.checked;setAutoRenew(checked);if(!checked){void serializePrayer(async()=>{localStorage.removeItem(RENEWAL_KEY);}).then(()=>setSavedLabel("أُوقف التجديد؛ تبقى التنبيهات الحالية حتى انتهاء مدتها.")).catch(()=>setMessage("تعذر إيقاف التجديد."));}}}/> تجديد الجدولة عند فتح التطبيق (حفظ الموقع محليًا)</label>
    <p className="text-xs text-muted-foreground">يُجدد جدول سبعة أيام عند فتح التطبيق أو العودة إليه وفي أثناء استخدامه. لا يعمل تحديد الموقع في الخلفية. عند السفر داخل المنطقة الزمنية نفسها، حدّث موقعك يدويًا.</p>
    {savedLabel&&<p role="status" className="text-sm">{savedLabel}</p>}
