@@ -1,2 +1,6 @@
 # Interactive shrine map
 Adds a filtered, selectable geographic marker map to the existing visit directory, using existing coordinates only. Online OpenStreetMap raster background is opt-in (no prefetch, no bulk/offline map downloads, normal browser caching, visible attribution). Native app appendUserAgent identifies the app. Public tile usage is subject to https://operations.osmfoundation.org/policies/tiles/ and availability; consider a supported provider for increased traffic. Google Maps directions remain external. No location permission required for the map. Existing locations without coordinates remain in the list; coordinates are not independently reverified in this change. CI tests projection and fit, physical Android tile display and final visual acceptance pending.
+
+
+### Manual viewport persistence (2026-12-07)
+Automatic fitting applies on initial layout, a changed marker set, or explicit Show All. Manual pan, zoom or selection preserves the geographic center and zoom during viewport resizing, including after clearing the selection. A changed marker set clears any interrupted drag. Browser smoke checks pan, clear, resize and fit without online tiles. Real-device touch and geographic accuracy remain separate acceptance requirements.

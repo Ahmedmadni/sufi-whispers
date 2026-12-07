@@ -45,7 +45,18 @@ test("map resets selection only for changed marker sets, not late resize measure
  const ui=readFileSync("src/components/VisitMap.tsx","utf8");
  expect(ui).toContain(".sort().join(\"|\")");
  expect(ui).toContain("const changed=previousKey.current!==key;");
- expect(ui).toContain('if(changed){setSelected("");setTileError(false);}');
- expect(ui).toContain("if(changed||!selected)setView(");
+ expect(ui).toContain('if(changed){manualView.current=false;drag.current=null;setSelected("");setTileError(false);}');
+ expect(ui).toContain("if(!manualView.current)setView(");
  expect(ui).toContain("useLayoutEffect(()=>{");
+});
+
+test("manual map navigation persists across resize and selection clearing; fit resets intent",()=>{
+ const ui=readFileSync("src/components/VisitMap.tsx","utf8");
+ expect(ui).toContain("const manualView=useRef(false)");
+ expect(ui).toContain("function zoom(delta:number){manualView.current=true;");
+ expect(ui).toContain("function pan(dx:number,dy:number){manualView.current=true;");
+ expect(ui).toContain("function fit(){manualView.current=false;");
+ expect(ui).toContain('if(!id){setSelected("");return;}');
+ expect(ui).toContain("if(p){manualView.current=true;");
+ expect(ui).toContain("if(!manualView.current)setView(");
 });
