@@ -29,7 +29,7 @@ describe("Rihab app visual identity v2", () => {
     expect(header).toContain('aria-label="التنقل الرئيسي"');
     expect(header).toContain('aria-label="الإعدادات والنسخ الاحتياطي"');
     expect(header).toContain('h-[22px] w-[22px]');
-    expect(header).toContain('h-11 w-11');
+    expect(header).toContain('h-[44px] w-[44px]');
   });
 
   test("Facebook group uses a clear filled mark across phone, tablet and website", () => {
@@ -46,7 +46,7 @@ describe("Rihab app visual identity v2", () => {
     const facebook = header.match(/<a\s[^>]*aria-label="مجموعة الجمعية على فيسبوك"[\s\S]*?<\/a>/)?.[0] ?? "";
     const settings = header.match(/<Link to="\/settings"[\s\S]*?<\/Link>/)?.[0] ?? "";
     for (const action of [facebook, settings]) {
-      expect(action).toContain("rihab-header-action inline-flex h-11 w-11 shrink-0");
+      expect(action).toContain("rihab-header-action inline-flex h-[44px] w-[44px] shrink-0");
       expect(action).toContain("h-[22px] w-[22px] shrink-0");
     }
     expect(facebook).toContain('<FacebookGroupIcon');

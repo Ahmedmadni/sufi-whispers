@@ -18,3 +18,16 @@ test("actual evidence waits for local images, not just element visibility",()=>{
  expect(smoke).toContain("requestAnimationFrame(()=>requestAnimationFrame(resolve))");
  expect(smoke).toContain("Hourly Wird contrast regressed");
 });
+
+test("editorial interface uses one local Arabic face and readable sizing",()=>{
+ const css=readFileSync("src/rihab-luxury-interior.css","utf8").split("/* Editorial Arabic interface")[1];
+ expect(css).toContain('--rihab-interface-font:"IBM Plex Sans Arabic"');
+ expect(css).toContain("--rihab-ui-body:1rem");
+ expect(css).toContain("--rihab-ui-small:.875rem");
+ expect(css).not.toContain(".mushaf-text");
+ expect(css).not.toContain(".printed-immersive");
+ expect(css).not.toContain(".react-pdf__Page");
+ const smoke=readFileSync("scripts/smoke-mobile-books.mjs","utf8");
+ expect(smoke).toContain("document.fonts.load");
+ expect(smoke).toContain("editorial-arabic-typography");
+});
