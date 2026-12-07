@@ -29,6 +29,17 @@ const BOOKS = ["ward","sirah","kashf","nafahat-khaliliyya","murabbi","manaqib","
 async function verifyLuxuryScreens(browser) {
   for (const size of [{width:320,height:720},{width:390,height:844},{width:1280,height:800}]) {
     const page=await browser.newPage({viewport:size,deviceScaleFactor:1,reducedMotion:"reduce"});
+    // Track actual dynamically created radio elements, including detached ones.
+    // Do not rely on an idle DOM audio tag or contact external stations.
+    await page.addInitScript(()=>{
+      const OriginalAudio=window.Audio;
+      window.__rihabSmokeAudio=[];
+      window.Audio=new Proxy(OriginalAudio,{construct(target,args){
+        const el=Reflect.construct(target,args);
+        window.__rihabSmokeAudio.push(el);
+        return el;
+      }});
+    });
     const errors=[];
     page.on("pageerror",error=>errors.push(String(error)));
     let screen="home";
@@ -83,13 +94,48 @@ async function verifyLuxuryScreens(browser) {
       if(await stations.nth(1).getAttribute("aria-pressed")!=="true")throw new Error("Station switch failed");
       await page.getByRole("button",{name:"المحطة السابقة",exact:true}).click();
       if(await stations.nth(0).getAttribute("aria-pressed")!=="true")throw new Error("Previous station failed");
-      if(await page.locator(".rihab-live-radio audio").getAttribute("src"))throw new Error("Radio must not connect without play");
+      if(await page.evaluate(()=>window.__rihabSmokeAudio.some(el=>el.getAttribute("src"))))throw new Error("Radio must not connect without play");
       await page.getByRole("button",{name:"راديو FM بدون إنترنت",exact:true}).click();
       await page.getByRole("heading",{name:"استقبال المحطات المحلية",exact:true}).waitFor();
-      if(await page.locator(".rihab-live-radio audio").getAttribute("src"))throw new Error("FM mode must not connect to a stream");
+      if(await page.evaluate(()=>window.__rihabSmokeAudio.some(el=>el.getAttribute("src"))))throw new Error("FM mode must not connect to a stream");
       await page.getByRole("button",{name:"العودة إلى راديو الإنترنت",exact:true}).click();
       await page.getByRole("button",{name:"كتم الصوت",exact:true}).click();
       if(await page.getByRole("button",{name:"إلغاء كتم الصوت",exact:true}).getAttribute("aria-pressed")!=="true")throw new Error("Mute control failed");
+      // Hold external stream requests locally while exercising real session controls.
+      // No dependency on a station's availability or on a real audio decoder.
+      await page.route(/^https?:\/\//,route=>route.request().url().startsWith(BASE+"/")?route.continue():route.fulfill({status:503,body:"smoke test: station intentionally unavailable"}));
+      await page.evaluate(()=>{
+        // Keep the connection pending until the explicit station/stop actions.
+        // The element and event dispatch remain native browser objects.
+        window.__rihabSmokeOriginalPlay=HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play=function(){return new Promise(()=>{});};
+      });
+      await page.getByRole("button",{name:"تشغيل البث",exact:true}).click();
+      const firstSource=await page.evaluate(()=>window.__rihabSmokeAudio.at(-1)?.getAttribute("src"));
+      if(!firstSource)throw new Error("Explicit play did not create a stream session");
+      await page.getByRole("button",{name:"المحطة التالية",exact:true}).click();
+      // The second station may not support HLS in Chromium, so switch back and
+      // explicitly start again if necessary. The old element must be released.
+      if(await page.evaluate(()=>window.__rihabSmokeAudio[0]?.getAttribute("src")))throw new Error("Previous stream was not released");
+      await page.getByRole("button",{name:"المحطة السابقة",exact:true}).click();
+      const play=page.getByRole("button",{name:"تشغيل البث",exact:true});
+      if(await play.isVisible())await play.click();
+      const current=await page.evaluate(()=>{
+        const list=window.__rihabSmokeAudio;
+        const active=list.at(-1);
+        const stale=list[0];
+        if(!active||active===stale||!active.getAttribute("src"))return false;
+        stale.dispatchEvent(new Event("error"));
+        stale.dispatchEvent(new Event("ended"));
+        stale.dispatchEvent(new Event("waiting"));
+        return !!active.getAttribute("src");
+      });
+      if(!current)throw new Error("Stale radio events interrupted the current stream");
+      await page.getByRole("button",{name:"إيقاف البث",exact:true}).click();
+      if(await page.evaluate(()=>window.__rihabSmokeAudio.some(el=>el.getAttribute("src"))))throw new Error("Stop did not release all streams");
+      await page.evaluate(()=>{HTMLMediaElement.prototype.play=window.__rihabSmokeOriginalPlay;});
+      await page.unroute(/^https?:\/\//);
+      console.log(JSON.stringify({check:"radio-session-isolation",size}));
       await page.locator(".radio-prayer-link").click();
       await capture("prayer",".rihab-prayer-tools");
       await page.getByRole("button",{name:"القبلة",exact:true}).click();
@@ -174,6 +220,15 @@ async function verifyLuxuryScreens(browser) {
 async function verifyFmHandoff(browser){
  for(const mode of ["available","unavailable","error","launch-error"]){
   const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"});
+  await page.addInitScript(()=>{
+   const OriginalAudio=window.Audio;
+   window.__rihabFmAudio=[];
+   window.Audio=new Proxy(OriginalAudio,{construct(target,args){
+    const el=Reflect.construct(target,args);
+    window.__rihabFmAudio.push(el);
+    return el;
+   }});
+  });
   const requests=[];
   page.on("request",request=>{if(request.url().startsWith("https://")&&!request.url().startsWith(BASE))requests.push(request.url());});
   try{
@@ -199,12 +254,12 @@ async function verifyFmHandoff(browser){
    }else if(await open.count())throw Error("Unavailable FM must not expose launch button");
    const calls=await page.evaluate(()=>window.__fmCalls);
    if(calls!==(available?1:0))throw Error("Unexpected FM native handoff count "+calls);
-   if(await page.locator(".rihab-live-radio audio").getAttribute("src"))throw Error("FM must not start online audio");
+   if(await page.evaluate(()=>window.__rihabFmAudio.some(el=>el.getAttribute("src"))))throw Error("FM must not start online audio");
    if(requests.some(url=>/\.m3u8(?:[?#]|$)|stream\.zeno\.fm/.test(url)))throw Error("Unexpected stream network request");
    await page.screenshot({path:join(out,"hybrid-fm-"+mode+".png"),animations:"disabled"});
    await panel.getByRole("button",{name:"العودة إلى راديو الإنترنت",exact:true}).click();
    await page.getByRole("button",{name:"تشغيل البث",exact:true}).waitFor();
-   if(await page.locator(".rihab-live-radio audio").getAttribute("src"))throw Error("Returning to online must not autoplay");
+   if(await page.evaluate(()=>window.__rihabFmAudio.some(el=>el.getAttribute("src"))))throw Error("Returning to online must not autoplay");
    console.log(JSON.stringify({check:"fm-handoff-mocked",mode,calls}));
   }finally{await page.close();}
  }

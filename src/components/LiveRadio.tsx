@@ -4,10 +4,12 @@ import {LIVE_STATIONS,liveSource,stepStation} from "@/data/live-radio";
 import {nativeAdhan} from "@/lib/native-adhan";
 import {nativeFmRadio} from "@/lib/native-fm-radio";
 import {createRadioWatchdog} from "@/lib/live-radio-watchdog";
+import {createRadioSessionGate} from "@/lib/live-radio-session";
 type Status="idle"|"connecting"|"playing"|"paused"|"error"|"unsupported";
 const labels:Record<Status,string>={idle:"جاهز للاستماع",connecting:"جارٍ الاتصال بالبث…",playing:"البث قيد التشغيل",paused:"متوقف مؤقتًا",error:"تعذّر الاتصال بالبث",unsupported:"البث غير مدعوم في هذا المتصفح؛ افتح المصدر الرسمي"};
 export function LiveRadio(){
- const audio=useRef<HTMLAudioElement>(null),attempt=useRef(0);
+ const audio=useRef<HTMLAudioElement|null>(null),attempt=useRef(0);
+ const session=useRef(createRadioSessionGate<HTMLAudioElement>()).current;
  const watchdog=useRef<ReturnType<typeof createRadioWatchdog>|null>(null);
  if(!watchdog.current)watchdog.current=createRadioWatchdog((callback,delay)=>window.setTimeout(callback,delay),id=>window.clearTimeout(id));
  const connection=watchdog.current;
@@ -16,9 +18,9 @@ export function LiveRadio(){
  const [mode,setMode]=useState<"online"|"fm">("online"),[fm,setFm]=useState<"checking"|"available"|"unavailable"|"unknown"|"web">("checking"),[fmMessage,setFmMessage]=useState(""),[opening,setOpening]=useState(false);
  function clearTimer(){connection.clear();}
  function armTimeout(){const id=attempt.current;connection.arm(()=>{if(id===attempt.current){disconnect();setStatus("error");}});}
- function disconnect(){attempt.current++;clearTimer();const el=audio.current;if(el){el.pause();el.removeAttribute("src");el.load();}}
- useEffect(()=>{const el=audio.current;return()=>{attempt.current++;connection.clear();if(el){el.pause();el.removeAttribute("src");el.load();}};},[]);
- useEffect(()=>{const bridge=nativeAdhan();if(!bridge)return;let mounted=true;const timer=window.setInterval(()=>{void bridge.status().then(s=>{if(mounted&&(s.state==="playing"||s.state==="starting")&&audio.current&&!audio.current.paused){disconnect();setStatus("paused");}}).catch(()=>{});},1000);return()=>{mounted=false;window.clearInterval(timer);};},[]);
+ function disconnect(){attempt.current++;clearTimer();session.clear();const el=audio.current;audio.current=null;if(el){el.pause();el.removeAttribute("src");el.load();}}
+ useEffect(()=>()=>{disconnect();},[]);
+ useEffect(()=>{const bridge=nativeAdhan();if(!bridge)return;let mounted=true;let reading=false;const timer=window.setInterval(()=>{const el=audio.current;if(!el||reading)return;reading=true;void bridge.status().then(s=>{if(mounted&&session.isCurrent(el)&&(s.state==="playing"||s.state==="starting")&&!el.paused){disconnect();setStatus("paused");}}).catch(()=>{}).finally(()=>{reading=false;});},1000);return()=>{mounted=false;window.clearInterval(timer);};},[]);
  useEffect(()=>{
   let alive=true;
   async function refresh(){
@@ -39,14 +41,19 @@ export function LiveRadio(){
   finally{setOpening(false);}
  }
  function start(next=index,forceRelay=false){
-  const el=audio.current;if(!el)return;
   disconnect();setIndex(next);
+  // A fresh element per explicit connection isolates queued events from the old stream.
+  const el=new Audio();el.preload="none";
   const source=liveSource(next,!!el.canPlayType("application/vnd.apple.mpegurl"),forceRelay);
   if(!source){setRelay(false);setStatus("unsupported");return;}
-  const id=attempt.current;setRelay(source.relay);setStatus("connecting");
+  const id=attempt.current;audio.current=el;session.replace(el);setRelay(source.relay);setStatus("connecting");
+  el.addEventListener("playing",()=>{if(session.isCurrent(el)&&!el.paused){clearTimer();setStatus("playing");}});
+  el.addEventListener("waiting",()=>{if(session.isCurrent(el)&&!el.paused){setStatus("connecting");armTimeout();}});
+  el.addEventListener("error",()=>{if(session.isCurrent(el)&&el.error){disconnect();setStatus("error");}});
+  el.addEventListener("ended",()=>{if(session.isCurrent(el)&&el.ended){disconnect();setStatus("error");}});
   el.src=source.url;el.volume=volume;el.muted=muted;
   armTimeout();
-  void el.play().catch(()=>{if(id===attempt.current){disconnect();setStatus("error");}});
+  void el.play().catch(()=>{if(id===attempt.current&&session.isCurrent(el)){disconnect();setStatus("error");}});
  }
  function select(next:number){if(next===index)return;const running=status==="playing"||status==="connecting";if(running)start(next);else{disconnect();setIndex(next);setRelay(false);setStatus("idle");}}
  function stop(){disconnect();setStatus("idle");}
@@ -69,7 +76,6 @@ export function LiveRadio(){
   <div className="radio-live-player">
    <span className="radio-eyebrow">{station.country} · إذاعة مباشرة</span><h3>{station.title}</h3><p role="status">{labels[status]}</p>
    {relay&&<p className="radio-live-note">مصدر بث وسيط (طرف ثالث)</p>}
-   <audio ref={audio} preload="none" onPlaying={()=>{if(audio.current?.getAttribute("src")&&!audio.current.paused){clearTimer();setStatus("playing");}}} onWaiting={()=>{if(audio.current?.getAttribute("src")&&!audio.current.paused){setStatus("connecting");armTimeout();}}} onError={()=>{if(audio.current?.getAttribute("src")){disconnect();setStatus("error");}}} onEnded={()=>{if(audio.current?.getAttribute("src")&&audio.current.ended){disconnect();setStatus("error");}}}/>
    <div className="radio-live-controls">
     <button type="button" aria-label="المحطة السابقة" onClick={()=>select(stepStation(index,-1))}><SkipBack size={22}/></button>
     {status==="playing"||status==="connecting"?<button className="radio-live-main" type="button" aria-label="إيقاف مؤقت" onClick={pause}>Ⅱ</button>:<button className="radio-live-main" type="button" aria-label="تشغيل البث" onClick={()=>start()}><Play size={27}/></button>}

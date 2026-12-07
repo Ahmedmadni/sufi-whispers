@@ -31,7 +31,7 @@ test("player re-arms only while buffering and clears on playback, disconnect and
  expect(ui).toContain('setStatus("connecting");armTimeout();');
  expect(ui).toContain('clearTimer();setStatus("playing")');
  expect(ui).toContain("attempt.current++;clearTimer();");
- expect(ui).toContain("attempt.current++;connection.clear();");
+ expect(ui).toContain("useEffect(()=>()=>{disconnect();},[])");
  expect(ui).toContain('if(id===attempt.current){disconnect();setStatus("error");}');
- expect(ui).toContain('if(audio.current?.getAttribute("src")&&audio.current.ended)');
+ expect(ui).toContain('if(session.isCurrent(el)&&el.ended)');
 });
