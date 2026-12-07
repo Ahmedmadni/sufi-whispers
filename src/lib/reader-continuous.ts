@@ -96,3 +96,16 @@ export function preserveContinuousScroll(
   const position=Math.max(0,Math.min(1,(scrollTop-oldLayout.starts[page-1])/oldHeight));
   return Math.max(0,Math.round(nextLayout.starts[page-1]+position*nextLayout.heights[page-1]));
 }
+
+/** Native scrolling moves the already mounted pages without React work.
+ * Only publish a new render snapshot when the virtual window changes.
+ * Active-page reporting must still use the actual live viewport separately. */
+export type ContinuousSnapshot = {top:number;height:number};
+export function retainContinuousRenderSnapshot(
+  layout:ContinuousLayout, previous:ContinuousSnapshot, next:ContinuousSnapshot, overscan=1,
+):ContinuousSnapshot {
+  if(previous.top===next.top && previous.height===next.height)return previous;
+  const before=continuousWindow(layout,previous.top,previous.height,overscan);
+  const after=continuousWindow(layout,next.top,next.height,overscan);
+  return before.first===after.first && before.last===after.last ? previous : next;
+}

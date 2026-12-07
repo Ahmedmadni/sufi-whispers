@@ -16,3 +16,6 @@ Home prayer refresh runs one 30-second interval only while visible. Stop the tim
 
 ### Phase 4 — reader frame coalescing (2026-12-07)
 Both offline WebP and PDF readers now keep the latest pinch-scroll target in a single pending animation frame. Cancel on a new gesture, touch cancellation, wheel zoom, reader surface change or unmount; retain the queue across zoom-driven React re-renders. Continuous scrolling samples live geometry once per frame instead of cancelling and rescheduling each event. Deterministic tests cover 100 rapid targets, stale frame cancellation and integration. Source book pixels, zoom limits and saved page semantics unchanged. Actual device frame-rate and battery gains remain unmeasured.
+
+### Phase 4 — virtual reader render efficiency (2026-12-07)
+Avoid React reconciliation for each scroll offset when the mounted page range has not changed. Native scrolling moves existing canvases/images; active-page reporting still uses live geometry on every sampled frame. Preserve exact jumps, zoom/rotation restoration and overscan changes. Three tests cover 200 same-window moves, active-page changes independent of rendering, and viewport/overscan transitions. No change to source page quality or dependencies; device memory/FPS measurements remain outstanding.
