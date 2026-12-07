@@ -78,7 +78,11 @@ export function continuousWindow(
   const buffer = Math.max(0,Math.min(3,Math.floor(overscan)));
   const first=Math.max(1,pageAtContinuousOffset(layout,top)-buffer);
   const last=Math.min(layout.pageCount,pageAtContinuousOffset(layout,top+view)+buffer);
-  return {first,last,current:pageAtContinuousOffset(layout,top+view*.32),rendered:last-first+1};
+  // A short last page can be completely visible below the reading anchor.
+  // At the end of a scrollable book, report the final page; never mark an
+  // entirely visible, non-scrolling book as finished on initial mount.
+  const atEnd=top>0 && layout.totalHeight>view && top+view>=layout.totalHeight-1;
+  return {first,last,current:atEnd?layout.pageCount:pageAtContinuousOffset(layout,top+view*.32),rendered:last-first+1};
 }
 
 /** Preserve the same part of the active source page after rotation, resizing
