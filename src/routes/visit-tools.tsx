@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Compass, MapPin, Navigation, LocateFixed, Clock } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -49,9 +49,26 @@ function VisitTools() {
   const [manualLon, setManualLon] = useState("");
   const [sensorEnabled, setSensorEnabled] = useState(false);
   const [sensorMessage, setSensorMessage] = useState("");
+  const sensorRequest = useRef(0);
+  // Compass is deliberately foreground-only; do not restart it without an explicit tap.
+  useEffect(() => {
+    function visibilityChanged() {
+      if (!document.hidden) return;
+      sensorRequest.current++;
+      setHeading(null);
+      setSensorEnabled(false);
+      if (sensorEnabled) setSensorMessage("توقف المستشعر عند إخفاء التطبيق. شغّله مجددًا عند الحاجة.");
+    }
+    document.addEventListener("visibilitychange", visibilityChanged);
+    visibilityChanged();
+    return () => {
+      sensorRequest.current++;
+      document.removeEventListener("visibilitychange", visibilityChanged);
+    };
+  }, [tab, sensorEnabled]);
   useEffect(()=>{if(tab!=="qibla"){setSensorEnabled(false);setHeading(null);}},[tab]);
   useEffect(() => {
-    if (tab !== "qibla" || !sensorEnabled) return;
+    if (tab !== "qibla" || !sensorEnabled || document.hidden) return;
     if (isNativeAndroid()) {
       const plugin = nativeCompass();
       if (!plugin || !point) { setHeading(null); setSensorMessage("حدد موقعك لتصحيح الشمال المغناطيسي."); return; }
@@ -61,10 +78,10 @@ function VisitTools() {
       setHeading(null);
       setSensorMessage("جارٍ معايرة المستشعر…");
       async function poll() {
-        if (cancelled || !plugin) return;
+        if (cancelled || !plugin || document.hidden) return;
         try {
           const reading = await plugin.read({session});
-          if (cancelled) return;
+          if (cancelled || document.hidden) return;
           const value = usableHeading(reading);
           setHeading(value);
           setSensorMessage(value !== null ? "" : !reading.fresh ? "في انتظار المستشعر…" : !reading.level ? "ضع الهاتف أفقيًا ومستويًا." : "حرّك الهاتف على شكل رقم ٨ لتحسين دقة البوصلة.");
@@ -74,7 +91,7 @@ function VisitTools() {
         }
       }
       void plugin.start({...point, session}).then(() => {
-        if (cancelled) { void plugin.stop({session}).catch(() => {}); return; }
+        if (cancelled || document.hidden) { void plugin.stop({session}).catch(() => {}); return; }
         void poll();
       }).catch(() => {
         if (!cancelled) { setHeading(null); setSensorMessage("لا يتوفر مستشعر اتجاه مطلق على الجهاز."); setSensorEnabled(false); }
@@ -87,6 +104,7 @@ function VisitTools() {
     }
     let timer = window.setTimeout(() => setSensorMessage("لم يصل اتجاه مطلق من المستشعر. استخدم الزاوية من الشمال الحقيقي."), 5000);
     function receive(event: DeviceOrientationEvent) {
+      if (document.hidden) return;
       const ios = (event as DeviceOrientationEvent & { webkitCompassHeading?: number }).webkitCompassHeading;
       const value = typeof ios === "number" && ios >= 0 ? ios : event.absolute && event.alpha !== null ? 360 - event.alpha : null;
       if (value === null || !Number.isFinite(value)) return;
@@ -111,6 +129,8 @@ function VisitTools() {
     finally { setBusy(false); }
   }
   async function startSensor() {
+    if (document.hidden) return;
+    const request = ++sensorRequest.current;
     setHeading(null); setSensorMessage("");
     try {
       if (isNativeAndroid()) {
@@ -121,8 +141,9 @@ function VisitTools() {
       const api = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> };
       if (!api) throw new Error("Unavailable");
       if (api.requestPermission && await api.requestPermission() !== "granted") throw new Error("Denied");
+      if (request !== sensorRequest.current || document.hidden) return;
       setSensorEnabled(true);
-    } catch { setSensorMessage("المستشعر غير متاح أو الإذن مرفوض. استخدم الزاوية الثابتة."); }
+    } catch { if (request === sensorRequest.current && !document.hidden) setSensorMessage("المستشعر غير متاح أو الإذن مرفوض. استخدم الزاوية الثابتة."); }
   }
   const bearing = point ? qiblaBearing(point) : null;
   const regionOptions = [...new Set(visitPlaces.filter(p=>!country||p.country===country).map(p=>p.governorate))];

@@ -142,6 +142,35 @@ async function verifyLuxuryScreens(browser) {
       await page.getByLabel("اختيار مدينة تقريبية").selectOption({label:"الرياض"});
       await page.locator(".rihab-qibla-dial svg").waitFor({state:"visible"});
       await capture("qibla",".rihab-qibla-compass");
+      // Mock only the bridge and page visibility; verify actual UI lifecycle and stop calls.
+      await page.evaluate(()=>{
+        window.__compassOriginal=window.Capacitor;
+        window.__compassCounts={start:0,read:0,stop:0};
+        window.Capacitor={...(window.Capacitor||{}),getPlatform:()=>"android",Plugins:{...(window.Capacitor?.Plugins||{}),RihabCompass:{
+          start:async()=>{window.__compassCounts.start++;},
+          read:async()=>{window.__compassCounts.read++;return {fresh:true,level:true,accuracy:3,heading:180};},
+          stop:async()=>{window.__compassCounts.stop++;}
+        }}};
+      });
+      await page.getByRole("button",{name:"تشغيل المستشعر",exact:true}).click();
+      await page.getByText("اتجاه القبلة بالنسبة للجهاز",{exact:true}).waitFor();
+      await page.evaluate(()=>{
+        Object.defineProperty(document,"hidden",{configurable:true,get:()=>true});
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      await page.getByRole("button",{name:"تشغيل المستشعر",exact:true}).waitFor();
+      await page.getByText("زاوية من الشمال الحقيقي (عرض ثابت)",{exact:true}).waitFor();
+      await page.waitForFunction(()=>window.__compassCounts.stop>0);
+      const stoppedReads=await page.evaluate(()=>window.__compassCounts.read);
+      await page.evaluate(()=>{
+        delete document.hidden;
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      await page.waitForTimeout(450);
+      const counts=await page.evaluate(()=>window.__compassCounts);
+      if(counts.start!==1||counts.read!==stoppedReads)throw Error("Compass restarted or polled after hiding");
+      await page.evaluate(()=>{window.Capacitor=window.__compassOriginal;});
+      console.log(JSON.stringify({check:"compass-foreground-only",size,counts}));
       await page.getByRole("button",{name:"زيارة آل البيت",exact:true}).click();
       await page.locator(".rihab-visit-card").first().waitFor();
       await capture("visit",".rihab-visit-tools main");
