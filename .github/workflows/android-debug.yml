@@ -157,7 +157,7 @@ jobs:
             if (cd android && ./gradlew --no-daemon assembleDebug) 2>&1 | tee "$log"; then
               exit 0
             fi
-            if [ "$attempt" -ge 3 ] || ! grep -Eqi '(HTTP response code: (429|50[0-4])|HTTPError: Response code (429|50[0-4])|Read timed out|Connection reset|ECONNRESET|ETIMEDOUT)' "$log"; then
+            if [ "$attempt" -ge 3 ] || ! grep -Eqi '(Received status code (429|50[0-4]) from server|HTTP response code: (429|50[0-4])|HTTPError: Response code (429|50[0-4])|Read timed out|Connection reset|ECONNRESET|ETIMEDOUT)' "$log"; then
               echo "::error::Gradle failed for a non-transient reason or download retry limit reached."
               exit 1
             fi
