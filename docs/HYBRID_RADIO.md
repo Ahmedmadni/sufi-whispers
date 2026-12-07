@@ -3,3 +3,7 @@ User-approved online radio plus local FM handoff. Online playback remains unchan
 Android reference: https://developer.android.com/training/package-visibility ; https://developer.android.com/reference/android/content/pm/PackageManager#getLaunchIntentForPackage(java.lang.String)
 
 Browser regression: mock native status/launch boundary in four cases (available, unsupported, bridge failure, launch failure); assert one launch only where offered, no radio stream request, no autoplay on return, and capture each rendered FM panel. These are mocked integration tests, not hardware reception tests.
+
+
+### Session isolation (2026-12-07)
+Each explicit online connection uses a fresh audio element, with callbacks bound to that session. Switching, stopping, entering FM or leaving the route invalidates the session before releasing the stream. Late media events, rejected play promises and delayed native adhan status from an abandoned connection cannot stop or change a newer one. No automatic reconnect, downloads, cached recordings or extra permissions. Actual playback and FM reception remain device acceptance tasks.
