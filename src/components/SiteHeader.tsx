@@ -25,7 +25,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="flex items-center gap-0.5 sm:gap-2 text-[11px] sm:text-sm font-body" aria-label="التنقل الرئيسي">
+        <nav className="flex items-center gap-2 text-[11px] sm:text-sm font-body" aria-label="التنقل الرئيسي">
           <Link to="/" activeOptions={{ exact: true }} activeProps={activeClass} className={`${linkClass}`}>
             الرئيسية
           </Link>
@@ -44,13 +44,13 @@ export function SiteHeader() {
             rel="noopener noreferrer"
             aria-label="مجموعة الجمعية على فيسبوك"
             title="فيسبوك الجمعية"
-            className="rihab-header-action inline-flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-gold/20 bg-card/65 transition-colors hover:border-[#0866FF]/60 hover:bg-[#0866FF]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866FF]"
+            className="rihab-header-action inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gold/20 bg-card/65 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft"
           >
-            <FacebookGroupIcon className="h-[22px] w-[22px] sm:h-6 sm:w-6" />
+            <FacebookGroupIcon className="h-[22px] w-[22px] shrink-0" />
           </a>
           <Link to="/settings" aria-label="الإعدادات والنسخ الاحتياطي" title="الإعدادات والنسخ الاحتياطي"
             className="rihab-header-action inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gold/20 text-gold-soft hover:bg-gold/10">
-            <Settings2 className="h-[22px] w-[22px]" strokeWidth={2.25} aria-hidden="true" />
+            <Settings2 className="h-[22px] w-[22px] shrink-0" strokeWidth={2.25} aria-hidden="true" />
           </Link>
         </nav>
       </div>
