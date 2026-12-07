@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Maximize2, Minimize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BookQuickIndex } from "@/components/BookQuickIndex";
@@ -11,6 +11,7 @@ import { rtlSwipePageDelta, verticalPageTurn, type ScrollViewport } from "@/lib/
 import { readerGesturePageDelta, captureReaderPinchAnchor, scrollToReaderPinchAnchor } from "@/lib/reader-interaction";
 import { twoFingerDistance, twoFingerCenter, zoomFromPinch, zoomFromWheel } from "@/lib/book-pinch";
 import { useBookZoomPreference } from "@/lib/book-zoom-preference";
+import { createBrowserReaderFrameQueue } from "@/lib/reader-frame-queue";
 import { clampPage, parseSavedPage } from "@/lib/reading-page";
 import { requestedWirdPage } from "@/lib/wird-reminders";
 
@@ -46,6 +47,10 @@ export default function OfflineBookPages({ bookId }: Props) {
   const swipeThreshold = 80; // Fixed medium threshold, ignore old custom setting.
   const scroll = useRef<HTMLDivElement>(null);
   const lastWheelTurn = useRef(0);
+  const pinchFrames=useMemo(createBrowserReaderFrameQueue,[]);
+  // Do not cancel on zoom-driven re-renders: the newest anchor still needs
+  // to be applied after React has committed the new page geometry.
+  useLayoutEffect(()=>()=>pinchFrames.cancel(),[pinchFrames,bookId,mode,immersive]);
   const { toolbarVisible, setToolbarVisible, onSurfaceClick, onSurfaceKeyDown, suppressSurfaceTap } = useBookReaderChrome(immersive, scroll, zoom, setZoom);
   useEffect(() => {
     const el=scroll.current;
@@ -139,6 +144,7 @@ export default function OfflineBookPages({ bookId }: Props) {
     if (!el || !image) return;
     const onStart = (event: TouchEvent) => {
       if (event.touches.length === 2) {
+        pinchFrames.cancel();
         suppressSurfaceTap();
         const center = twoFingerCenter(event.touches);
         const rect = el.getBoundingClientRect();
@@ -176,8 +182,8 @@ export default function OfflineBookPages({ bookId }: Props) {
         const rect = el.getBoundingClientRect();
         const target = scrollToReaderPinchAnchor(pinch.current.anchor,center,{left:rect.left,top:rect.top},next);
         setZoom(next);
-        requestAnimationFrame(() => {
-          if (el.isConnected) el.scrollTo({left:target.left,top:target.top,behavior:"auto"});
+        pinchFrames.enqueue(() => {
+          if (el.isConnected && scroll.current===el) el.scrollTo({left:target.left,top:target.top,behavior:"auto"});
         });
       }
     };
@@ -203,9 +209,10 @@ export default function OfflineBookPages({ bookId }: Props) {
       }, { dx, dy, threshold: swipeThreshold }) : 0;
       if (direction && mode==="paged") goTo(page + direction);
     };
-    const onCancel = () => { suppressSurfaceTap(); pinch.current = null; startX.current = null; startY.current = null; startScroll.current = null; multiTouch.current = false; };
+    const onCancel = () => { pinchFrames.cancel(); suppressSurfaceTap(); pinch.current = null; startX.current = null; startY.current = null; startScroll.current = null; multiTouch.current = false; };
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || event.metaKey) {
+        pinchFrames.cancel();
         if (event.cancelable) event.preventDefault();
         setZoom(value => zoomFromWheel(value, event.deltaY));
         return;
@@ -240,7 +247,7 @@ export default function OfflineBookPages({ bookId }: Props) {
       el.removeEventListener("touchcancel", onCancel);
       el.removeEventListener("wheel", onWheel);
     };
-  }, [page, zoom, swipeThreshold, image?.name, suppressSurfaceTap, mode]);
+  }, [page, zoom, swipeThreshold, image?.name, suppressSurfaceTap, mode, pinchFrames]);
 
   return (
     <BookReaderLayout immersive={immersive} toolbarVisible={toolbarVisible}

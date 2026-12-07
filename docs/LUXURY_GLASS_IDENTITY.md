@@ -13,3 +13,6 @@ Use scoped 48px minimum field/action height, 12px control radius, clear emerald/
 
 ### Phase 4 — foreground resource efficiency (2026-12-07)
 Home prayer refresh runs one 30-second interval only while visible. Stop the timer on hide/unmount; invalidate earlier asynchronous native results and coalesce resume behind an in-flight read. No changes to exact alarm scheduling, native alarms, page images or the UI design. Deterministic tests cover foreground transitions and stale results. Device battery/memory improvements are not quantified.
+
+### Phase 4 — reader frame coalescing (2026-12-07)
+Both offline WebP and PDF readers now keep the latest pinch-scroll target in a single pending animation frame. Cancel on a new gesture, touch cancellation, wheel zoom, reader surface change or unmount; retain the queue across zoom-driven React re-renders. Continuous scrolling samples live geometry once per frame instead of cancelling and rescheduling each event. Deterministic tests cover 100 rapid targets, stale frame cancellation and integration. Source book pixels, zoom limits and saved page semantics unchanged. Actual device frame-rate and battery gains remain unmeasured.

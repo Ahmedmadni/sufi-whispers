@@ -16,6 +16,7 @@ import { rtlSwipePageDelta, verticalPageTurn, type ScrollViewport } from "@/lib/
 import { readerGesturePageDelta, captureReaderPinchAnchor, scrollToReaderPinchAnchor } from "@/lib/reader-interaction";
 import { twoFingerDistance, twoFingerCenter, zoomFromPinch, zoomFromWheel } from "@/lib/book-pinch";
 import { useBookZoomPreference } from "@/lib/book-zoom-preference";
+import { createBrowserReaderFrameQueue } from "@/lib/reader-frame-queue";
 import { Button } from "@/components/ui/button";
 import { requestedWirdPage } from "@/lib/wird-reminders";
 import "react-pdf/dist/Page/AnnotationLayer.css";
@@ -238,6 +239,9 @@ export default function PdfBookViewer({ pdfUrl = "/book.pdf", bookId = "nafahat"
     };
   }, [printedIndexOpen, numPages, continuousLayout]);
 
+  const pinchFrames=useMemo(createBrowserReaderFrameQueue,[]);
+  useLayoutEffect(()=>()=>pinchFrames.cancel(),[pinchFrames,bookId,mode,immersive,printedIndexOpen]);
+
   // Match the printed Arabic Mushaf: swipe RIGHT for the next page;
   // swipe LEFT for previous. Keep existing up/down gestures as secondary controls.
   useEffect(() => {
@@ -249,6 +253,7 @@ export default function PdfBookViewer({ pdfUrl = "/book.pdf", bookId = "nafahat"
     let startedAt: ScrollViewport | null = null;
     const onStart = (e: TouchEvent) => {
       if (e.touches.length === 2) {
+        pinchFrames.cancel();
         suppressSurfaceTap();
         const center = twoFingerCenter(e.touches);
         const rect = el.getBoundingClientRect();
@@ -277,8 +282,8 @@ export default function PdfBookViewer({ pdfUrl = "/book.pdf", bookId = "nafahat"
         const target = scrollToReaderPinchAnchor(pinchRef.current.anchor,center,{left:rect.left,top:rect.top},next);
         if (pinchRef.current.printed) setPrintedIndexZoom(next);
         else setScale(next);
-        requestAnimationFrame(() => {
-          if (el.isConnected) el.scrollTo({left:target.left,top:target.top,behavior:"auto"});
+        pinchFrames.enqueue(() => {
+          if (el.isConnected && viewerRef.current===el) el.scrollTo({left:target.left,top:target.top,behavior:"auto"});
         });
       }
     };
@@ -309,9 +314,10 @@ export default function PdfBookViewer({ pdfUrl = "/book.pdf", bookId = "nafahat"
     el.addEventListener("touchstart", onStart, { passive: true });
     el.addEventListener("touchend", onEnd, { passive: true });
     el.addEventListener("touchmove", onMove, { passive: false });
-    const onCancel = () => { suppressSurfaceTap(); pinchRef.current = null; active = false; };
+    const onCancel = () => { pinchFrames.cancel(); suppressSurfaceTap(); pinchRef.current = null; active = false; };
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || e.metaKey) {
+        pinchFrames.cancel();
         if (e.cancelable) e.preventDefault();
         if (printedIndexOpen) setPrintedIndexZoom(value => zoomFromWheel(value, e.deltaY));
         else setScale(value => zoomFromWheel(value, e.deltaY));
@@ -348,7 +354,7 @@ export default function PdfBookViewer({ pdfUrl = "/book.pdf", bookId = "nafahat"
       el.removeEventListener("touchcancel", onCancel);
       el.removeEventListener("wheel", onWheel);
     };
-  }, [page, goTo, swipeThreshold, scale, printedIndexOpen, printedIndexZoom, numPages, suppressSurfaceTap, mode]);
+  }, [page, goTo, swipeThreshold, scale, printedIndexOpen, printedIndexZoom, numPages, suppressSurfaceTap, mode, pinchFrames]);
   useEffect(() => { if(mode==="paged")viewerRef.current?.scrollTo({top:0,left:0}); }, [page, bookId, mode]);
 
   // Keyboard navigation
