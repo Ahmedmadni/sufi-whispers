@@ -10,3 +10,6 @@ Standardize key UI cards at 16px radius, controls at 12px where appropriate, 8/1
 
 ### Editorial controls — phase 3 (2026-12-07)
 Use scoped 48px minimum field/action height, 12px control radius, clear emerald/ivory text contrast, gold selected state, keyboard focus outline and disabled feedback. Preserve native form semantics, radio transport circles, range/checkbox geometry and reader surfaces. Real Chromium checks control geometry and visible keyboard focus across five sections and three widths. No added dependencies, permissions or assets; actual device and visual acceptance remain open.
+
+### Phase 4 — foreground resource efficiency (2026-12-07)
+Home prayer refresh runs one 30-second interval only while visible. Stop the timer on hide/unmount; invalidate earlier asynchronous native results and coalesce resume behind an in-flight read. No changes to exact alarm scheduling, native alarms, page images or the UI design. Deterministic tests cover foreground transitions and stale results. Device battery/memory improvements are not quantified.
