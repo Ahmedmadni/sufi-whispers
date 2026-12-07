@@ -168,3 +168,75 @@
 .radio-live-stations{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-bottom:12px;}
 .radio-live-stations button{display:flex;align-items:center;gap:10px;min-height:52px;padding:12px;border-radius:13px;border:1px solid #D4AA6277;background:#1F4D41;color:#F5F7F4;text-align:start;}
 .radio-live-stations button[aria-pressed="true"]{background:#F5F7F4;color:#0E2B24;border-color:#D4AA62;}
+
+
+/* Editorial Arabic interface — one optical scale for UI only.
+   Original reading surfaces, devotional glyphs and approved poster remain isolated. */
+.rihab-luxury-app {
+ --rihab-interface-font:"IBM Plex Sans Arabic",system-ui,sans-serif;
+ --rihab-ui-display:clamp(1.8rem,6.5vw,2.65rem);
+ --rihab-ui-title:clamp(1.5rem,4.8vw,2rem);
+ --rihab-ui-section:1.25rem;
+ --rihab-ui-card-title:1.05rem;
+ --rihab-ui-body:1rem;
+ --rihab-ui-small:.875rem;
+ --rihab-ui-label:.9rem;
+}
+.rihab-luxury-app :is(.rihab-luxury-page,.rihab-luxury-library,.rihab-radio-page,.rihab-visit-tools,.rihab-settings-page,.rihab-shaykh-page,.rihab-dhikr-page,.site-header,.site-footer,.bottom-nav) {
+ --font-body:var(--rihab-interface-font);
+ --font-display:var(--rihab-interface-font);
+ font-family:var(--rihab-interface-font);
+ font-size:var(--rihab-ui-body);
+ line-height:1.7;
+}
+.rihab-luxury-app :is(.rihab-luxury-library,.rihab-radio-page,.rihab-visit-tools,.rihab-settings-page,.rihab-shaykh-page,.rihab-dhikr-page) main :where(h1,h2,h3,h4) {
+ font-family:var(--rihab-interface-font);font-weight:600;line-height:1.55;letter-spacing:normal;
+}
+.rihab-luxury-app :is(.rihab-luxury-library,.rihab-radio-page,.rihab-visit-tools,.rihab-settings-page,.rihab-shaykh-page,.rihab-dhikr-page) main h1 {
+ font-size:var(--rihab-ui-title);font-weight:700;
+}
+.rihab-luxury-app :is(.rihab-visit-tools,.rihab-settings-page,.rihab-shaykh-page,.rihab-dhikr-page) main h2 {font-size:var(--rihab-ui-section);}
+.rihab-luxury-app :is(.rihab-visit-tools,.rihab-settings-page,.rihab-shaykh-page,.rihab-dhikr-page) main h3 {font-size:var(--rihab-ui-card-title);}
+.rihab-luxury-app .site-header .site-header__brand > span {
+ font-family:var(--rihab-interface-font);font-size:1rem;font-weight:700;line-height:1.45;
+}
+.rihab-luxury-app .bottom-nav .rihab-nav-item__label {
+ font-family:var(--rihab-interface-font);font-size:.8rem;line-height:1.4;font-weight:500;letter-spacing:normal;
+}
+.rihab-luxury-app .luxury-masthead-copy h2 {
+ font-family:var(--rihab-interface-font);font-size:var(--rihab-ui-display)!important;font-weight:700;line-height:1.35;letter-spacing:normal;
+}
+.rihab-luxury-app .luxury-masthead-copy p {font-size:var(--rihab-ui-label);line-height:1.65;}
+.rihab-luxury-app .luxury-welcome {font-size:var(--rihab-ui-body);line-height:1.6;margin-block-start:18px;}
+.rihab-luxury-app .luxury-welcome span {font-size:var(--rihab-ui-small);}
+.rihab-luxury-app .luxury-prayer-content {gap:3px;}
+.rihab-luxury-app .luxury-prayer-label,.rihab-luxury-app .luxury-prayer-content small {font-size:var(--rihab-ui-small);line-height:1.6;}
+.rihab-luxury-app .luxury-prayer-content strong {font-size:var(--rihab-ui-section);line-height:1.45;font-weight:600;}
+.rihab-luxury-app .luxury-shortcut {gap:8px;padding-block:12px;min-height:104px;}
+.rihab-luxury-app .luxury-shortcut span {
+ font-family:var(--rihab-interface-font);font-size:var(--rihab-ui-label);line-height:1.45;font-weight:600;white-space:normal;overflow-wrap:anywhere;
+}
+.rihab-luxury-app .rihab-section > div > h2 {font-family:var(--rihab-interface-font);font-size:var(--rihab-ui-section);font-weight:600;line-height:1.5;}
+.rihab-luxury-app .book-card__label {font-family:var(--rihab-interface-font);font-size:var(--rihab-ui-label);font-weight:600;line-height:1.55;}
+.rihab-luxury-app .library-featured-book__body h2 {font-size:var(--rihab-ui-section);font-weight:600;line-height:1.5;}
+.rihab-luxury-app .library-book-card__body h2 {font-size:var(--rihab-ui-card-title);font-weight:600;line-height:1.55;overflow-wrap:anywhere;}
+.rihab-luxury-app :is(.library-featured-book__eyebrow,.library-book-card__category,.library-featured-book__body p,.library-book-card__body p) {font-size:var(--rihab-ui-small);line-height:1.6;}
+.rihab-luxury-app :is(.library-category-chip,.library-book-card__cta,.library-featured-book__cta,.rihab-library-search) {font-size:var(--rihab-ui-label);font-weight:500;line-height:1.5;}
+.rihab-luxury-app .library-category-chip {min-height:44px;}
+.rihab-luxury-app .rihab-visit-tools .rihab-luxury-tab {font-size:var(--rihab-ui-small);font-weight:500;line-height:1.45;white-space:normal;overflow-wrap:anywhere;gap:4px;}
+.rihab-luxury-app .rihab-visit-tools .rihab-luxury-tab svg {flex-shrink:0;}
+.rihab-luxury-app .rihab-visit-card h2 {font-size:var(--rihab-ui-card-title);}
+.rihab-luxury-app .rihab-visit-directory :is(p,a,label),.rihab-luxury-app .rihab-location-panel p {font-size:var(--rihab-ui-small);line-height:1.65;}
+.rihab-luxury-app .radio-console h2 {font-size:var(--rihab-ui-section);font-weight:600;line-height:1.5;}
+.rihab-luxury-app :is(.radio-section-heading h3,.radio-live-player h3) {font-size:var(--rihab-ui-card-title);font-weight:600;}
+.rihab-luxury-app :is(.radio-console p,.radio-console .radio-console__note,.radio-status-copy p,.radio-status-copy small,.radio-caption,.radio-recording p,.radio-recording__state,.radio-action,.radio-live-note,.radio-management p,.radio-notice) {font-size:var(--rihab-ui-small);line-height:1.65;}
+.rihab-luxury-app .radio-recording h4 {font-size:var(--rihab-ui-card-title);line-height:1.5;}
+.rihab-luxury-app .rihab-shaykh-page main>section :where(p,li) {font-size:var(--rihab-ui-body);line-height:1.85;}
+@media(max-width:359px) {
+ .rihab-luxury-app .luxury-shortcut {min-height:96px;padding-inline:4px;}
+ .rihab-luxury-app .luxury-shortcut span {font-size:var(--rihab-ui-small);}
+ .rihab-luxury-app .rihab-visit-tools .rihab-luxury-tab {flex-wrap:wrap;padding-inline:3px;}
+}
+@media(min-width:720px) {
+ .rihab-luxury-app .luxury-shortcut {min-height:112px;}
+}

@@ -84,6 +84,14 @@ async function verifyLuxuryScreens(browser) {
     try {
       await page.goto(BASE+"/#/",{waitUntil:"domcontentloaded"});
       await capture("home",".rihab-luxury-home");
+      // Verify actual loaded local Arabic font and hierarchy, not only CSS source.
+      const typography=await page.evaluate(async()=>{
+        const faces=await document.fonts.load('600 16px "IBM Plex Sans Arabic"',"رحاب الخليلية");
+        const read=selector=>{const s=getComputedStyle(document.querySelector(selector));return {family:s.fontFamily,size:parseFloat(s.fontSize),weight:Number(s.fontWeight),line:parseFloat(s.lineHeight)};};
+        return {loaded:faces.some(face=>face.status==="loaded"),title:read(".luxury-masthead-copy h2"),label:read(".luxury-shortcut span"),body:read(".luxury-welcome"),nav:read(".rihab-nav-item__label")};
+      });
+      if(!typography.loaded||[typography.title,typography.label,typography.body,typography.nav].some(t=>!t.family.split(",")[0].includes("IBM Plex Sans Arabic")||t.line<t.size*1.25)||typography.title.size<=typography.body.size||typography.label.size<12||typography.title.weight!==700)throw Error("Arabic interface typography regressed "+JSON.stringify(typography));
+      console.log(JSON.stringify({check:"editorial-arabic-typography",size,typography}));
       // Verify the equal header touch targets and glyphs at every viewport.
       const headerActions=await page.locator(".site-header .rihab-header-action").evaluateAll(nodes=>nodes.map(el=>{
         const r=el.getBoundingClientRect(), icon=el.querySelector("svg")?.getBoundingClientRect();
