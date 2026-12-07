@@ -292,6 +292,41 @@ async function verifyLuxuryScreens(browser) {
       await search.fill("zzzz-no-such-book");
       await page.getByText("لا توجد كتب مطابقة للبحث.",{exact:true}).waitFor();
       await page.getByRole("button",{name:"إغلاق البحث"}).click();
+      // Final editorial acceptance: include the three previously untested screens.
+      for(const [route,selector] of [
+        ["settings",".rihab-settings-page main"],
+        ["dhikr",".rihab-dhikr-page main"],
+        ["shaykh",".rihab-shaykh-page main"],
+      ]){
+        await page.goto(BASE+"/#/"+route,{waitUntil:"domcontentloaded"});
+        await capture(route,selector);
+        const heading=await page.locator(selector+" h1").first().evaluate(el=>{
+          const s=getComputedStyle(el);
+          return {family:s.fontFamily,size:parseFloat(s.fontSize),line:parseFloat(s.lineHeight)};
+        });
+        if(!heading.family.split(",")[0].includes("IBM Plex Sans Arabic")||heading.size<22||heading.line<heading.size*1.25)throw Error("Final editorial heading regressed "+route+" "+JSON.stringify(heading));
+        console.log(JSON.stringify({check:"editorial-final-heading",size,route,heading}));
+        if(route==="settings"){
+          const field=page.locator("#backup-paste");
+          const style=await field.evaluate(el=>{
+            const s=getComputedStyle(el),r=el.getBoundingClientRect();
+            function luminance(rgb){
+              const channels=rgb.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{
+                v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+              });
+              return .2126*channels[0]+.7152*channels[1]+.0722*channels[2];
+            }
+            const a=luminance(s.color),b=luminance(s.backgroundColor);
+            return {contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),radius:parseFloat(s.borderTopLeftRadius),height:r.height,background:s.backgroundColor};
+          });
+          if(style.contrast<4.5||style.radius!==12||style.height<48)throw Error("Settings input contrast/geometry regressed "+JSON.stringify(style));
+          await page.keyboard.press("Tab");await field.focus();
+          const focus=await field.evaluate(el=>({visible:el.matches(":focus-visible"),width:parseFloat(getComputedStyle(el).outlineWidth)}));
+          if(!focus.visible||focus.width<2)throw Error("Settings input keyboard focus regressed "+JSON.stringify(focus));
+          await field.blur();
+          console.log(JSON.stringify({check:"editorial-final-settings",size,style,focus}));
+        }
+      }
       await page.goto(BASE+"/#/quran/printed?page=1",{waitUntil:"domcontentloaded"});
       await page.locator(".printed-immersive__original:not(.is-loading)").waitFor({state:"visible",timeout:30000});
       await capture("mushaf",".printed-immersive");
