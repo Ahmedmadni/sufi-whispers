@@ -220,6 +220,15 @@ async function verifyLuxuryScreens(browser) {
 async function verifyFmHandoff(browser){
  for(const mode of ["available","unavailable","error","launch-error"]){
   const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"});
+  await page.addInitScript(()=>{
+   const OriginalAudio=window.Audio;
+   window.__rihabFmAudio=[];
+   window.Audio=new Proxy(OriginalAudio,{construct(target,args){
+    const el=Reflect.construct(target,args);
+    window.__rihabFmAudio.push(el);
+    return el;
+   }});
+  });
   const requests=[];
   page.on("request",request=>{if(request.url().startsWith("https://")&&!request.url().startsWith(BASE))requests.push(request.url());});
   try{
@@ -245,12 +254,12 @@ async function verifyFmHandoff(browser){
    }else if(await open.count())throw Error("Unavailable FM must not expose launch button");
    const calls=await page.evaluate(()=>window.__fmCalls);
    if(calls!==(available?1:0))throw Error("Unexpected FM native handoff count "+calls);
-   if(await page.locator(".rihab-live-radio audio").getAttribute("src"))throw Error("FM must not start online audio");
+   if(await page.evaluate(()=>window.__rihabFmAudio.some(el=>el.getAttribute("src"))))throw Error("FM must not start online audio");
    if(requests.some(url=>/\.m3u8(?:[?#]|$)|stream\.zeno\.fm/.test(url)))throw Error("Unexpected stream network request");
    await page.screenshot({path:join(out,"hybrid-fm-"+mode+".png"),animations:"disabled"});
    await panel.getByRole("button",{name:"العودة إلى راديو الإنترنت",exact:true}).click();
    await page.getByRole("button",{name:"تشغيل البث",exact:true}).waitFor();
-   if(await page.locator(".rihab-live-radio audio").getAttribute("src"))throw Error("Returning to online must not autoplay");
+   if(await page.evaluate(()=>window.__rihabFmAudio.some(el=>el.getAttribute("src"))))throw Error("Returning to online must not autoplay");
    console.log(JSON.stringify({check:"fm-handoff-mocked",mode,calls}));
   }finally{await page.close();}
  }
