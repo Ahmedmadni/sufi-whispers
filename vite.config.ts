@@ -7,7 +7,9 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 // The supervised preview can skip package.json's dev preflight.
 // Prepare the matching reader worker and fonts whenever Vite loads its config.
-import "./scripts/prepare-pdf-assets.mjs";
+import { preparePdfAssets } from "./scripts/prepare-pdf-assets.mjs";
+
+preparePdfAssets();
 
 // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
 // @cloudflare/vite-plugin builds from this — wrangler.jsonc main alone is insufficient.

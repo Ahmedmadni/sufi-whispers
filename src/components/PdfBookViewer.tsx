@@ -31,7 +31,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 // Copied by prepare-pdf-assets.mjs from react-pdf's OWN pdfjs-dist version.
 // Never import the top-level pdfjs-dist worker; it may have a different API.
-pdfjs.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.mjs";
+// A cached worker from an older release must not be paired with a new API.
+pdfjs.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.mjs" + "?v=" + encodeURIComponent(pdfjs.version);
 
 // Optional PDF.js resources are prepared locally by scripts/prepare-pdf-assets.mjs.
 const pdfOptions = {
