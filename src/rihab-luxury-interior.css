@@ -142,6 +142,18 @@
 .rihab-luxury-app .rihab-luxury-page .rihab-home-wird-card .rihab-home-wird-cta{
  background:linear-gradient(135deg,#F0D79E,#D4AA62);color:#0E2B24;border:1px solid #F0D79E;
 }
+/* Light reading cards must not inherit the dark application chrome's text. */
+html.light .rihab-dhikr-page main > section {
+ --foreground:oklch(0.29 0.045 163);
+ --muted-foreground:oklch(0.43 0.035 163);
+ --gold-soft:oklch(0.40 0.075 75);
+ --gradient-gold:linear-gradient(135deg,var(--gold-soft),var(--foreground));
+ color:var(--foreground);
+}
+html.light .rihab-luxury-app .rihab-dhikr-page main input:not([type="checkbox"]):not([type="radio"]) {
+ background-color:var(--card);
+ color:var(--foreground);
+}
 .rihab-library-search .rihab-library-search__icon{background:#1F4D41;color:#F5F7F4!important;}
 .rihab-library-search .rihab-library-search__icon svg{color:#F5F7F4;}
 .rihab-luxury-app .printed-immersive__drawer .printed-immersive__input{background:#FFFFFF;color:#0E2B24;border-color:#A8BFB3;}
