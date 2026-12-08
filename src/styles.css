@@ -320,6 +320,7 @@
   --foreground: oklch(0.31 0.028 68);       /* warm brown #3D3327 */
 
   --card: oklch(0.99 0.008 95 / 0.96);      /* soft white #FEFDFB */
+  --dhikr-input-surface: oklch(0.99 0.008 95);
   --card-foreground: oklch(0.31 0.028 68);
   --popover: oklch(0.99 0.008 95);
   --popover-foreground: oklch(0.31 0.028 68);

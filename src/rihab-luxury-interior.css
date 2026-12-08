@@ -151,8 +151,9 @@ html.light .rihab-dhikr-page main > section {
  color:var(--foreground);
 }
 html.light .rihab-luxury-app .rihab-dhikr-page main input:not([type="checkbox"]):not([type="radio"]) {
- background-color:var(--card);
+ background-color:var(--dhikr-input-surface);
  color:var(--foreground);
+ color-scheme:light;
 }
 .rihab-library-search .rihab-library-search__icon{background:#1F4D41;color:#F5F7F4!important;}
 .rihab-library-search .rihab-library-search__icon svg{color:#F5F7F4;}
