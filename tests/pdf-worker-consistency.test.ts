@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { preparePdfAssets } from "../scripts/prepare-pdf-assets.mjs";
 import { readerPdfjsAssets } from "../scripts/reader-pdfjs-paths.mjs";
 
 describe("Book reader PDF.js API/worker integrity", () => {
@@ -15,15 +18,21 @@ describe("Book reader PDF.js API/worker integrity", () => {
     expect(source).not.toContain('from "pdfjs-dist/build/pdf.worker');
     expect(source).toContain('"?v=" + encodeURIComponent(pdfjs.version)');
   });
-  test("Vite startup prepares and serves the matching reader assets", async () => {
+  test("Vite explicitly stages the matching reader assets", () => {
     const config = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8");
-    expect(config).toContain('import "./scripts/prepare-pdf-assets.mjs"');
-    await import("../scripts/prepare-pdf-assets.mjs");
-    const { workerFile } = readerPdfjsAssets();
-    const staged = readFileSync(new URL("../public/pdfjs/pdf.worker.min.mjs", import.meta.url));
-    expect(staged.equals(readFileSync(workerFile))).toBe(true);
-    for (const folder of ["cmaps", "standard_fonts"]) {
-      expect(existsSync(new URL(`../public/pdfjs/${folder}`, import.meta.url))).toBe(true);
+    expect(config).toContain('import { preparePdfAssets } from "./scripts/prepare-pdf-assets.mjs"');
+    expect(config).toMatch(/^preparePdfAssets\(\);$/m);
+    const destination = mkdtempSync(join(tmpdir(), "rihab-pdf-assets-"));
+    try {
+      preparePdfAssets(destination);
+      const { workerFile } = readerPdfjsAssets();
+      const staged = readFileSync(join(destination, "pdf.worker.min.mjs"));
+      expect(staged.equals(readFileSync(workerFile))).toBe(true);
+      for (const folder of ["cmaps", "standard_fonts"]) {
+        expect(existsSync(join(destination, folder))).toBe(true);
+      }
+    } finally {
+      rmSync(destination, { recursive: true, force: true });
     }
   });
 });
