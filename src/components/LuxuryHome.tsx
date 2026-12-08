@@ -3,6 +3,7 @@ import {Link} from "@tanstack/react-router";
 import {BookOpen,BookMarked,Compass,MapPin,AudioLines,Sun,ChevronLeft} from "lucide-react";
 import {TasbihIcon} from "@/components/TasbihIcon";
 import mosque from "@/assets/green-dome.jpg";
+import makkah from "@/assets/makkah-prayer.webp.asset.json";
 import {readRenewal} from "@/lib/prayer-renewal";
 import {hasNativeSchedule,nextHomePrayer,nextNativeHomePrayer} from "@/lib/home-prayer";
 import {exactAdhan} from "@/lib/exact-adhan";
@@ -42,7 +43,7 @@ export function LuxuryHome(){
   </div>
   <div className="luxury-bento">
    <Link to="/visit-tools" search={{tab:"prayer"}} className="luxury-tile luxury-prayer" aria-label="الصلاة القادمة وإعدادات الأذان">
-    <div className="luxury-prayer-art" aria-hidden="true"><img src={mosque} alt="" /><span><ChevronLeft size={18}/></span></div>
+    <div className="luxury-prayer-art" aria-hidden="true"><img src={makkah.url} alt="" loading="lazy" decoding="async" title="الحرم المكي — تصوير GusJuned، CC BY-SA 3.0" /><span><ChevronLeft size={18}/></span></div>
     <div className="luxury-prayer-content"><div className="luxury-prayer-label"><Sun size={27} aria-hidden="true"/><span>{next&&"system" in next?"التنبيه القادم":"الصلاة القادمة"}</span></div>
      {next?<><strong>{PRAYER_LABELS[next.prayer]}</strong><time dir="ltr">{prayerClock(next.at,next.zone)}</time><small>{"system" in next?(next.system?"تنبيه مجدول":"أذان مجدول"):"موعد تقريبي"} · متبقي {Math.ceil(next.remainingMs/60000).toLocaleString("ar")} دقيقة</small></>:<><strong>مواقيت الصلاة</strong><small>{ready?(hint||"اضبط موقعك وطريقة الحساب لعرض الموعد"):"جارٍ قراءة الإعدادات…"}</small></>}
     </div>
