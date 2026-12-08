@@ -429,7 +429,16 @@ try {
         console.error("Library cover and CTA actionability failure",book,size, String(error));
         throw error;
       }
-      await page.waitForTimeout(3800);
+      // A mounted reader shell is not proof that a book actually opened.
+      try {
+        await page.waitForFunction(id => {
+          if(id==="nafahat")return [...document.querySelectorAll(".react-pdf__Page canvas")].some(c=>c.width>0&&c.height>0&&c.getBoundingClientRect().height>0&&getComputedStyle(c).visibility!=="hidden");
+          return [...document.querySelectorAll(".offline-book-stage img")].some(img=>img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().height>0);
+        },book,{timeout:60000});
+      } catch(error) {
+        await page.screenshot({path:join(out,"failed-book-content-"+size.width+"-"+book+".png"),fullPage:false}).catch(()=>{});
+        throw new Error("Book content did not render: "+book+" "+size.width+"px: "+String(error));
+      }
       const state = await page.evaluate(() => ({
         title: document.title,
         body: document.body.innerText.slice(0, 1300),

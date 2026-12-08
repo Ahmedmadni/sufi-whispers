@@ -13,6 +13,7 @@ describe("Book reader PDF.js API/worker integrity", () => {
     const source = readFileSync(new URL("../src/components/PdfBookViewer.tsx", import.meta.url), "utf8");
     expect(source).toContain('workerSrc = "/pdfjs/pdf.worker.min.mjs"');
     expect(source).not.toContain('from "pdfjs-dist/build/pdf.worker');
+    expect(source).toContain('"?v=" + encodeURIComponent(pdfjs.version)');
   });
   test("Vite startup prepares and serves the matching reader assets", async () => {
     const config = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8");
@@ -25,4 +26,15 @@ describe("Book reader PDF.js API/worker integrity", () => {
       expect(existsSync(new URL(`../public/pdfjs/${folder}`, import.meta.url))).toBe(true);
     }
   });
+});
+
+test("web and Android smoke require actual rendered book content",()=>{
+ const web=readFileSync(new URL("../scripts/smoke-web-preview.mjs",import.meta.url),"utf8");
+ const mobile=readFileSync(new URL("../scripts/smoke-mobile-books.mjs",import.meta.url),"utf8");
+ expect(web).toContain('["x", "--no-install", "vite", "dev"');
+ expect(web).toContain("staged.equals(readFileSync(workerFile))");
+ expect(web).toContain("web-book-canvas");
+ expect(web).toContain("await verifyWebBooks()");
+ expect(mobile).toContain("Book content did not render");
+ expect(mobile).toContain("img.complete&&img.naturalWidth>0");
 });
