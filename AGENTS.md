@@ -1,5 +1,7 @@
 # Project decisions
 
+- Prepare PDF.js assets from React-PDF's own dependency when Vite config loads, because supervised previews can bypass package-script preflight.
+
 - Use Cairo display, Tajawal interface body (approved December 2, 2026), and preserve IBM Plex Sans Arabic Quran-reader fallback and Uthmanic Hafs Quran typefaces; these preserve established reading conventions and the verified Quran text presentation.
 - Keep the home opening on existing local mosque, shaykh, and transparent logo assets; this preserves the association's authentic identity and avoids external image dependencies.
 - Scope dark hero color tokens to the photographic opening scene so its text remains readable in both site appearance modes.

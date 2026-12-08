@@ -14,4 +14,15 @@ describe("Book reader PDF.js API/worker integrity", () => {
     expect(source).toContain('workerSrc = "/pdfjs/pdf.worker.min.mjs"');
     expect(source).not.toContain('from "pdfjs-dist/build/pdf.worker');
   });
+  test("Vite startup prepares and serves the matching reader assets", async () => {
+    const config = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8");
+    expect(config).toContain('import "./scripts/prepare-pdf-assets.mjs"');
+    await import("../scripts/prepare-pdf-assets.mjs");
+    const { workerFile } = readerPdfjsAssets();
+    const staged = readFileSync(new URL("../public/pdfjs/pdf.worker.min.mjs", import.meta.url));
+    expect(staged.equals(readFileSync(workerFile))).toBe(true);
+    for (const folder of ["cmaps", "standard_fonts"]) {
+      expect(existsSync(new URL(`../public/pdfjs/${folder}`, import.meta.url))).toBe(true);
+    }
+  });
 });
