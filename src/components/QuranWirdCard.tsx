@@ -41,7 +41,7 @@ export function QuranWirdCard() {
         </label>
         <progress className="w-full" max={604} value={state.completed} aria-label="تقدم الختمة"/>
         <p className="text-sm">{state.completed.toLocaleString("ar-EG")} من ٦٠٤ صفحة</p>
-        {state.completed === 604 && <button className="min-h-11 rounded-lg glass-gold px-4" onClick={()=>{if(window.confirm("بدء ختمة جديدة؟")) save({...state,completed:0,lastDay:""});}}>بدء ختمة جديدة</button>}
+        {state.completed === 604 && <button className="min-h-11 rounded-lg glass-gold px-4" onClick={()=>{if(window.confirm("بدء ختمة جديدة؟")) save({...state,completed:0,lastDay:"",khatmaDay:"",khatmaStart:undefined});}}>بدء ختمة جديدة</button>}
       </>}
       {range && !(state.mode === "khatma" && state.completed === 604) && <>
         <p className="font-display">ورد اليوم: {range.start === range.end ? "صفحة " + range.start : "الصفحات " + range.start + " – " + range.end}</p>
