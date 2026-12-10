@@ -54,7 +54,7 @@ export const Route = createFileRoute("/dhikr")({
 
 function DhikrPage() {
   const d = useDhikr();
-  const [wird, setWird] = useState(() => currentWird());
+  const [wird, setWird] = useState(() => currentWird(new Date(2000, 0, 1, 12)));
   const [manual, setManual] = useState("");
   const [prayerTimes, setPrayerTimes] = useState<PrayerTimeSettings | null>(null);
   const [timeDraft, setTimeDraft] = useState<PrayerTimeSettings>(APPROXIMATE_TIMES);
@@ -135,7 +135,7 @@ function DhikrPage() {
     if (wird.phase === "asma") {
       const before = d.activeProgress.count;
       d.addToName(n);
-      if (before + n >= NAME_TARGET) {
+      if (before < NAME_TARGET && before + n >= NAME_TARGET) {
         lastMilestone.current = 0;
         toast("تمّ إتمام الاسم", {
           description: `أتممتَ ذكر «${d.active.name}» مائة ألف مرة. انتقل إلى الاسم التالي.`,
@@ -224,8 +224,8 @@ function DhikrPage() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                const v = parseInt(manual, 10);
-                if (Number.isFinite(v) && v > 0) bump(v);
+                const v = Number(manual);
+                if (Number.isSafeInteger(v) && v > 0) bump(v);
                 setManual("");
               }}
               className="flex items-center gap-1"
@@ -296,6 +296,44 @@ function DhikrPage() {
               المتبقّي لإتمام الاسم: {formatNumber(d.stats.remaining)} مرة — إجمالي ما ذكرتَه في كل
               الأسماء: {formatNumber(d.stats.totalCount)} مرة خلال {formatDuration(d.stats.totalElapsed)}.
             </p>
+        </section>
+
+        <section className="glass rounded-2xl p-4 sm:p-6 space-y-3" aria-label="متابعة السبحة اليدوية">
+          <h3 className="font-display text-gold-soft text-lg">متابعة السبحة اليدوية</h3>
+          <p className="text-sm">الاسم الحالي: {d.active.name} — المتبقي: {formatNumber(d.stats.remaining)}</p>
+          <p className="text-xs text-muted-foreground">سجّل ما أتممته بالسبحة اليدوية. لا يلزم تشغيل المؤقت.</p>
+          <p className="text-xs">تاريخ البداية: {d.hydrated && d.activeProgress.startedAt ? new Date(d.activeProgress.startedAt).toLocaleDateString("ar-EG") : "—"}</p>
+          <div className="flex flex-wrap gap-2">
+            {[1000, 5000, 10000].map(n => (
+              <button key={n} type="button" disabled={!d.hydrated || d.stats.remaining === 0} onClick={() => d.addToName(n)}
+                className="min-h-11 rounded-lg glass-gold px-4 py-2 disabled:opacity-40">+{formatNumber(n)}</button>
+            ))}
+          </div>
+          <form className="flex flex-wrap gap-2" onSubmit={e => {
+            e.preventDefault();
+            const n = Number(manual);
+            if (Number.isSafeInteger(n) && n > 0 && n <= d.stats.remaining) { d.addToName(n); setManual(""); }
+            else toast.error("أدخل عددًا صحيحًا موجبًا لا يتجاوز المتبقي.");
+          }}>
+            <input aria-label="عدد الذكر اليدوي" inputMode="numeric" value={manual} onChange={e => setManual(e.target.value)}
+              className="min-h-11 w-32 rounded-lg border border-gold/25 bg-background px-3" placeholder="عدد الذكر" />
+            <button type="submit" disabled={!d.hydrated || !d.stats.remaining} className="min-h-11 rounded-lg glass-gold px-4 disabled:opacity-40">تسجيل</button>
+          </form>
+          <p className="text-sm">إجمالي التقدم: {formatNumber(d.stats.totalCount)} / {formatNumber(NAME_TARGET * DHIKR_NAMES.length)}</p>
+          {d.stats.remaining === 0 && d.state.activeIndex < DHIKR_NAMES.length - 1 && (
+            <button type="button" disabled={d.running} onClick={() => { if (window.confirm("هل تؤكد الانتقال إلى الاسم التالي؟")) d.completeAndAdvance(); }}
+              className="min-h-11 rounded-lg bg-primary text-primary-foreground px-4">تأكيد الانتقال إلى {DHIKR_NAMES[d.state.activeIndex + 1]?.name}</button>
+          )}
+          <button type="button" disabled={!d.state.manualHistory?.length} onClick={() => { if (window.confirm("هل تريد التراجع عن آخر تسجيل؟")) d.undoLastManualBatch(); }}
+            className="min-h-11 rounded-lg border border-gold/25 px-4 disabled:opacity-40">التراجع عن آخر تسجيل</button>
+          <details>
+            <summary className="cursor-pointer text-sm text-gold-soft">آخر عمليات التسجيل</summary>
+            <ul className="mt-2 space-y-2 text-xs">
+              {(d.state.manualHistory ?? []).slice(-10).reverse().map((entry, i) => (
+                <li key={i}>{DHIKR_NAMES.find(n => n.id === entry.nameId)?.name} — {formatNumber(entry.amount)} — {new Date(entry.at).toLocaleString("ar-EG")}</li>
+              ))}
+            </ul>
+          </details>
         </section>
 
         {/* الأسماء الثلاثة عشر */}
@@ -398,6 +436,7 @@ function DhikrPage() {
             <button
               type="button"
               onClick={() => {
+                if (!window.confirm("هل تريد حذف جميع بيانات تقدم الذكر؟")) return;
                 d.reset();
                 lastMilestone.current = 0;
                 toast("تمت إعادة الضبط");
