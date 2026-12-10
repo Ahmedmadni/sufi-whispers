@@ -73,6 +73,15 @@ function validDhikr(raw: string): void {
   if (!dateString(daily.date) || !natural(daily.salawat, 1e12) || !natural(daily.istighfar, 1e12)) {
     throw new Error("عدادات الأوراد اليومية غير صالحة.");
   }
+  if (data.manualHistory !== undefined) {
+    if (!Array.isArray(data.manualHistory) || data.manualHistory.length > 100) throw new Error("سجل دفعات الذكر غير صالح.");
+    for (const entry of data.manualHistory) {
+      const row = object(entry, "دفعة الذكر");
+      if (!DHIKR_NAMES.some(n => n.id === row.nameId) || !natural(row.amount, NAME_TARGET) || row.amount === 0 || !natural(row.at, 1e14)) {
+        throw new Error("دفعة ذكر غير صالحة.");
+      }
+    }
+  }
   const names = object(data.names, "الأسماء");
   if (Object.keys(names).some(k => !DHIKR_NAMES.some(n => n.id === k))) {
     throw new Error("تحتوي نسخة الأذكار على أسماء غير معروفة.");
