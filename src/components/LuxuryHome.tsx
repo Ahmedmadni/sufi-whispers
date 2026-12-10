@@ -11,7 +11,10 @@ import {PRAYER_LABELS,prayerClock} from "@/lib/prayer-times";
 import {createHomePrayerPoll} from "@/lib/home-prayer-poll";
 import {ResumeBar} from "@/components/ResumeBar";
 import {IslamicCalendarCard} from "@/components/IslamicCalendarCard";
+import {IslamicDivider} from "@/components/IslamicDivider";
 export function LuxuryHome(){
+ const [period,setPeriod]=useState("night");
+ useEffect(()=>{const refresh=()=>{const h=new Date().getHours();setPeriod(h>=4&&h<7?"dawn":h>=7&&h<17?"day":h>=17&&h<19?"sunset":"night");};refresh();const timer=window.setInterval(refresh,60000);window.addEventListener("focus",refresh);return()=>{window.clearInterval(timer);window.removeEventListener("focus",refresh);};},[]);
  const [next,setNext]=useState<ReturnType<typeof nextHomePrayer>|ReturnType<typeof nextNativeHomePrayer>>(null);
  const [ready,setReady]=useState(false),[hint,setHint]=useState("");
  useEffect(()=>{
@@ -43,7 +46,7 @@ export function LuxuryHome(){
    <div className="luxury-welcome">السلام عليكم<br/><span>أهلًا بعودتكم</span></div>
   </div>
   <div className="luxury-bento">
-   <Link to="/visit-tools" search={{tab:"prayer"}} className="luxury-tile luxury-prayer" aria-label="الصلاة القادمة وإعدادات الأذان">
+   <Link to="/visit-tools" search={{tab:"prayer"}} className="luxury-tile luxury-prayer" data-period={period} aria-label="الصلاة القادمة وإعدادات الأذان">
     <div className="luxury-prayer-art" aria-hidden="true"><img src={makkah.url} alt="" loading="lazy" decoding="async" title="الحرم المكي — تصوير GusJuned، CC BY-SA 3.0" /><span><ChevronLeft size={18}/></span></div>
     <div className="luxury-prayer-content"><div className="luxury-prayer-label"><Sun size={27} aria-hidden="true"/><span>{next&&"system" in next?"التنبيه القادم":"الصلاة القادمة"}</span></div>
      {next?<><strong>{PRAYER_LABELS[next.prayer]}</strong><time dir="ltr">{prayerClock(next.at,next.zone)}</time><small>{"system" in next?(next.system?"تنبيه مجدول":"أذان مجدول"):"موعد تقريبي"} · متبقي {Math.ceil(next.remainingMs/60000).toLocaleString("ar")} دقيقة</small></>:<><strong>مواقيت الصلاة</strong><small>{ready?(hint||"اضبط موقعك وطريقة الحساب لعرض الموعد"):"جارٍ قراءة الإعدادات…"}</small></>}
@@ -57,6 +60,7 @@ export function LuxuryHome(){
    <Link to="/radio" className="luxury-tile luxury-shortcut"><AudioLines aria-hidden="true"/><span>الإذاعة والأذان</span></Link>
    <ResumeBar/>
   </div>
+  <IslamicDivider/>
   <IslamicCalendarCard/>
  </section>;
 }
