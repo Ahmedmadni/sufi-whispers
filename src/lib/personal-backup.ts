@@ -2,6 +2,7 @@
  * Offline, schema-validated personal backup. No Quran, book PDFs, source images
  * or arbitrary browser storage keys are exported or restored.
  */
+import { QURAN_WIRD_KEY, validateQuranWird } from "@/lib/quran-wird";
 import { books } from "@/data/books";
 import { DHIKR_NAMES, NAME_TARGET } from "@/data/dhikr";
 import { validatePrayerTimes } from "@/lib/wird-times";
@@ -14,6 +15,7 @@ export const PERSONAL_BACKUP_VERSION = 1;
 export const PERSONAL_BACKUP_MAX_BYTES = 128 * 1024;
 const CORE_KEYS = [
   "rihab-dhikr-v1",
+  QURAN_WIRD_KEY,
   "quran:last-position",
   "rihab:printed-mushaf:bookmarks:v1",
   "rihab:printed-mushaf:last-page:v1",
@@ -84,6 +86,7 @@ function validDhikr(raw: string): void {
   }
 }
 function validateEntry(key: string, raw: string): void {
+  if (key === QURAN_WIRD_KEY) { validateQuranWird(json(raw, key)); return; }
   if (key === "rihab-dhikr-v1") return validDhikr(raw);
   if (key === WIRD_TIMES_KEY) {
     validateWirdTimes(json(raw, key));
