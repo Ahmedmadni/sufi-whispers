@@ -197,10 +197,45 @@ export async function listenForWirdOpens(): Promise<void> {
     actions: [{ id: "open-wird", title: "فتح الورد", foreground: true },
       { id: "listen-wird", title: "الاستماع للحزب", foreground: true }] }] });
   await native.addListener("localNotificationActionPerformed", event => {
+    if (event.notification?.extra?.wird === 604) { window.location.hash = "#/"; window.location.reload(); return; }
     const destination = wirdReminderDestination(event.notification?.extra?.wird, event.actionId);
     if (!destination) return;
     if (window.location.hash !== destination) window.location.hash = destination;
     // A repeated same-book notification must still reopen the requested chapter.
     window.location.reload();
   });
+}
+
+export const QURAN_REMINDER_KEY = "rihab:quran-reminder:v1";
+const QURAN_REMINDER_ID = 1604;
+export function quranReminderItem(time: string): Reminder {
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error("موعد غير صالح");
+  return { id: QURAN_REMINDER_ID, title: "الورد القرآني اليومي", body: "حان وقت وردك القرآني. افتح الصفحة الرئيسية لمتابعة القراءة.", schedule: { on: clock(time), allowWhileIdle: true }, isExactNotification: false, actionTypeId: "", extra: { wird: 604 } };
+}
+export async function setQuranReminder(time: string, enabled: boolean): Promise<void> {
+  const item = quranReminderItem(time);
+  const native = nativeReminders();
+  if (!native) throw new Error("التذكير متاح في تطبيق Android فقط.");
+  const cancel = { notifications: [{ id: item.id }] };
+  const previous = localStorage.getItem(QURAN_REMINDER_KEY);
+  if (enabled) {
+    let permission = await native.checkPermissions();
+    if (permission.display !== "granted") permission = await native.requestPermissions();
+    if (permission.display !== "granted") throw new Error("لم يتم منح إذن الإشعارات.");
+  }
+  try {
+    await native.cancel(cancel);
+    if (enabled) {
+      await native.schedule({ notifications: [item] });
+      if (!(await native.getPending()).notifications.some(n => n.id === item.id)) throw new Error("تعذر تأكيد الجدولة.");
+    }
+    localStorage.setItem(QURAN_REMINDER_KEY, JSON.stringify({time, enabled}));
+  } catch (error) {
+    await native.cancel(cancel);
+    if (previous) {
+      const old = JSON.parse(previous);
+      if (old.enabled === true) await native.schedule({notifications:[quranReminderItem(old.time)]});
+    }
+    throw error;
+  }
 }
