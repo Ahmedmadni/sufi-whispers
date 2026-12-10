@@ -107,3 +107,9 @@
 .rihab-classic-radio :where(a,button,summary,input):focus-visible,.rihab-radio-page :where(a,button):focus-visible{outline:3px solid #f0d79e;outline-offset:3px;}
 @media(min-width:700px){.radio-page-main{padding-inline:24px;}.rihab-classic-radio{padding:20px;}.radio-console{padding:24px;min-height:200px;grid-template-columns:minmax(0,1fr) 140px;}.radio-recordings{grid-template-columns:repeat(3,minmax(0,1fr));}.radio-recording{padding:16px;}}
 @media(max-width:359px){.rihab-classic-radio{padding:9px;}.radio-console{padding:12px 8px;grid-template-columns:minmax(0,1fr) 72px;}.radio-console-status{flex-wrap:wrap;}.radio-page-main{padding-inline:9px;}}
+
+/* Local civil-time ambience; independent of calculated prayer times. */
+.luxury-tile.luxury-prayer[data-period="dawn"]{background:linear-gradient(125deg,#173653,#294e70);color:#fff;}
+.luxury-tile.luxury-prayer[data-period="day"]{background:linear-gradient(125deg,#59451e,#80602c);color:#fff;}
+.luxury-tile.luxury-prayer[data-period="sunset"]{background:linear-gradient(125deg,#63352d,#82502f);color:#fff;}
+.luxury-tile.luxury-prayer[data-period="night"]{background:linear-gradient(125deg,#102536,#12483c);color:#fff;}
