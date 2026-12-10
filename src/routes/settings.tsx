@@ -1,3 +1,4 @@
+import { QuranReminderSettings } from "@/components/QuranReminderSettings";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { ArrowRight, BellRing, Copy, Download, FileUp, HardDriveDownload, ShieldCheck } from "lucide-react";
@@ -304,6 +305,7 @@ function SettingsPage() {
           {reminderNotice && <p role="status" className="text-sm text-gold-soft">{reminderNotice}</p>}
         </section>
 
+        <QuranReminderSettings />
         <section className="glass rounded-2xl p-4 sm:p-6 space-y-3" aria-labelledby="backup-export-heading">
           <div className="flex items-center gap-2">
             <HardDriveDownload size={20} className="text-gold-soft" />
