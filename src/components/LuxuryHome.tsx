@@ -10,6 +10,7 @@ import {exactAdhan} from "@/lib/exact-adhan";
 import {PRAYER_LABELS,prayerClock} from "@/lib/prayer-times";
 import {createHomePrayerPoll} from "@/lib/home-prayer-poll";
 import {ResumeBar} from "@/components/ResumeBar";
+import {IslamicCalendarCard} from "@/components/IslamicCalendarCard";
 export function LuxuryHome(){
  const [next,setNext]=useState<ReturnType<typeof nextHomePrayer>|ReturnType<typeof nextNativeHomePrayer>>(null);
  const [ready,setReady]=useState(false),[hint,setHint]=useState("");
@@ -56,5 +57,6 @@ export function LuxuryHome(){
    <Link to="/radio" className="luxury-tile luxury-shortcut"><AudioLines aria-hidden="true"/><span>الإذاعة والأذان</span></Link>
    <ResumeBar/>
   </div>
+  <IslamicCalendarCard/>
  </section>;
 }
