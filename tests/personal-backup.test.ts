@@ -95,3 +95,18 @@ describe("offline personal backup and safe restoration", () => {
     expect(current.data.get("reader.page.nafahat")).toBeUndefined();
   });
 });
+
+test("validates optional manual dhikr history without breaking legacy backups", () => {
+  const backup = JSON.parse(exportPersonalBackup(sample()));
+  const key = "rihab-dhikr-v1";
+  const state = JSON.parse(backup.data[key]);
+  const valid = { nameId: "allah", amount: 1500, at: 1470000000 };
+  state.manualHistory = [valid];
+  backup.data[key] = JSON.stringify(state);
+  expect(JSON.parse(parsePersonalBackup(JSON.stringify(backup)).data[key]!).manualHistory).toEqual([valid]);
+  for (const history of [null, {}, [{ ...valid, amount: -1 }], [{ ...valid, amount: 0 }], [{ ...valid, nameId: "unknown" }], [{ ...valid, at: "invalid" }], Array(101).fill(valid)]) {
+    state.manualHistory = history;
+    backup.data[key] = JSON.stringify(state);
+    expect(() => parsePersonalBackup(JSON.stringify(backup))).toThrow();
+  }
+});
