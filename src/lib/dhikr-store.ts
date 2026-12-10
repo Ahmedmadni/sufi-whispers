@@ -21,6 +21,7 @@ export type DhikrState = {
   streak: number;
   lastActiveDate: string | null;
   totalSessions: number;
+  manualHistory?: Array<{ nameId: string; amount: number; at: number }>;
 };
 
 const emptyName = (): NameProgress => ({ count: 0, elapsedMs: 0, startedAt: null, completedAt: null });
@@ -37,6 +38,7 @@ function initial(): DhikrState {
     streak: 0,
     lastActiveDate: null,
     totalSessions: 0,
+    manualHistory: [],
   };
 }
 
@@ -155,18 +157,19 @@ export function useDhikr() {
     });
   }, []);
 
-  /** يضيف عددًا إلى الاسم الحالي، وينتقل تلقائيًا عند بلوغ الهدف. */
+  /** تسجيل دفعة دون انتقال تلقائي. */
   const addToName = useCallback((amount: number) => {
-    sessionCount.current += amount;
-    let completedName: string | null = null;
+    if (!Number.isSafeInteger(amount) || amount <= 0) return;
+    sessionCount.current += Math.min(amount, NAME_TARGET - (state.names[DHIKR_NAMES[state.activeIndex]!.id]?.count ?? 0));
     setState((s) => {
       const active = DHIKR_NAMES[s.activeIndex]!;
       const np = s.names[active.id] ?? emptyName();
       const count = Math.min(NAME_TARGET, np.count + amount);
       const done = count >= NAME_TARGET;
-      if (done && !np.completedAt) completedName = active.name;
+      if (count === np.count) return s;
       const next: DhikrState = bumpStreak({
         ...s,
+        manualHistory: [...(s.manualHistory ?? []).slice(-99), { nameId: active.id, amount: count - np.count, at: Date.now() }],
         names: {
           ...s.names,
           [active.id]: {
@@ -177,10 +180,25 @@ export function useDhikr() {
           },
         },
       });
-      if (done && s.activeIndex < DHIKR_NAMES.length - 1) next.activeIndex = s.activeIndex + 1;
       return next;
     });
-    return () => completedName;
+  }, [state.activeIndex, state.names]);
+
+  const completeAndAdvance = useCallback(() => {
+    setState(s => {
+      if ((s.names[DHIKR_NAMES[s.activeIndex]!.id]?.count ?? 0) < NAME_TARGET) return s;
+      return { ...s, activeIndex: Math.min(s.activeIndex + 1, DHIKR_NAMES.length - 1) };
+    });
+  }, []);
+
+  const undoLastManualBatch = useCallback(() => {
+    setState(s => {
+      const history = s.manualHistory ?? [];
+      const last = history[history.length - 1];
+      if (!last || !s.names[last.nameId]) return s;
+      const np = s.names[last.nameId];
+      return { ...s, manualHistory: history.slice(0, -1), names: { ...s.names, [last.nameId]: { ...np, count: Math.max(0, np.count - last.amount), completedAt: null } } };
+    });
   }, []);
 
   const addDaily = useCallback((phase: Exclude<WirdPhase, "asma">, amount: number) => {
@@ -223,6 +241,8 @@ export function useDhikr() {
     startSession,
     stopSession,
     addToName,
+    completeAndAdvance,
+    undoLastManualBatch,
     addDaily,
     setActiveIndex,
     reset,
