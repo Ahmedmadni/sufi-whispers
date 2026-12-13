@@ -17,6 +17,9 @@ begin
  end;
  if not rejected then raise exception 'Duplicate claim accepted'; end if;
  perform public.khatma_claim(rid,4,'other',other_token);
+ if public.khatma_mine(t)->'owned' <> jsonb_build_array(rid) then raise exception 'Owner recovery failed'; end if;
+ if public.khatma_mine(other_token)->'parts'->(rid::text) <> '[4]'::jsonb then raise exception 'Participant recovery failed'; end if;
+ if public.khatma_mine(gen_random_uuid()) <> '{"owned":[],"parts":{}}'::jsonb then raise exception 'Foreign participation exposed'; end if;
  perform public.khatma_complete(rid,4,other_token);
  perform public.khatma_comment(rid,'spoof','test comment',other_token);
  select id into cid from khatma_private.comments where request_id=rid and name='other';
@@ -27,6 +30,7 @@ begin
  update khatma_private.comments set hidden_at=now() where id=cid;
  if jsonb_array_length(public.khatma_list(rid)->0->'comments')<>0 then raise exception 'Hidden comment exposed'; end if;
  update khatma_private.requests set expires_at=now() where id=rid;
+ if public.khatma_mine(t) <> '{"owned":[],"parts":{}}'::jsonb then raise exception 'Expired participation exposed'; end if;
  if public.khatma_list(rid)<>'[]'::jsonb then raise exception 'Expired request exposed'; end if;
  delete from khatma_private.requests where id=rid and expires_at<=now();
  if exists(select 1 from khatma_private.parts where request_id=rid) or exists(select 1 from khatma_private.comments where request_id=rid) or exists(select 1 from khatma_private.reports where comment_id=cid) then raise exception 'Cascade failed'; end if;
