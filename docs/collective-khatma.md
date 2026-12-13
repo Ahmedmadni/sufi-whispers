@@ -1,0 +1,4 @@
+# الختمة القرآنية الجماعية — إعداد الخدمة
+This migration is not deployed automatically. Create a Supabase project, enable pg_cron, and apply the migration using the SQL editor or CLI. Never embed a service-role key in the app.
+The public RPC interface uses anonymous capability UUIDs generated with crypto.randomUUID(), retained privately on the device. Public reads never return tokens. A request is visible for seven days; cron deletes expired rows and cascades to reservations and comments each minute. Configure backup retention separately; do not promise immediate deletion from backups.
+Before public rollout: configure abuse/rate limits, moderation/reporting, test concurrent claims and expiry on a real database, and connect the app using only the public project URL and publishable key. The UI and invitation links are a subsequent integration step. Do not advertise this feature as live before deployment and end-to-end verification.
