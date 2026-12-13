@@ -31,4 +31,32 @@ begin
  delete from khatma_private.requests where id=rid and expires_at<=now();
  if exists(select 1 from khatma_private.parts where request_id=rid) or exists(select 1 from khatma_private.comments where request_id=rid) or exists(select 1 from khatma_private.reports where comment_id=cid) then raise exception 'Cascade failed'; end if;
 end $$;
+do $
+declare t uuid := gen_random_uuid(); rid uuid; rejected boolean := false;
+begin
+ if has_schema_privilege('anon','khatma_private','USAGE') or has_schema_privilege('authenticated','khatma_private','USAGE') then raise exception 'Private schema exposed'; end if;
+ rid := public.khatma_create('owner','limit',array[1,2,3],t);
+ perform public.khatma_create('owner','limit',array[1,2,3],t);
+ perform public.khatma_create('owner','limit',array[1,2,3],t);
+ begin
+  perform public.khatma_create('owner','limit',array[1,2,3],t);
+ exception when raise_exception then
+  if SQLERRM <> 'Active request limit' then raise; end if;
+  rejected := true;
+ end;
+ if not rejected then raise exception 'Request limit bypassed'; end if;
+ perform public.khatma_comment(rid,'owner','first',t);
+ rejected := false;
+ begin
+  perform public.khatma_comment(rid,'owner','second',t);
+ exception when raise_exception then
+  if SQLERRM <> 'Comment cooldown' then raise; end if;
+  rejected := true;
+ end;
+ if not rejected then raise exception 'Comment cooldown bypassed'; end if;
+ if public.khatma_list(rid)::text like '%'||t::text||'%' then raise exception 'Capability exposed'; end if;
+end $;
+set local role anon;
+select public.khatma_list(null);
+reset role;
 rollback;
