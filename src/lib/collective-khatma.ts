@@ -1,0 +1,13 @@
+export type Khatma = {id:string;name:string;reason:string;expires_at:string;parts:{part:number;name:string;completed:boolean}[];comments:{name:string;body:string;created_at:string}[]};
+export const khatmaConfigured = Boolean(import.meta.env?.VITE_KHATMA_URL && import.meta.env?.VITE_KHATMA_KEY);
+export const KHATMA_PARTS = Array.from({length:30},(_,i)=>i+1);
+export function validOwnerParts(parts:number[]) {return parts.length>=3 && parts.length<=30 && new Set(parts).size===parts.length && parts.every(p=>Number.isInteger(p)&&p>=1&&p<=30);}
+export async function khatmaRpc<T>(method:string,args:Record<string,unknown>):Promise<T>{
+ const url=import.meta.env.VITE_KHATMA_URL, key=import.meta.env.VITE_KHATMA_KEY;
+ if(!url||!key) throw new Error("خدمة الختمات غير مفعلة بعد.");
+ const response=await fetch(url.replace(/\/$/,"")+"/rest/v1/rpc/khatma_"+method,{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store"});
+ if(!response.ok) throw new Error("تعذر تنفيذ الطلب. ربما حُجز الجزء أو انتهت صلاحية الختمة.");
+ const body=await response.text();
+ return (body ? JSON.parse(body) : undefined) as T;
+}
+export function khatmaInvite(id:string){return "https://sufi-whispers.lovable.app/?khatma="+encodeURIComponent(id)+"#collective-khatma";}
