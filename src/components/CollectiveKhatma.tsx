@@ -4,7 +4,7 @@ const KEY="rihab:khatma-token:v1";
 export function CollectiveKhatma(){
  const [rows,setRows]=useState<Khatma[]>([]),[name,setName]=useState(""),[reason,setReason]=useState(""),[parts,setParts]=useState<number[]>([]),[comment,setComment]=useState(""),[active,setActive]=useState(""),[token,setToken]=useState(""),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
  const [mine,setMine]=useState<Record<string,number[]>>({});
- const refresh=async()=>{setRows(await khatmaRpc<Khatma[]>("list",{p_id:null}));};
+ const refresh=async()=>{const next=await khatmaRpc<Khatma[]>("list",{p_id:null});setRows(next);setMine(old=>{const live=Object.fromEntries(Object.entries(old).filter(([id])=>next.some(r=>r.id===id)));try{localStorage.setItem(KEY+":parts",JSON.stringify(live));}catch{}return live;});};
  useEffect(()=>{if(!khatmaConfigured)return;try{let t=localStorage.getItem(KEY);if(!t){t=crypto.randomUUID();localStorage.setItem(KEY,t);}setToken(t);setMine(JSON.parse(localStorage.getItem(KEY+":parts")||"{}"));setActive(new URLSearchParams(location.search).get("khatma")||"");}catch{setMessage("تعذر حفظ هوية المشاركة على الجهاز.");}const load=()=>void refresh().catch(()=>setMessage("تعذر الاتصال بخدمة الختمات."));load();const timer=window.setInterval(load,15000);return()=>window.clearInterval(timer);},[]);
  const run=async(fn:()=>Promise<void>)=>{setBusy(true);setMessage("");try{await fn();await refresh();}catch(e){setMessage(e instanceof Error?e.message:"تعذر تنفيذ الطلب.");}finally{setBusy(false);}};
  const remember=(id:string,p:number[])=>{const next={...mine,[id]:[...(mine[id]||[]),...p]};localStorage.setItem(KEY+":parts",JSON.stringify(next));setMine(next);};
