@@ -1,0 +1,45 @@
+name: Khatma database
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/khatma-database.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/khatma-database.yml'
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start isolated PostgreSQL with pg_cron
+        run: |
+          docker run -d --name khatma-db -e POSTGRES_PASSWORD=test-only postgres:16
+          for i in $(seq 1 60); do
+            if docker exec khatma-db pg_isready -U postgres; then break; fi
+            sleep 1
+          done
+          docker exec khatma-db sh -c 'apt-get update && apt-get install -y postgresql-16-cron'
+          docker exec khatma-db psql -U postgres -v ON_ERROR_STOP=1 -c "ALTER SYSTEM SET shared_preload_libraries = 'pg_cron';"
+          docker restart khatma-db
+          for i in $(seq 1 60); do
+            if docker exec khatma-db pg_isready -U postgres; then break; fi
+            sleep 1
+          done
+          docker exec khatma-db psql -U postgres -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN;'
+      - name: Apply migrations and run regression checks
+        run: |
+          set -euo pipefail
+          for file in supabase/migrations/*.sql; do
+            docker exec -i khatma-db psql -U postgres -v ON_ERROR_STOP=1 < "$file"
+          done
+          docker exec -i khatma-db psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/collective_khatma.sql
+          docker exec khatma-db psql -U postgres -v ON_ERROR_STOP=1 -c "SELECT jobname, schedule FROM cron.job WHERE jobname='rihab-khatma-expiry';"
+      - name: Database logs on failure
+        if: failure()
+        run: docker logs khatma-db
