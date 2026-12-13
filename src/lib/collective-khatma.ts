@@ -1,4 +1,4 @@
-export type Khatma = {id:string;name:string;reason:string;expires_at:string;parts:{part:number;name:string;completed:boolean}[];comments:{name:string;body:string;created_at:string}[]};
+export type Khatma = {id:string;name:string;reason:string;expires_at:string;parts:{part:number;name:string;completed:boolean}[];comments:{id?:string;name:string;body:string;created_at:string}[]};
 export const khatmaConfigured = Boolean(import.meta.env?.VITE_KHATMA_URL && import.meta.env?.VITE_KHATMA_KEY);
 export const KHATMA_PARTS = Array.from({length:30},(_,i)=>i+1);
 export function validOwnerParts(parts:number[]) {return parts.length>=3 && parts.length<=30 && new Set(parts).size===parts.length && parts.every(p=>Number.isInteger(p)&&p>=1&&p<=30);}
