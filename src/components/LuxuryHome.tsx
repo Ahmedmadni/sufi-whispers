@@ -13,6 +13,7 @@ import {ResumeBar} from "@/components/ResumeBar";
 import {IslamicCalendarCard} from "@/components/IslamicCalendarCard";
 import {IslamicDivider} from "@/components/IslamicDivider";
 import {QuranWirdCard} from "@/components/QuranWirdCard";
+import {CollectiveKhatma} from "@/components/CollectiveKhatma";
 export function LuxuryHome(){
  const [period,setPeriod]=useState("night");
  useEffect(()=>{const refresh=()=>{const h=new Date().getHours();setPeriod(h>=4&&h<7?"dawn":h>=7&&h<17?"day":h>=17&&h<19?"sunset":"night");};refresh();const timer=window.setInterval(refresh,60000);window.addEventListener("focus",refresh);return()=>{window.clearInterval(timer);window.removeEventListener("focus",refresh);};},[]);
@@ -63,6 +64,7 @@ export function LuxuryHome(){
   </div>
   <IslamicDivider/>
   <QuranWirdCard/>
+  <CollectiveKhatma/>
   <IslamicDivider/>
   <IslamicCalendarCard/>
  </section>;
