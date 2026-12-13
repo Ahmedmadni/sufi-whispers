@@ -129,3 +129,13 @@ describe("Opt-in Android ward reminder integrity", () => {
     expect(audit).toContain('"android.permission.SCHEDULE_EXACT_ALARM"');
   });
 });
+
+import { quranReminderItem, previousQuranReminder } from "../src/lib/wird-reminders";
+test("Quran reminder uses a separate inexact daily alarm and validates saved settings", () => {
+  const item = quranReminderItem("00:05");
+  expect(item.id).toBe(1604);
+  expect(item.schedule.on).toEqual({hour:0,minute:5});
+  expect(item.isExactNotification).toBe(false);
+  expect(previousQuranReminder(JSON.stringify({enabled:true,time:"00:05"}))).toEqual(item);
+  for (const raw of [null,"{invalid","null",JSON.stringify({enabled:true,time:"25:00"}),JSON.stringify({enabled:false,time:"08:00"})]) expect(previousQuranReminder(raw)).toBeNull();
+});
