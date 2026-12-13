@@ -212,12 +212,19 @@ export function quranReminderItem(time: string): Reminder {
   if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error("موعد غير صالح");
   return { id: QURAN_REMINDER_ID, title: "الورد القرآني اليومي", body: "حان وقت وردك القرآني. افتح الصفحة الرئيسية لمتابعة القراءة.", schedule: { on: clock(time), allowWhileIdle: true }, isExactNotification: false, actionTypeId: "", extra: { wird: 604 } };
 }
+export function previousQuranReminder(raw: string | null): Reminder | null {
+  try {
+    const value = raw ? JSON.parse(raw) : null;
+    return value?.enabled === true && typeof value.time === "string" ? quranReminderItem(value.time) : null;
+  } catch { return null; }
+}
 export async function setQuranReminder(time: string, enabled: boolean): Promise<void> {
   const item = quranReminderItem(time);
   const native = nativeReminders();
   if (!native) throw new Error("التذكير متاح في تطبيق Android فقط.");
   const cancel = { notifications: [{ id: item.id }] };
   const previous = localStorage.getItem(QURAN_REMINDER_KEY);
+  const previousItem = previousQuranReminder(previous);
   if (enabled) {
     let permission = await native.checkPermissions();
     if (permission.display !== "granted") permission = await native.requestPermissions();
@@ -231,10 +238,14 @@ export async function setQuranReminder(time: string, enabled: boolean): Promise<
     }
     localStorage.setItem(QURAN_REMINDER_KEY, JSON.stringify({time, enabled}));
   } catch (error) {
-    await native.cancel(cancel);
-    if (previous) {
-      const old = JSON.parse(previous);
-      if (old.enabled === true) await native.schedule({notifications:[quranReminderItem(old.time)]});
+    try {
+      await native.cancel(cancel);
+      if (previousItem) {
+        await native.schedule({ notifications: [previousItem] });
+        if (!(await native.getPending()).notifications.some(n => n.id === previousItem.id)) throw new Error("rollback unconfirmed");
+      }
+    } catch {
+      throw new Error("تعذر تحديث تذكير القرآن واستعادة الموعد السابق. أعد تفعيله من الإعدادات.");
     }
     throw error;
   }
