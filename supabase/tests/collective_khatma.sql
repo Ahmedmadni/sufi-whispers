@@ -63,4 +63,14 @@ end $$;
 set local role anon;
 select public.khatma_list(null);
 reset role;
+do $$
+declare h text := repeat('a',64);
+begin
+ if has_function_privilege('anon','public.khatma_gateway_allow(text)','EXECUTE') or has_function_privilege('authenticated','public.khatma_gateway_allow(text)','EXECUTE') then raise exception 'Limiter exposed'; end if;
+ for i in 1..60 loop
+  if not public.khatma_gateway_allow(h) then raise exception 'Premature limit'; end if;
+ end loop;
+ if public.khatma_gateway_allow(h) then raise exception 'Limit bypassed'; end if;
+ if public.khatma_gateway_allow('invalid') then raise exception 'Invalid identity accepted'; end if;
+end $$;
 rollback;
