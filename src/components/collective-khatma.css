@@ -1,0 +1,15 @@
+#collective-khatma { min-width: 0; overflow-wrap: anywhere; }
+#collective-khatma button, #collective-khatma article a { min-height: 44px; }
+#collective-khatma button:focus-visible, #collective-khatma a:focus-visible, #collective-khatma input:focus-visible, #collective-khatma textarea:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+#collective-khatma button[aria-pressed="true"] { border-width: 2px; font-weight: 700; box-shadow: inset 0 0 0 1px currentColor; }
+#collective-khatma article a { display: flex; align-items: center; }
+#collective-khatma article button { max-width: 100%; white-space: normal; }
+#collective-khatma textarea { min-height: 88px; resize: vertical; }
+#collective-khatma progress { height: 12px; }
+@media (max-width: 480px) {
+ #collective-khatma { padding-inline: 8px; }
+ #collective-khatma .grid-cols-6 { grid-template-columns: repeat(3,minmax(0,1fr)); }
+ #collective-khatma article .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ #collective-khatma article .grid > div { min-width: 0; }
+ #collective-khatma article .grid button { width: 100%; }
+}
