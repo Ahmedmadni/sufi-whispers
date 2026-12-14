@@ -1,3 +1,4 @@
+import "./collective-khatma.css";
 import {Link} from "@tanstack/react-router";
 import {khatmaPartPages} from "@/lib/khatma-part-pages";
 import {useEffect,useRef,useState} from "react";
