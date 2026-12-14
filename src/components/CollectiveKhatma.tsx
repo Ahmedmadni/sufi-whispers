@@ -19,7 +19,15 @@ export function CollectiveKhatma(){
  const refreshSequence=useRef(0);
  const refresh=async(t:string)=>{const sequence=++refreshSequence.current;const [next,personal]=await Promise.all([khatmaRpc<Khatma[]>("list",{p_id:null}),khatmaRpc<{owned:string[];parts:Record<string,number[]>}>("mine",{p_token:t})]);if(sequence!==refreshSequence.current)return;setRows(next);setOwned(personal.owned);setMine(personal.parts);setLoaded(true);setLoadFailed(false);};
  useEffect(()=>{if(!khatmaConfigured)return;let t:string;try{t=localStorage.getItem(KEY)||crypto.randomUUID();localStorage.setItem(KEY,t);localStorage.removeItem(KEY+":owned");localStorage.removeItem(KEY+":parts");setToken(t);setActive(new URLSearchParams(location.search).get("khatma")||"");}catch{setMessage("تعذر حفظ هوية المشاركة على الجهاز.");return;}const load=()=>{const pending=refresh(t);const sequence=refreshSequence.current;void pending.catch(()=>{if(sequence===refreshSequence.current)setLoadFailed(true);});};load();const timer=window.setInterval(load,15000);const onVisible=()=>{if(document.visibilityState==='visible')load();};document.addEventListener('visibilitychange',onVisible);return()=>{++refreshSequence.current;window.clearInterval(timer);document.removeEventListener('visibilitychange',onVisible);};},[]);
- const run=async(fn:()=>Promise<void>)=>{setBusy(true);setMessage("");try{await fn();await refresh(token);}catch(e){setMessage(e instanceof Error?e.message:"تعذر تنفيذ الطلب.");}finally{setBusy(false);}};
+ const mutationPending=useRef(false);
+ const run=async(fn:()=>Promise<void>)=>{
+  if(mutationPending.current||!token)return;
+  mutationPending.current=true;setBusy(true);setMessage("");
+  try{
+   try{await fn();}catch{setMessage("تعذر تأكيد العملية. تحقق من حالة الختمة قبل إعادة المحاولة.");try{await refresh(token);}catch{setLoadFailed(true);}return;}
+   try{await refresh(token);}catch{setLoadFailed(true);setMessage("تم تنفيذ العملية، لكن تعذر تحديث العرض. أعد تحديث الختمات دون تكرار العملية.");}
+  }finally{mutationPending.current=false;setBusy(false);}
+ };
  const selected=rows.find(r=>r.id===active);
  const visibleRows=rows.filter(r=>tab==="mine"?Boolean(mine[r.id]?.length):tab==="owned"?owned.includes(r.id):true);
  const button="rounded-lg border border-gold/40 px-3 py-2 disabled:opacity-50";
