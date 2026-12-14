@@ -1,6 +1,6 @@
 import {Link} from "@tanstack/react-router";
 import {khatmaPartPages} from "@/lib/khatma-part-pages";
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {KHATMA_PARTS,khatmaConfigured,khatmaRpc,khatmaInvite,validOwnerParts,type Khatma} from "@/lib/collective-khatma";
 const KEY="rihab:khatma-token:v1";
 export function CollectiveKhatma(){
@@ -8,8 +8,9 @@ export function CollectiveKhatma(){
  const [tab,setTab]=useState<"available"|"request"|"mine"|"owned">("available");
  const [owned,setOwned]=useState<string[]>([]);
  const [mine,setMine]=useState<Record<string,number[]>>({});
- const refresh=async(t:string)=>{const [next,personal]=await Promise.all([khatmaRpc<Khatma[]>("list",{p_id:null}),khatmaRpc<{owned:string[];parts:Record<string,number[]>}>("mine",{p_token:t})]);setRows(next);setOwned(personal.owned);setMine(personal.parts);};
- useEffect(()=>{if(!khatmaConfigured)return;let t:string;try{t=localStorage.getItem(KEY)||crypto.randomUUID();localStorage.setItem(KEY,t);localStorage.removeItem(KEY+":owned");localStorage.removeItem(KEY+":parts");setToken(t);setActive(new URLSearchParams(location.search).get("khatma")||"");}catch{setMessage("تعذر حفظ هوية المشاركة على الجهاز.");return;}const load=()=>void refresh(t).catch(()=>setMessage("تعذر الاتصال بخدمة الختمات."));load();const timer=window.setInterval(load,15000);return()=>window.clearInterval(timer);},[]);
+ const refreshSequence=useRef(0);
+ const refresh=async(t:string)=>{const sequence=++refreshSequence.current;const [next,personal]=await Promise.all([khatmaRpc<Khatma[]>("list",{p_id:null}),khatmaRpc<{owned:string[];parts:Record<string,number[]>}>("mine",{p_token:t})]);if(sequence!==refreshSequence.current)return;setRows(next);setOwned(personal.owned);setMine(personal.parts);};
+ useEffect(()=>{if(!khatmaConfigured)return;let t:string;try{t=localStorage.getItem(KEY)||crypto.randomUUID();localStorage.setItem(KEY,t);localStorage.removeItem(KEY+":owned");localStorage.removeItem(KEY+":parts");setToken(t);setActive(new URLSearchParams(location.search).get("khatma")||"");}catch{setMessage("تعذر حفظ هوية المشاركة على الجهاز.");return;}const load=()=>void refresh(t).catch(()=>setMessage("تعذر الاتصال بخدمة الختمات."));load();const timer=window.setInterval(load,15000);const onVisible=()=>{if(document.visibilityState==='visible')load();};document.addEventListener('visibilitychange',onVisible);return()=>{++refreshSequence.current;window.clearInterval(timer);document.removeEventListener('visibilitychange',onVisible);};},[]);
  const run=async(fn:()=>Promise<void>)=>{setBusy(true);setMessage("");try{await fn();await refresh(token);}catch(e){setMessage(e instanceof Error?e.message:"تعذر تنفيذ الطلب.");}finally{setBusy(false);}};
  const selected=rows.find(r=>r.id===active);
  const button="rounded-lg border border-gold/40 px-3 py-2 disabled:opacity-50";
