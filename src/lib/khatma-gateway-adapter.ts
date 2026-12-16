@@ -1,3 +1,4 @@
+import {upstreamPartError} from "./khatma-part-errors";
 const operations = new Set(["list","mine","create","claim","complete","comment","report"]);
 export function createKhatmaGatewayAdapter(config:{url:string;serviceKey:string;identitySecret:string;trustedIdentity:(request:Request)=>string|null;fetcher?:typeof fetch}) {
  const url = new URL(config.url);
@@ -7,7 +8,12 @@ export function createKhatmaGatewayAdapter(config:{url:string;serviceKey:string;
  const key=crypto.subtle.importKey("raw",encoder.encode(config.identitySecret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
  async function call(method:string,args:Record<string,unknown>){
   const response=await fetcher(new URL("/rest/v1/rpc/khatma_"+method,url),{method:"POST",headers:{apikey:config.serviceKey,Authorization:"Bearer "+config.serviceKey,"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)});
-  if(!response.ok) throw new Error("Gateway upstream failure");
+  if(!response.ok) {
+   const payload: unknown = await response.json().catch(()=>null);
+   const known = upstreamPartError(method,payload);
+   if(known) throw known;
+   throw new Error("Gateway upstream failure");
+  }
   const body=await response.text();
   return body?JSON.parse(body):null;
  }
