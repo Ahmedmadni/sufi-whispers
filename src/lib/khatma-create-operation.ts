@@ -14,7 +14,7 @@ const localMessages={
  mismatch:"هناك طلب نشر سابق غير مؤكد ببيانات أخرى. أدخل بياناته نفسها أو تحقق من ختماتك ثم ألغِ المحاولة السابقة.",
  stale:"انتهت المدة الآمنة لإعادة المحاولة. تحقق من ختماتك قبل إلغاء المحاولة السابقة.",
  corrupt:"تعذر قراءة بيانات المحاولة السابقة. تحقق من ختماتك قبل إلغائها.",
- changed:"تغيرت المحاولة في نافذة أخرى. حدّث الحالة قبل إلغائها.",
+ changed:"تغيرت المحاولة في نافذة أخرى. راجع ختماتك قبل إعادة المحاولة.",
  invalid:"بيانات طلب الختمة غير صالحة.",
  uncertain:"تعذر تأكيد النشر. أعد المحاولة بنفس البيانات؛ لن يُعاد إنشاء الختمة إذا نُشرت بالفعل.",
 } as const;
@@ -62,10 +62,13 @@ export async function discardPendingCreation(store:CreationStore,token:string,ex
   return {result:undefined,value:null};
  });
 }
-async function reserve(store:CreationStore,token:string,draft:ReturnType<typeof normalize>,now:number){
+async function reserve(store:CreationStore,token:string,draft:ReturnType<typeof normalize>,now:number,expectedPendingId:string|undefined){
  const key=await ownerKey(token);
  const fingerprint=await digest(JSON.stringify([token.toLowerCase(),draft.name,draft.reason,draft.parts]));
  const pending=await change<PendingCreation>(store,key,current=>{
+  // A stale Resume button must never mint a replacement UUID after another
+  // tab confirmed, discarded or replaced the operation it refers to.
+  if(expectedPendingId!==undefined&&(!validRecord(current)||current.id!==expectedPendingId))throw new LocalCreationError("changed");
   if(current!==undefined){
    if(!validRecord(current))throw new LocalCreationError("corrupt");
    if(stale(current,now))throw new LocalCreationError("stale");
@@ -79,9 +82,9 @@ async function reserve(store:CreationStore,token:string,draft:ReturnType<typeof 
  });
  return {key,pending};
 }
-export async function submitKhatmaCreation(store:CreationStore,token:string,draft:CreateDraft,rpc:(args:Record<string,unknown>)=>Promise<unknown>,now=Date.now()){
+export async function submitKhatmaCreation(store:CreationStore,token:string,draft:CreateDraft,rpc:(args:Record<string,unknown>)=>Promise<unknown>,now=Date.now(),expectedPendingId?:string){
  const normalized=normalize(draft);
- const {key,pending}=await reserve(store,token,normalized,now);
+ const {key,pending}=await reserve(store,token,normalized,now,expectedPendingId);
  // The committed local record must exist before dispatch. Any error or malformed
  // success leaves it intact. Never fall back to an unkeyed creation.
  const result=await rpc({p_name:normalized.name,p_reason:normalized.reason,p_parts:normalized.parts,p_token:token,p_operation_id:pending.id});

@@ -71,3 +71,20 @@ test("confirmed response survives cleanup failure and an outdated cancellation c
  await expect(submitKhatmaCreation(store,token,draft,async()=>{throw new Error("new request uncertain");},now+1)).rejects.toThrow();
  await expect(discardPendingCreation(store,token,old)).rejects.toMatchObject({code:"changed"});
 });
+
+test("outdated Resume cannot publish after another tab confirmed or replaced the operation",async()=>{
+ const {store}=memoryStore();
+ await expect(submitKhatmaCreation(store,token,draft,async()=>{throw new Error("lost");},now)).rejects.toThrow();
+ const pending=await pendingCreationStatus(store,token,now);
+ expect(pending.id).toBeDefined();
+ await submitKhatmaCreation(store,token,draft,async()=>resultId,now+1,pending.id);
+ let calls=0;
+ const rpc=async()=>{calls++;return resultId;};
+ await expect(submitKhatmaCreation(store,token,draft,rpc,now+2,pending.id)).rejects.toMatchObject({code:"changed"});
+ await expect(submitKhatmaCreation(store,token,draft,async()=>{throw new Error("new operation lost");},now+3)).rejects.toThrow();
+ const replacement=await pendingCreationStatus(store,token,now+3);
+ expect(replacement.id).not.toBe(pending.id);
+ await expect(submitKhatmaCreation(store,token,draft,rpc,now+4,pending.id)).rejects.toMatchObject({code:"changed"});
+ expect((await pendingCreationStatus(store,token,now+4)).id).toBe(replacement.id);
+ expect(calls).toBe(0);
+});
