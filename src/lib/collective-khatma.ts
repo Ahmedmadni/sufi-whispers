@@ -1,3 +1,4 @@
+import {clientPartError} from "./khatma-part-errors";
 import {khatmaGatewayEndpoint} from "./khatma-gateway-endpoint";
 export type Khatma = {id:string;name:string;reason:string;expires_at:string;parts:{part:number;name:string;completed:boolean}[];comments:{id?:string;name:string;body:string;created_at:string}[]};
 export const khatmaConfigured = Boolean(import.meta.env?.VITE_KHATMA_GATEWAY_URL);
@@ -8,7 +9,11 @@ export async function khatmaRpc<T>(method:string,args:Record<string,unknown>):Pr
  if(!url) throw new Error("خدمة الختمات غير مفعلة بعد.");
  const endpoint = khatmaGatewayEndpoint(url,method);
  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000)});
- if(!response.ok) throw new Error("تعذر تنفيذ الطلب. ربما حُجز الجزء أو انتهت صلاحية الختمة.");
+ if(!response.ok) {
+  const known=clientPartError(method,response.status,await response.json().catch(()=>null));
+  if(known) throw known;
+  throw new Error("تعذر تنفيذ الطلب. ربما حُجز الجزء أو انتهت صلاحية الختمة.");
+ }
  const body=await response.text();
  return (body ? JSON.parse(body) : undefined) as T;
 }
