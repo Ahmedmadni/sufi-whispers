@@ -68,3 +68,12 @@ export function currentWird(now: Date = new Date(), times?: PrayerTimeSettings |
   if (phase === "istighfar") return WIRD_ISTIGHFAR;
   return WIRD_ASMA;
 }
+
+/** Pace on the current name for a hand-tasbih reader: calendar days, not a running timer. */
+export function namePace(count: number, startedAt: number | null, now: number) {
+  const remaining = Math.max(0, NAME_TARGET - count);
+  const days = startedAt ? Math.max(1, Math.floor((now - startedAt) / 86_400_000) + 1) : 0;
+  const dailyAverage = days ? Math.round(count / days) : 0;
+  const daysLeft = dailyAverage > 0 && remaining > 0 ? Math.ceil(remaining / dailyAverage) : null;
+  return { remaining, days, dailyAverage, daysLeft };
+}

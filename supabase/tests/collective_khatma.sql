@@ -40,10 +40,11 @@ declare t uuid := gen_random_uuid(); rid uuid; rejected boolean := false;
 begin
  if has_schema_privilege('anon','khatma_private','USAGE') or has_schema_privilege('authenticated','khatma_private','USAGE') then raise exception 'Private schema exposed'; end if;
  rid := public.khatma_create('owner','limit',array[1,2,3],t);
- perform public.khatma_create('owner','limit',array[1,2,3],t);
- perform public.khatma_create('owner','limit',array[1,2,3],t);
+ perform public.khatma_create('owner','limit 2',array[1,2,3],t);
+ perform public.khatma_create('owner','limit 3',array[1,2,3],t);
+ if public.khatma_create('owner','limit',array[3,2,1],t) is distinct from rid then raise exception 'Replay at limit failed'; end if;
  begin
-  perform public.khatma_create('owner','limit',array[1,2,3],t);
+  perform public.khatma_create('owner','limit 4',array[1,2,3],t);
  exception when raise_exception then
   if SQLERRM <> 'Active request limit' then raise; end if;
   rejected := true;
