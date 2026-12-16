@@ -1,3 +1,4 @@
+import {KhatmaCreateError,createErrorStatus} from "./khatma-create-errors";
 import {KhatmaPartError,partErrorStatus} from "./khatma-part-errors";
 import {parseKhatmaGatewayRequest} from "./khatma-gateway-validation";
 
@@ -32,6 +33,7 @@ export async function handleKhatmaGateway(request: Request, operation: string, d
   const result = await deps.rpc(parsed.method,parsed.args);
   return reply(200,result ?? null);
  } catch (error) {
+  if(error instanceof KhatmaCreateError) return reply(createErrorStatus(error.code),{error:error.code});
   if(error instanceof KhatmaPartError) return reply(partErrorStatus(error.code),{error:error.code});
   return reply(503,{error:"Service unavailable"});
  }

@@ -13,11 +13,11 @@ export function parseKhatmaGatewayRequest(operation: string, body: string) {
  try { value = JSON.parse(body); } catch { return null; }
  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
  const args = value as Record<string, unknown>;
- const expected: readonly string[] = fields[method];
+ const expected: readonly string[] = method === "create" && Object.prototype.hasOwnProperty.call(args,"p_operation_id") ? [...fields.create,"p_operation_id"] : fields[method];
  if (Object.keys(args).length !== expected.length || !expected.every(k => Object.prototype.hasOwnProperty.call(args,k))) return null;
  for (const k of expected) {
   const v = args[k];
-  if (k === "p_id" || k === "p_token" || k === "p_comment") {
+  if (k === "p_id" || k === "p_token" || k === "p_comment" || k === "p_operation_id") {
    if (!(method === "list" && k === "p_id" && v === null) && (typeof v !== "string" || !uuid.test(v))) return null;
   } else if (k === "p_part") {
    if (!part(v)) return null;
