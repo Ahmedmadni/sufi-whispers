@@ -1,0 +1,36 @@
+name: Khatma Quran boundary audit
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/verify-khatma-boundaries.ts'
+      - 'src/lib/khatma-part-pages.ts'
+      - 'src/lib/quran-validate.ts'
+      - 'src/data/quran/hafsData_v2-0.json.asset.json'
+      - '.github/workflows/khatma-quran-boundaries.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/verify-khatma-boundaries.ts'
+      - 'src/lib/khatma-part-pages.ts'
+      - 'src/lib/quran-validate.ts'
+      - 'src/data/quran/hafsData_v2-0.json.asset.json'
+      - '.github/workflows/khatma-quran-boundaries.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Verify all 30 juz against Quran asset
+        run: |
+          set -euo pipefail
+          bun run scripts/verify-khatma-boundaries.ts | tee khatma-boundaries.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: khatma-boundary-audit
+          path: khatma-boundaries.jsonl
+          retention-days: 7
