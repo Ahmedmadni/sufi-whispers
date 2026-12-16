@@ -1,3 +1,4 @@
+import {KhatmaPartError,partErrorStatus} from "./khatma-part-errors";
 import {parseKhatmaGatewayRequest} from "./khatma-gateway-validation";
 
 type Dependencies = {
@@ -30,5 +31,8 @@ export async function handleKhatmaGateway(request: Request, operation: string, d
   if (!parsed) return reply(400,{error:"Invalid request"});
   const result = await deps.rpc(parsed.method,parsed.args);
   return reply(200,result ?? null);
- } catch { return reply(503,{error:"Service unavailable"}); }
+ } catch (error) {
+  if(error instanceof KhatmaPartError) return reply(partErrorStatus(error.code),{error:error.code});
+  return reply(503,{error:"Service unavailable"});
+ }
 }
