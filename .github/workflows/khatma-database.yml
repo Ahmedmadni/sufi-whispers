@@ -43,6 +43,8 @@ jobs:
           docker exec khatma-db psql -U postgres -v ON_ERROR_STOP=1 -c "SELECT jobname, schedule FROM cron.job WHERE jobname='rihab-khatma-expiry';"
       - name: Verify concurrent claims and scheduled deletion
         run: bash supabase/tests/concurrency-expiry.sh
+      - name: Verify concurrent explicit creation replay
+        run: bash supabase/tests/create-operation-concurrency.sh
       - name: Verify production gateway lockdown in isolated database
         run: |
           set -euo pipefail
