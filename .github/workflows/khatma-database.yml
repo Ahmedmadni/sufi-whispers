@@ -39,6 +39,7 @@ jobs:
             docker exec -i khatma-db psql -U postgres -v ON_ERROR_STOP=1 < "$file"
           done
           docker exec -i khatma-db psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/collective_khatma.sql
+          docker exec -i khatma-db psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/create-replay.sql
           docker exec khatma-db psql -U postgres -v ON_ERROR_STOP=1 -c "SELECT jobname, schedule FROM cron.job WHERE jobname='rihab-khatma-expiry';"
       - name: Verify concurrent claims and scheduled deletion
         run: bash supabase/tests/concurrency-expiry.sh
