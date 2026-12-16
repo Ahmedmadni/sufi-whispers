@@ -9,7 +9,7 @@ begin
  if a=c then raise exception 'Distinct request incorrectly deduplicated'; end if;
  if (select count(*) from khatma_private.requests where owner_token=t)<>2 then raise exception 'Unexpected request count'; end if;
 end $$;
-do $
+do $$
 declare t uuid:=gen_random_uuid(); other_token uuid:=gen_random_uuid();
  op uuid:=gen_random_uuid(); next_op uuid:=gen_random_uuid(); a uuid; b uuid; c uuid; rejected boolean:=false;
 begin
@@ -54,5 +54,5 @@ begin
  if not rejected then raise exception 'Expired operation replay accepted'; end if;
  delete from khatma_private.requests where id=a;
  if exists(select 1 from khatma_private.requests where owner_token=t and client_operation_id=op) then raise exception 'Operation identity retained after deletion'; end if;
-end $;
+end $$;
 rollback;
