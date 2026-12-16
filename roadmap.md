@@ -1,7 +1,8 @@
-# Book reader repair
-- [x] Move page zoom buttons to Settings only and float the index button in both readers; verify settings-to-book flow.
-- [ ] Correct measured reading width and per-page PDF geometry.
-- [ ] Keep navigation slim and pages independent in normal and immersive modes.
-- [ ] Preserve bookmarks, zoom, index and offline reading.
-- [ ] Run automated tests and browser checks across screen sizes and all books.
-- [ ] Provide verification report and remaining Android limitations.
+# تطوير الواجهة (ديسمبر 2026)
+- [ ] الذكر: إبراز الاسم الحالي ومتابعة السبحة اليدوية أولًا، وجعل عدّاد اللمس ثانويًا (الصفحة وبطاقة الرئيسية).
+- [ ] التقويم: البحث عن مواعيد موالد آل البيت والأقطاب والسادة الخليلية وإضافة الموثّق منها، مع تعديل ±1 يوم.
+- [ ] ورد القرآن: تذكير يومي داخل المتصفح عند فتح التطبيق.
+- [ ] صقل بصري: فاصل معماري أوضح بين الأقسام.
+
+# Book reader repair (سابق)
+- [ ] Correct measured reading width and per-page PDF geometry; verify across all books and Android.
