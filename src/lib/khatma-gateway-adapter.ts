@@ -1,3 +1,4 @@
+import {upstreamCreateError} from "./khatma-create-errors";
 import {upstreamPartError} from "./khatma-part-errors";
 const operations = new Set(["list","mine","create","claim","complete","comment","report"]);
 export function createKhatmaGatewayAdapter(config:{url:string;serviceKey:string;identitySecret:string;trustedIdentity:(request:Request)=>string|null;fetcher?:typeof fetch}) {
@@ -10,7 +11,7 @@ export function createKhatmaGatewayAdapter(config:{url:string;serviceKey:string;
   const response=await fetcher(new URL("/rest/v1/rpc/khatma_"+method,url),{method:"POST",headers:{apikey:config.serviceKey,Authorization:"Bearer "+config.serviceKey,"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)});
   if(!response.ok) {
    const payload: unknown = await response.json().catch(()=>null);
-   const known = upstreamPartError(method,payload);
+   const known = upstreamPartError(method,payload)??upstreamCreateError(method,payload);
    if(known) throw known;
    throw new Error("Gateway upstream failure");
   }
@@ -28,7 +29,8 @@ export function createKhatmaGatewayAdapter(config:{url:string;serviceKey:string;
   },
   async rpc(operation:string,args:Record<string,unknown>){
    if(!operations.has(operation)) throw new Error("Unknown operation");
-   return call(operation,args);
+   // Explicit keys are never retried against the legacy RPC, even if the new RPC is unavailable.
+   return call(operation==="create"&&Object.prototype.hasOwnProperty.call(args,"p_operation_id")?"create_once":operation,args);
   }
  };
 }
