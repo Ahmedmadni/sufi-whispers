@@ -452,14 +452,15 @@
 }
 .printed-immersive__copy-status { margin: .3rem 0; color: #216347; font-size: .8rem; }
 @media (max-width: 570px) {
-  .printed-immersive__top, .printed-immersive__bottom { min-height: 50px; gap: .14rem; padding: .2rem .25rem; }
-  .printed-immersive__button { min-width: 38px; min-height: 40px; padding: .3rem .34rem; }
+  .printed-immersive__top, .printed-immersive__bottom { min-height: 54px; gap: .14rem; padding: .2rem .25rem; }
+  .printed-immersive__button { min-width: 44px; min-height: 44px; padding: .3rem .34rem; }
   .printed-immersive__chapter strong { font-size: .81rem; }
   .printed-immersive__chapter span { font-size: .65rem; }
   .printed-immersive__optional { display: none; }
   .printed-immersive__page-tools { gap: 0; }
-  .printed-immersive__page-tools .printed-immersive__button { min-width: 32px; padding-inline: .18rem; }
-  .printed-immersive__page-jump input { width: 2.65rem; min-height: 40px; }
+  .printed-immersive__page-tools .printed-immersive__button { min-width: 44px; padding-inline: .18rem; }
+  .printed-immersive__page-jump input { width: 2.75rem; min-width: 44px; min-height: 44px; }
+  .printed-immersive__ribbon { min-width: 44px; }
   .printed-immersive__zoom { min-width: 2.1rem; font-size: .68rem; }
 }
 @media (max-width: 370px) {

@@ -4,11 +4,29 @@
 /* Base interface: cohesive emerald / warm gold across both themes. */
 html { -webkit-text-size-adjust: 100%; }
 button, a { touch-action: manipulation; }
-button:focus-visible, a:focus-visible, input:focus-visible {
-  outline: 2px solid var(--gold);
+:where(button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 3px solid var(--gold);
   outline-offset: 3px;
 }
-body { overflow-x: clip; }
+html, body { max-width: 100%; overflow-x: clip; }
+
+/* Coarse-pointer controls keep a full 44px target without changing their
+   visible icon artwork, reading geometry, labels or interaction logic. */
+@media (pointer: coarse) {
+  :where(button:not(.sr-only), a[href]:not(.sr-only), summary,
+    input:not(.sr-only):not([type="checkbox"]):not([type="radio"]), select) {
+    min-height: 44px;
+  }
+  :where(button:not(.sr-only), a[href][aria-label]:not(.sr-only), summary,
+    input:not(.sr-only):not([type="checkbox"]):not([type="radio"])) {
+    min-width: 44px;
+  }
+  footer nav a[href] {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+  }
+}
 .light {
   --background: #f8f3e7;
   --foreground: #243b30;
