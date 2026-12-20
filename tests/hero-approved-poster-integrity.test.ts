@@ -21,7 +21,7 @@ describe("approved user-poster actual imagery and text correctness", () => {
     expect(hero).toContain("src={approvedSceneImage}");
     expect(hero).toContain("width={941}");
     expect(hero).toContain("height={1672}");
-    expect(hero).toContain('fetchPriority="high"');
+    expect(hero).toContain('loading="lazy"\n        decoding="async"\n        fetchPriority="low"\n        className="hero-approved-scene"');
     expect(hero).toContain('import approvedSceneImage from "@/assets/rihab-approved-full-mobile-poster.webp"');
   });
 

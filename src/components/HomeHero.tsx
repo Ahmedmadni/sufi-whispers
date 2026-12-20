@@ -15,8 +15,9 @@ export function HomeHero() {
           alt=""
           width={1920}
           height={1080}
+          loading="lazy"
           decoding="async"
-          fetchPriority="high"
+          fetchPriority="low"
           className="h-full w-full object-cover object-[66%_center] sm:object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-velvet/80 via-velvet/55 to-velvet/95 sm:bg-gradient-to-l sm:from-velvet/95 sm:via-velvet/70 sm:to-velvet/45" />
@@ -29,9 +30,9 @@ export function HomeHero() {
         alt="تحت لواء فضيلة العارف بالله سيدي الشيخ صالح أحمد الشافعي محمد محمد أبو خليل"
         width={941}
         height={1672}
-        loading="eager"
+        loading="lazy"
         decoding="async"
-        fetchPriority="high"
+        fetchPriority="low"
         className="hero-approved-scene"
       />
       {/* The approved poster stays intact in portrait. A secondary *native-only*
@@ -48,7 +49,16 @@ export function HomeHero() {
       <div className="hero-intro absolute inset-0 z-30 grid place-items-center bg-velvet px-5 text-center" aria-hidden="true">
         <div>
           <div className="hero-logo-draw relative mx-auto w-36 sm:w-48">
-            <img src={logo} alt="" width={320} height={380} className="h-auto w-full object-contain" />
+            <img
+              src={logo}
+              alt=""
+              width={320}
+              height={380}
+              loading="lazy"
+              decoding="async"
+              fetchPriority="low"
+              className="h-auto w-full object-contain"
+            />
             <span
               className="hero-logo-sheen absolute inset-0"
               style={{
@@ -80,6 +90,9 @@ export function HomeHero() {
         alt="فضيلة العارف بالله سيدي الشيخ صالح أحمد الشافعي محمد محمد أبو خليل"
         width={848}
         height={1264}
+        loading="lazy"
+        decoding="async"
+        fetchPriority="low"
         initial={reducedMotion ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: reducedMotion ? 0 : 0.55, duration: 0.65 }}
