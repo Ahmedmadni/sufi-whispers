@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type TouchEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight, Bookmark, BookmarkCheck, Check, ChevronLeft,
@@ -77,9 +77,7 @@ function PrintedMushafReader() {
   const [zoom, setZoom] = useState(1);
   const [fitWidth, setFitWidth] = useState(400);
   const [slideDirection, setSlideDirection] = useState<"next" | "previous">("next");
-  const [imageLoading, setImageLoading] = useState(true);
-  const [imageError, setImageError] = useState(false);
-  const [retry, setRetry] = useState(0);
+  const [manifestAttempt, setManifestAttempt] = useState(0);
   const [offlineManifest, setOfflineManifest] = useState<OfflinePrintedMushafManifest | null>(null);
   const [offlineError, setOfflineError] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
@@ -107,6 +105,10 @@ function PrintedMushafReader() {
   useEffect(() => {
     if (!isAndroid) return;
     const controller = new AbortController();
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setOfflineError("تأخّر فتح فهرس المصحف المحلي.");
+    }, 8_000);
     fetch(MOBILE_OFFLINE_MUSHAF_URL, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error("تعذّر العثور على صفحات المصحف المدمجة داخل التطبيق.");
@@ -122,25 +124,18 @@ function PrintedMushafReader() {
         if (!controller.signal.aborted) {
           setOfflineError(error instanceof Error ? error.message : "تعذّر قراءة المصحف المحلي.");
         }
-      });
-    return () => controller.abort();
-  }, [isAndroid]);
+      })
+      .finally(() => window.clearTimeout(timeout));
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [isAndroid, manifestAttempt]);
 
   useEffect(() => {
     setDraftPage(String(page));
-    setImageLoading(true);
-    setImageError(false);
     setCopyStatus("");
-  }, [page, retry]);
-
-  useEffect(() => {
-    if (!source || imageLoading || imageError || offlineError) return;
-    for (const neighbour of adjacentPrintedPages(page)) {
-      const preview = new Image();
-      preview.decoding = "async";
-      preview.src = printedPageImageUrl(neighbour, offlineManifest);
-    }
-  }, [page, imageLoading, imageError, offlineManifest, source, offlineError]);
+  }, [page]);
 
   useEffect(() => {
     const node = viewport.current;
@@ -305,31 +300,23 @@ function PrintedMushafReader() {
               height: Math.round(fitWidth * zoom * sourceHeight / sourceWidth),
               overflow: "hidden",
             }}>
-            {imageLoading && !imageError && !offlineError && (
-              <div role="status" className="printed-immersive__loading"><LoaderCircle size={21} className="animate-spin" /> جارٍ عرض الصفحة…</div>
-            )}
-            {imageError || offlineError ? (
-              <div role="alert" className="printed-immersive__failure">
-                <p>{offlineError || (isAndroid ? "تعذّر قراءة صفحة المصحف المدمجة." : "تعذّر تحميل الصفحة. تحقق من الاتصال بالإنترنت.")}</p>
-                {!offlineError && <button className={button} onClick={() => setRetry((n) => n + 1)}><RefreshCcw size={18}/> إعادة المحاولة</button>}
-                <button type="button" className={button} onClick={() => setPanel("copy")}>افتح نص الآيات للنسخ</button>
-              </div>
+            {offlineError ? (
+              <PrintedPageFailure message={offlineError} button={button} onRetry={() => {
+                setOfflineError("");
+                setManifestAttempt((n) => n + 1);
+              }} onOpenText={() => setPanel("copy")} />
             ) : source ? (
-              <img key={`${page}-${retry}`} src={source}
-                alt={`صورة الصفحة ${page} الأصلية من مصحف المدينة`}
-                width={PRINTED_PAGE_IMAGE_WIDTH} height={PRINTED_PAGE_IMAGE_HEIGHT}
+              <PrintedPageImage key={`${page}:${source}`} page={page} source={source}
+                offlineManifest={offlineManifest} isAndroid={isAndroid} direction={slideDirection}
+                button={button} onOpenText={() => setPanel("copy")}
                 style={{
                   position: "absolute", maxWidth: "none",
                   width: fitWidth * zoom * PRINTED_PAGE_IMAGE_WIDTH / sourceWidth,
                   height: fitWidth * zoom * PRINTED_PAGE_IMAGE_HEIGHT / sourceWidth,
                   left: -fitWidth * zoom * cutLeft / sourceWidth,
                   top: -fitWidth * zoom * cutTop / sourceWidth,
-                }}
-                className={`printed-immersive__original ${imageLoading ? "is-loading" : ""} ${slideDirection === "next" ? "enter-next" : "enter-previous"}`}
-                draggable={false} decoding="async" loading="eager"
-                onLoad={() => { setImageLoading(false); setImageError(false); }}
-                onError={() => { setImageLoading(false); setImageError(true); }} />
-            ) : null}
+                }} />
+            ) : <PrintedPageLoading />}
           </div>
         </div>
         <button type="button" className={`printed-immersive__ribbon ${bookmarked ? "is-bookmarked" : ""}`}
@@ -445,4 +432,75 @@ function PrintedMushafReader() {
       {panel && <button className="printed-immersive__scrim" type="button" aria-label="إغلاق الأدوات" onClick={() => setPanel(null)} />}
     </div>
   );
+}
+
+function PrintedPageLoading() {
+  return <div role="status" className="printed-immersive__loading"><LoaderCircle size={21} className="animate-spin" /> جارٍ عرض الصفحة…</div>;
+}
+
+function PrintedPageFailure({ message, button, onRetry, onOpenText }: {
+  message: string; button: string; onRetry: () => void; onOpenText: () => void;
+}) {
+  return <div className="printed-immersive__failure">
+    <p role="alert">{message}</p>
+    <button type="button" className={button} onClick={onRetry}><RefreshCcw size={18} /> إعادة المحاولة</button>
+    <button type="button" className={button} onClick={onOpenText}>افتح نص الآيات للنسخ</button>
+  </div>;
+}
+
+function PrintedPageImage(props: {
+  page: number; source: string; offlineManifest: OfflinePrintedMushafManifest | null;
+  isAndroid: boolean; direction: "next" | "previous"; style: CSSProperties;
+  button: string; onOpenText: () => void;
+}) {
+  const [attempt, setAttempt] = useState<{ number: number; url: string }>({ number: 0, url: props.source });
+  return <PrintedImageAttempt key={attempt.number} {...props} imageUrl={attempt.url}
+    onRetry={() => {
+      const url = props.isAndroid ? props.source : `${props.source}?retry=${Date.now()}`;
+      setAttempt(({ number }) => ({ number: number + 1, url }));
+    }} />;
+}
+
+function PrintedImageAttempt({ page, imageUrl, offlineManifest, isAndroid, direction, style, button, onOpenText, onRetry }: {
+  page: number; imageUrl: string; offlineManifest: OfflinePrintedMushafManifest | null;
+  isAndroid: boolean; direction: "next" | "previous"; style: CSSProperties;
+  button: string; onOpenText: () => void; onRetry: () => void;
+}) {
+  const [status, setStatus] = useState<"loading" | "ready" | "error" | "stalled">("loading");
+
+  // A server-rendered or warm-cache image can finish before React listens for load.
+  // Check the element when hydration attaches it, without resetting success in an effect.
+  const checkImage = useCallback((image: HTMLImageElement | null) => {
+    if (image?.complete) setStatus(image.naturalWidth ? "ready" : "error");
+  }, []);
+
+  useEffect(() => {
+    if (status === "loading") {
+      const timeout = window.setTimeout(() => setStatus((current) => current === "loading" ? "stalled" : current), 8_000);
+      return () => window.clearTimeout(timeout);
+    }
+    if (status === "ready") {
+      for (const neighbour of adjacentPrintedPages(page)) {
+        const preview = new Image();
+        preview.decoding = "async";
+        preview.src = printedPageImageUrl(neighbour, offlineManifest);
+      }
+    }
+  }, [status, page, offlineManifest]);
+
+  const ready = status === "ready";
+  return <>
+    <img ref={checkImage} src={imageUrl}
+      alt={`صورة الصفحة ${page} الأصلية من مصحف المدينة`}
+      width={PRINTED_PAGE_IMAGE_WIDTH} height={PRINTED_PAGE_IMAGE_HEIGHT}
+      style={style}
+      className={`printed-immersive__original ${ready ? `enter-${direction}` : "is-loading"}`}
+      draggable={false} decoding="async" loading="eager"
+      onLoad={() => setStatus("ready")} onError={() => setStatus("error")} />
+    {status === "loading" && <PrintedPageLoading />}
+    {(status === "stalled" || status === "error") && <PrintedPageFailure
+      message={status === "stalled" ? "تأخّر عرض صفحة المصحف." : isAndroid
+        ? "تعذّرت قراءة صفحة المصحف المدمجة." : "تعذّر تحميل الصفحة. تحقق من الاتصال بالإنترنت."}
+      button={button} onRetry={onRetry} onOpenText={onOpenText} />}
+  </>;
 }

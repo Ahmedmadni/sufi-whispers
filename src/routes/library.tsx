@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, X, ChevronLeft, BookOpen } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { books, CATEGORY_LABELS, type BookCategory } from "@/data/books";
 import { BookCover } from "@/components/BookCover";
+import { parseSavedPage } from "@/lib/reading-page";
 
 export const Route = createFileRoute("/library")({
   head: () => ({
@@ -35,6 +36,21 @@ function LibraryPage() {
       .join(" ").toLocaleLowerCase("ar").includes(normalized))
   );
   const featuredBook = books.find(book => book.id === "nafahat");
+  const featuredId = featuredBook?.id;
+  const [hasFeaturedProgress, setHasFeaturedProgress] = useState(false);
+  useEffect(() => {
+    if (!featuredId) return;
+    const key = `reader.page.${featuredId}`;
+    const refresh = () => {
+      try {
+        setHasFeaturedProgress(parseSavedPage(localStorage.getItem(key)) > 1);
+      } catch { setHasFeaturedProgress(false); }
+    };
+    const onStorage = (event: StorageEvent) => { if (!event.key || event.key === key) refresh(); };
+    refresh();
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [featuredId]);
 
   return (
     <div className="min-h-screen flex flex-col rihab-luxury-library" dir="rtl">
@@ -57,7 +73,7 @@ function LibraryPage() {
               <h2>{featuredBook.title}</h2>
               {featuredBook.subtitle && <p>{featuredBook.subtitle}</p>}
               <Link to="/books/$bookId" params={{ bookId: featuredBook.id }} className="library-featured-book__cta">
-                <BookOpen size={16} /> متابعة القراءة
+                <BookOpen size={16} /> {hasFeaturedProgress ? "متابعة القراءة" : "ابدأ القراءة"}
               </Link>
             </div>
           </section>
