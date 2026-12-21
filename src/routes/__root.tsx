@@ -159,6 +159,19 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <div className="rihab-luxury-app">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[9999] focus:rounded-lg focus:bg-background focus:px-4 focus:py-3 focus:text-foreground font-body"
+          onClick={(event) => {
+            const content = document.querySelector<HTMLElement>("main, .rihab-luxury-home, .reader-continuous, section");
+            if (!content) return;
+            event.preventDefault();
+            content.tabIndex = -1;
+            content.focus();
+          }}
+        >
+          تخطّي إلى المحتوى الرئيسي
+        </a>
         {animateMobileRoute
           ? <div key={pathname} className="rihab-mobile-route"><Outlet /></div>
           : <Outlet />}
