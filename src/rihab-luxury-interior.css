@@ -366,3 +366,41 @@ html.light .rihab-luxury-app .rihab-dhikr-page main input:not([type="checkbox"])
 @media(hover:hover) {
  .rihab-luxury-app .rihab-editorial-action:not(:disabled):not([aria-pressed="true"]):hover {background:#285B4D;border-color:#D4AA62;}
 }
+
+/* Shared web / Android tactile polish. No animated reading surfaces or loops. */
+.rihab-luxury-app :is(.luxury-tile,.library-book-card,.radio-recording,
+ .rihab-editorial-action,.radio-action,.radio-stop,.library-category-chip,
+ .library-featured-book__cta,.rihab-luxury-tab,.hero-actions a) {
+ transition:transform .22s cubic-bezier(.2,.75,.25,1),box-shadow .22s ease,
+  border-color .22s ease,background-color .22s ease;
+}
+.rihab-luxury-app :is(.luxury-tile,.library-book-card,.radio-recording):focus-within {
+ border-color:var(--luxury-gold);
+ box-shadow:var(--rihab-card-shadow),0 0 0 1px color-mix(in srgb,var(--luxury-gold) 35%,transparent);
+}
+@media(hover:hover) and (pointer:fine) {
+ .rihab-luxury-app :is(.luxury-tile,.library-book-card,.radio-recording):hover {
+  transform:translateY(-3px);
+  border-color:var(--luxury-gold);
+  box-shadow:var(--rihab-card-shadow),0 8px 22px -12px color-mix(in srgb,var(--luxury-gold) 55%,transparent);
+ }
+ .rihab-luxury-app :is(.rihab-editorial-action,.radio-action,.radio-stop,.library-category-chip,
+  .library-featured-book__cta,.rihab-luxury-tab,.hero-actions a):not(:disabled):not([aria-disabled="true"]):hover {
+  transform:translateY(-1px);
+  box-shadow:0 4px 14px -6px color-mix(in srgb,var(--luxury-gold) 45%,transparent);
+ }
+}
+.rihab-luxury-app :is(.luxury-tile,.rihab-editorial-action,.radio-action,.radio-stop,
+ .library-category-chip,.library-featured-book__cta,.rihab-luxury-tab,.hero-actions a):not(:disabled):not([aria-disabled="true"]):active {
+ transform:scale(.98);
+ border-color:var(--luxury-gold);
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--luxury-gold) 28%,transparent);
+}
+@media(prefers-reduced-motion:reduce) {
+ .rihab-luxury-app :is(.luxury-tile,.library-book-card,.radio-recording,
+  .rihab-editorial-action,.radio-action,.radio-stop,.library-category-chip,
+  .library-featured-book__cta,.rihab-luxury-tab,.hero-actions a) {
+  transition:none!important;
+  transform:none!important;
+ }
+}
