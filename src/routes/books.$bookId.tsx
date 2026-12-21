@@ -57,8 +57,10 @@ function BookPreview({ book }: { book: Book }) {
     setShowOpening(firstPage);
   }, [book.id]);
   if (showOpening) return (
-    <img src={nafahatOpening} alt="الصفحة الأولى من جامع النفحات" width={900} height={634}
-      className="mx-auto block h-auto w-full max-w-[900px]" fetchPriority="high" />
+    <div className="w-full">
+      <img src={nafahatOpening} alt="الصفحة الأولى من جامع النفحات" width={900} height={634}
+        className="mx-auto block h-auto w-full max-w-[900px]" fetchPriority="high" />
+    </div>
   );
   return (
     <div className="glass rounded-2xl p-4 sm:p-8 flex-1 w-full min-w-0 flex flex-col items-center justify-center min-h-[min(70vh,640px)] bg-velvet/30 animate-fade-in">
