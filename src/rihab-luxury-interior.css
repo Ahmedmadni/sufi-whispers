@@ -161,14 +161,14 @@ html.light .rihab-luxury-app .rihab-dhikr-page main input:not([type="checkbox"])
 .rihab-luxury-app .printed-immersive__drawer .printed-immersive__input::placeholder{color:#385E51;}
 
 /* User-approved Cairo + Tajawal interface, preserve Quran glyphs and page pixels. */
-.rihab-luxury-app :where(.rihab-radio-page,.rihab-shaykh-page,.rihab-visit-tools,.rihab-luxury-page,.rihab-luxury-library,.rihab-prayer-tools){font-family:var(--font-body);}
-.rihab-radio-page h1,.rihab-shaykh-page h1,.rihab-luxury-library h1{font-size:clamp(24px,5vw,var(--text-h1));line-height:1.45;}
-.rihab-shaykh-page main>section.glass,.rihab-shaykh-page main>section.glass-gold{
+.rihab-luxury-app :where(.rihab-radio-page,.rihab-shaykh-page,.rihab-about-page,.rihab-visit-tools,.rihab-luxury-page,.rihab-luxury-library,.rihab-prayer-tools){font-family:var(--font-body);}
+.rihab-radio-page h1,.rihab-shaykh-page h1,.rihab-about-page h1,.rihab-luxury-library h1{font-size:clamp(24px,5vw,var(--text-h1));line-height:1.45;}
+:is(.rihab-shaykh-page,.rihab-about-page) main>section.glass,:is(.rihab-shaykh-page,.rihab-about-page) main>section.glass-gold{
  --foreground:#0E2B24;--muted-foreground:#385E51;--gold-soft:#1F4D41;--gold:#D4AA62;
  background:#F5F7F4;color:#0E2B24;border:1px solid #D4AA6277;
 }
-.rihab-shaykh-page main>section :where(p,li){color:#0E2B24!important;font-size:var(--text-body);line-height:1.95;}
-.rihab-shaykh-page main>section h2{color:#1F4D41!important;font-size:var(--text-h3);}
+:is(.rihab-shaykh-page,.rihab-about-page) main>section :where(p,li){color:#0E2B24!important;font-size:var(--text-body);line-height:1.95;}
+:is(.rihab-shaykh-page,.rihab-about-page) main>section h2{color:#1F4D41!important;font-size:var(--text-h3);}
 .radio-live-player{display:grid;gap:10px;margin:14px 0;padding:18px;border-radius:18px;background:#0E2B24;color:#F5F7F4;border:1px solid #D4AA6277;text-align:center;}
 .radio-live-player h3{font-family:var(--font-display);font-size:var(--text-h3);color:#F5F7F4;}
 .radio-live-player .radio-eyebrow{justify-content:center;}
@@ -195,21 +195,21 @@ html.light .rihab-luxury-app .rihab-dhikr-page main input:not([type="checkbox"])
  --rihab-ui-small:.875rem;
  --rihab-ui-label:.9rem;
 }
-.rihab-luxury-app :is(.rihab-luxury-page,.rihab-luxury-library,.rihab-radio-page,.rihab-visit-tools,.rihab-settings-page,.rihab-shaykh-page,.rihab-dhikr-page,.site-header,.site-footer,.bottom-nav) {
+.rihab-luxury-app :is(.rihab-luxury-page,.rihab-luxury-library,.rihab-radio-page,.rihab-visit-tools,.rihab-settings-page,.rihab-shaykh-page,.rihab-about-page,.rihab-dhikr-page,.site-header,.site-footer,.bottom-nav) {
  --font-body:var(--rihab-interface-font);
  --font-display:var(--rihab-interface-font);
  font-family:var(--rihab-interface-font);
  font-size:var(--rihab-ui-body);
  line-height:1.7;
 }
-.rihab-luxury-app :is(.rihab-luxury-library,.rihab-radio-page,.rihab-visit-tools,.rihab-settings-page,.rihab-shaykh-page,.rihab-dhikr-page) main :where(h1,h2,h3,h4) {
+.rihab-luxury-app :is(.rihab-luxury-library,.rihab-radio-page,.rihab-visit-tools,.rihab-settings-page,.rihab-shaykh-page,.rihab-about-page,.rihab-dhikr-page) main :where(h1,h2,h3,h4) {
  font-family:var(--rihab-interface-font);font-weight:600;line-height:1.55;letter-spacing:normal;
 }
-.rihab-luxury-app :is(.rihab-luxury-library,.rihab-radio-page,.rihab-visit-tools,.rihab-settings-page,.rihab-shaykh-page,.rihab-dhikr-page) main h1 {
+.rihab-luxury-app :is(.rihab-luxury-library,.rihab-radio-page,.rihab-visit-tools,.rihab-settings-page,.rihab-shaykh-page,.rihab-about-page,.rihab-dhikr-page) main h1 {
  font-size:var(--rihab-ui-title);font-weight:700;
 }
-.rihab-luxury-app :is(.rihab-visit-tools,.rihab-settings-page,.rihab-shaykh-page,.rihab-dhikr-page) main h2 {font-size:var(--rihab-ui-section);}
-.rihab-luxury-app :is(.rihab-visit-tools,.rihab-settings-page,.rihab-shaykh-page,.rihab-dhikr-page) main h3 {font-size:var(--rihab-ui-card-title);}
+.rihab-luxury-app :is(.rihab-visit-tools,.rihab-settings-page,.rihab-shaykh-page,.rihab-about-page,.rihab-dhikr-page) main h2 {font-size:var(--rihab-ui-section);}
+.rihab-luxury-app :is(.rihab-visit-tools,.rihab-settings-page,.rihab-shaykh-page,.rihab-about-page,.rihab-dhikr-page) main h3 {font-size:var(--rihab-ui-card-title);}
 .rihab-luxury-app .site-header .site-header__brand > span {
  font-family:var(--rihab-interface-font);font-size:1rem;font-weight:700;line-height:1.45;
 }
@@ -244,7 +244,7 @@ html.light .rihab-luxury-app .rihab-dhikr-page main input:not([type="checkbox"])
 .rihab-luxury-app :is(.radio-section-heading h3,.radio-live-player h3) {font-size:var(--rihab-ui-card-title);font-weight:600;}
 .rihab-luxury-app :is(.radio-console p,.radio-console .radio-console__note,.radio-status-copy p,.radio-status-copy small,.radio-caption,.radio-recording p,.radio-recording__state,.radio-action,.radio-live-note,.radio-management p,.radio-notice) {font-size:var(--rihab-ui-small);line-height:1.65;}
 .rihab-luxury-app .radio-recording h4 {font-size:var(--rihab-ui-card-title);line-height:1.5;}
-.rihab-luxury-app .rihab-shaykh-page main>section :where(p,li) {font-size:var(--rihab-ui-body);line-height:1.85;}
+.rihab-luxury-app :is(.rihab-shaykh-page,.rihab-about-page) main>section :where(p,li) {font-size:var(--rihab-ui-body);line-height:1.85;}
 @media(max-width:359px) {
  .rihab-luxury-app .luxury-shortcut {min-height:96px;padding-inline:4px;}
  .rihab-luxury-app .luxury-shortcut span {font-size:var(--rihab-ui-small);}
