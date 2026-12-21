@@ -94,6 +94,9 @@
   .rihab-mobile-route .reader-toolbar { flex-wrap: wrap; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
   .rihab-mobile-route *, .rihab-mobile-route *::before, .rihab-mobile-route *::after {
     animation-duration: .01ms !important;
     transition-duration: .01ms !important;
