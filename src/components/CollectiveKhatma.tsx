@@ -46,7 +46,10 @@ export function CollectiveKhatma(){
  const input="w-full rounded-lg border bg-background p-2";
  return <section id="collective-khatma" dir="rtl" className="mx-auto w-full max-w-5xl p-4 space-y-4">
  <h2 className="font-display text-xl text-gold-soft">الختمة القرآنية</h2>
- {!khatmaConfigured?<p>الختمات الجماعية غير متاحة حالياً. يمكنك متابعة ختمتك الفردية.</p>:<>
+ {!khatmaConfigured?<div className="space-y-2">
+ <p>الختمات الجماعية غير متاحة حاليًا. يمكنك بدء ختمة فردية أو متابعة تقدّمك على جهازك.</p>
+ <a href="#individual-khatma" className={button + " inline-flex min-h-11 items-center"}>انتقل إلى ختمتك الفردية</a>
+ </div>:<>
  <p>تُحذف الختمة وتعليقاتها بعد سبعة أيام. الاسم والسبب والتعليقات ظاهرة لكل من يفتح قائمة الختمات؛ تجنب المعلومات الخاصة.</p>
  <label>اسم المشاركة<input className={input} maxLength={80} value={name} onChange={e=>setName(e.target.value)}/></label>
  <nav aria-label="أقسام الختمة" className="grid grid-cols-2 sm:grid-cols-4 gap-2">{([["available","الختمات المتاحة"],["request","طلب ختمة"],["mine","مشاركاتي"],["owned","ختماتي"]] as const).map(([id,label])=><button key={id} className={button} aria-pressed={tab===id} onClick={()=>{setTab(id);setActive("");setComment("");}}>{label}</button>)}</nav>
