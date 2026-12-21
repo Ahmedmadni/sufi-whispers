@@ -179,7 +179,11 @@ function VisitTools() {
           {shown.map(({place:p,distance}) => <article key={p.id} className="rihab-visit-card min-w-0 rounded-2xl border border-gold/20 bg-card p-4 space-y-2">
             <p className="text-xs text-muted-foreground">{p.country} · {p.governorate} · {p.category}</p>
             <h2 className="font-display text-lg text-gold-soft">{p.name}</h2><p>{p.area}</p>
-            {point&&<p className="text-sm text-muted-foreground">{distance===null?"المسافة غير متاحة":new Intl.NumberFormat("ar",{maximumFractionDigits:1}).format(distance)+" كم تقريبًا (خط مستقيم)"}</p>}
+            {!p.coordinates || !p.coordinateSource || !validCoordinates(p.coordinates)
+              ? <p className="text-sm text-muted-foreground">إحداثيات غير موثقة</p>
+              : point && distance !== null && <p className="text-sm text-muted-foreground">
+                {new Intl.NumberFormat("ar", { maximumFractionDigits: 1 }).format(distance)} كم تقريبًا (خط مستقيم)
+              </p>}
             {p.note&&<p className="text-xs text-muted-foreground">{p.note}</p>}
             <div className="rihab-visit-actions flex flex-wrap gap-2"><a className={action} href={mapsDirections(p.destination)} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> الاتجاهات</a><a className={action} href={p.source} target="_blank" rel="noopener noreferrer">المصدر</a>{p.coordinateSource&&<a className={action} href={p.coordinateSource} target="_blank" rel="noopener noreferrer">مصدر الإحداثيات</a>}{p.visitInfoUrl&&<a className={action} href={p.visitInfoUrl} target="_blank" rel="noopener noreferrer">تعليمات الزيارة الرسمية</a>}</div>
           </article>)}

@@ -28,7 +28,7 @@ export const Route = createFileRoute("/about")({
 
 function AboutPage() {
   return (
-    <div className="min-h-screen flex flex-col" dir="rtl">
+    <div className="min-h-screen flex flex-col rihab-about-page" dir="rtl">
       <SiteHeader />
       <main className="flex-1 w-full max-w-2xl mx-auto px-4 py-8">
         <h1 className="font-display text-2xl sm:text-3xl text-gradient-gold text-center leading-[1.6]">
@@ -48,7 +48,7 @@ function AboutPage() {
           </p>
           <Link
             to="/shaykh"
-            className="mt-3 inline-block text-sm font-body text-gold-soft hover:underline"
+            className="mt-3 inline-flex min-h-11 items-center text-sm font-body text-gold-soft underline underline-offset-4"
           >
             نبذة عن شيخ الطريق
           </Link>
@@ -69,7 +69,7 @@ function AboutPage() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="تواصل مع المطور عبر فيسبوك"
-            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-gold/25 px-4 py-2 font-body text-sm text-foreground/90 transition-colors hover:border-gold/50 hover:bg-gold/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-gold/25 px-4 py-2 font-body text-sm text-foreground transition-colors hover:border-gold/50 hover:bg-gold/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           >
             <FacebookGroupIcon className="h-5 w-5" />
             تواصل مع المطور
