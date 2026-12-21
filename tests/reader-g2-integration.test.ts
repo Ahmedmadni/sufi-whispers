@@ -33,13 +33,15 @@ describe("G2 continuous mode integration in eight books",()=>{
  test("offline book uses authentic per-page WebP aspect ratios and only visible images",()=>{
   const offline=src("src/components/OfflineBookPages.tsx");
   expect(offline).toContain("item.height/item.width");
-  expect(offline).toContain('loading="lazy"');
+  expect(offline).toContain('loading={target === page ? "eager" : "lazy"}');
   expect(offline).toContain("const item=entry.pages[target-1]");
   expect(offline).toContain("<ContinuousBookStack");
  });
  test("PDF worker keeps same source and only renders pages near scroll viewport",()=>{
   const pdf=src("src/components/PdfBookViewer.tsx");
-  expect(pdf).toContain("document.getPage(1)");
+  expect(pdf).toContain("disableStream: true");
+  expect(pdf).toContain("disableAutoFetch: true");
+  expect(pdf).not.toContain("document.getPage(1)");
   expect(pdf).toContain("ContinuousBookStack");
   expect(pdf).toContain("<Page key={target}");
   expect(pdf).toContain('renderTextLayer={false}');
