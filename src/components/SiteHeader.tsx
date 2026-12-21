@@ -1,3 +1,5 @@
+import { WebpPicture } from "@/components/WebpPicture";
+import { logoWebp } from "@/lib/responsive-artwork";
 import { Link } from "@tanstack/react-router";
 import { Settings2 } from "lucide-react";
 import { FacebookGroupIcon } from "@/components/FacebookGroupIcon";
@@ -12,14 +14,16 @@ export function SiteHeader() {
     <header className="site-header sticky top-0 z-40 border-b border-gold/25 bg-velvet/90 backdrop-blur-xl">
       <div className="mx-auto max-w-5xl px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
         <Link to="/" className="site-header__brand flex items-center gap-2.5 min-w-0 group">
+          <WebpPicture srcSet={logoWebp} sizes="40px">
           <img
-            src={logo}
-            alt="شعار الجمعية الخليلية الإسلامية"
-            width={36}
-            height={36}
-            decoding="async"
-            className="w-10 h-10 shrink-0 object-contain group-hover:scale-105 transition-transform"
-          />
+              src={logo}
+              alt="شعار الجمعية الخليلية الإسلامية"
+              width={36}
+              height={36}
+              decoding="async"
+              className="w-10 h-10 shrink-0 object-contain group-hover:scale-105 transition-transform"
+            />
+          </WebpPicture>
           <span className="font-display text-gold-soft text-base leading-tight truncate">
             رحاب الخليلية
           </span>
