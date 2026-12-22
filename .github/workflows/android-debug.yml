@@ -147,22 +147,40 @@ jobs:
         run: bun run mobile:android:setup
         env:
           CONTENT_ASSET_ORIGIN: https://sufi-whispers.lovable.app
+      # Keep only reusable dependency files and metadata, never project build
+      # outputs, signing material, or Gradle lock files. The generated Android
+      # toolchain and the frozen JavaScript inputs determine the cache key.
+      - name: Cache Gradle dependency downloads for the generated Android project
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2/files-2.1
+            ~/.gradle/caches/modules-2/metadata-*
+            ~/.gradle/caches/modules-2/resources-2.1
+          key: ${{ runner.os }}-${{ runner.arch }}-rihab-debug-gradle-modules-v1-${{ hashFiles('bun.lock', 'android/**/*.gradle', 'android/**/*.gradle.kts', 'android/gradle.properties', 'android/**/libs.versions.toml', 'android/gradle/wrapper/gradle-wrapper.properties') }}
       - name: Assemble debug APK (retry transient Gradle download errors only)
         shell: bash
         run: |
           set -euo pipefail
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4; do
             log="$RUNNER_TEMP/rihab-gradle-debug-attempt-$attempt.log"
-            echo "Gradle debug attempt $attempt / 3"
+            echo "Gradle debug attempt $attempt / 4"
             if (cd android && ./gradlew --no-daemon assembleDebug) 2>&1 | tee "$log"; then
               exit 0
             fi
-            if [ "$attempt" -ge 3 ] || ! grep -Eqi '(Received status code (429|50[0-4]) from server|HTTP response code: (429|50[0-4])|HTTPError: Response code (429|50[0-4])|Read timed out|Connection reset|ECONNRESET|ETIMEDOUT)' "$log"; then
+            if [ "$attempt" -ge 4 ] || ! grep -Eqi '(Received status code (429|50[0-4]) from server|HTTP response code: (429|50[0-4])|HTTPError: Response code (429|50[0-4])|Read timed out|Connection reset|ECONNRESET|ETIMEDOUT)' "$log"; then
               echo "::error::Gradle failed for a non-transient reason or download retry limit reached."
               exit 1
             fi
-            echo "::warning::Transient Gradle download failure, retrying Gradle only."
-            sleep "$((15 * attempt))"
+            if grep -Eqi '(Received status code 429 from server|HTTP response code: 429|HTTPError: Response code 429)' "$log"; then
+              # Maven rate limits persisted across the previous 15/30-second
+              # retry windows. Give the original repositories time to recover.
+              delay=$((60 * (1 << (attempt - 1))))
+            else
+              delay=$((15 * (1 << (attempt - 1))))
+            fi
+            echo "::warning::Transient Gradle download failure; retrying Gradle only in ${delay}s."
+            sleep "$delay"
           done
       # The complete APK is too large to transfer through some connectors.
       # Five verified chunks permit reassembly with the exact APK SHA-256.
