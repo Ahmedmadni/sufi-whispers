@@ -106,7 +106,12 @@ async function verifyWebBooks() {
         await page.screenshot({path:join(out,"failed-"+size.width+"-"+book+".png")}).catch(()=>{});
         console.error("Web reader failed",book,size,await page.locator("body").innerText().then(s=>s.slice(0,1600)).catch(()=>""));
         throw error;
-      }finally{await page.close();}
+      }finally{
+        // A rendered PDF page can still have byte ranges in flight. Drain the
+        // proxy before closing the tab so it can fulfill those requests.
+        try { await page.unrouteAll({behavior:"wait"}); }
+        finally { await page.close(); }
+      }
     }
   }finally{await browser.close();}
 }
