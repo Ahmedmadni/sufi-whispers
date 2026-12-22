@@ -134,7 +134,7 @@ function LibraryPage() {
             </div>
           </div>
           <div className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto overscroll-contain pt-4">
-            <p className="mb-3 px-2 text-xs text-muted-foreground">
+            <p role="status" className="mb-3 px-2 text-xs text-muted-foreground">
               {normalized ? `نتائج البحث (${results.length})` : `الكتب المتوفرة (${results.length})`}
             </p>
             {results.length === 0 ? (
