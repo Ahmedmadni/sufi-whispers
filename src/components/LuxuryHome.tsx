@@ -41,7 +41,7 @@ export function LuxuryHome(){
    window.addEventListener("focus",focus);document.addEventListener("visibilitychange",visibility);
    return()=>{poll.dispose();window.removeEventListener("focus",focus);document.removeEventListener("visibilitychange",visibility);};
  },[]);
- return <section className="rihab-luxury-home" dir="rtl" aria-label="الصفحة الرئيسية">
+ return <main id="main-content" className="rihab-luxury-home" dir="rtl" aria-label="الصفحة الرئيسية">
   <div className="luxury-masthead">
    <img src={mosque} alt="" aria-hidden="true" width={1920} height={1080} fetchPriority="high"/>
    <div className="luxury-masthead-copy"><h2>رحاب الخليلية</h2><p>منبر للذكر والعلم وآل البيت</p></div>
@@ -67,5 +67,5 @@ export function LuxuryHome(){
   <CollectiveKhatma/>
   <IslamicDivider/>
   <IslamicCalendarCard/>
- </section>;
+  </main>;
 }
