@@ -15,7 +15,7 @@ export function SiteFooter() {
           تحت لواء شيخها فضيلة العارف بالله سيدي الشيخ صالح أحمد الشافعي محمد محمد أبو خليل
         </p>
 
-        <nav className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] sm:text-xs font-body">
+        <nav aria-label="روابط تذييل الصفحة" className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] sm:text-xs font-body">
           <Link to="/" className="text-foreground/75 hover:text-gold-soft transition-colors">
             الرئيسية
           </Link>
