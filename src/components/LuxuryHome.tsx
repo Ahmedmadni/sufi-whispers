@@ -1,3 +1,5 @@
+import { WebpPicture } from "@/components/WebpPicture";
+import { domeWebp } from "@/lib/responsive-artwork";
 import {useEffect,useState} from "react";
 import {Link} from "@tanstack/react-router";
 import {BookOpen,BookMarked,Compass,MapPin,AudioLines,Sun,ChevronLeft} from "lucide-react";
@@ -43,7 +45,7 @@ export function LuxuryHome(){
  },[]);
  return <main id="main-content" className="rihab-luxury-home" dir="rtl" aria-label="الصفحة الرئيسية">
   <div className="luxury-masthead">
-   <img src={mosque} alt="" aria-hidden="true" width={1920} height={1080} fetchPriority="high"/>
+   <WebpPicture srcSet={domeWebp} sizes="100vw"><img src={mosque} alt="" aria-hidden="true" width={1920} height={1080} fetchPriority="high"/></WebpPicture>
    <div className="luxury-masthead-copy"><h2>رحاب الخليلية</h2><p>منبر للذكر والعلم وآل البيت</p></div>
    <div className="luxury-welcome">السلام عليكم<br/><span>أهلًا بعودتكم</span></div>
   </div>

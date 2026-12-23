@@ -7,7 +7,7 @@ import { prepareAdhanAudio } from "./prepare-adhan-audio.mjs";
  */
 import {
   cpSync, existsSync, mkdirSync, readFileSync, readdirSync,
-  statSync, writeFileSync,
+  rmSync, statSync, writeFileSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
@@ -50,7 +50,12 @@ if (!names.includes("hafsData_v2-0.json") || !names.includes("uthmanic_hafs_v20.
 mkdirSync(assetsDir, { recursive: true });
 
 // Keep source public resources, including the /book.pdf catalog entry.
-cpSync(join(root, "public"), output, { recursive: true, force: true });
+const webArtwork = join(root, "public", "web-art");
+// Keep browser-only alternatives and the PDF opening preview out of Android.
+rmSync(join(output, "web-art"), { recursive: true, force: true });
+cpSync(join(root, "public"), output, {
+  recursive: true, force: true, filter: (source) => source !== webArtwork,
+});
 await prepareAdhanAudio(join(output, "audio", "adhan"));
 
 // Fail closed: the audio-capable Android and Windows bundles must include both owner recordings.

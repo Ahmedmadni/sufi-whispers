@@ -114,6 +114,7 @@ function HomePage() {
                 <div className="book-art relative w-full aspect-[3/4] group-active:scale-[0.98]">
                   <BookCover
                     src={b.cover}
+                    bookId={b.id}
                     alt={b.title}
                     sizes="(max-width: 640px) 45vw, (max-width: 1024px) 23vw, 230px"
                   />

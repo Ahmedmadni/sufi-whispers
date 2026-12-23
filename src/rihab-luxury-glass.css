@@ -7,7 +7,7 @@
 .rihab-luxury-page {background:radial-gradient(ellipse at 16% 8%,#1f5450 0,transparent 38%),linear-gradient(150deg,#061d20,var(--luxury-dark) 60%,#123c38);color:var(--luxury-ivory);}
 .rihab-luxury-home {direction:rtl;width:min(100%,68rem);margin-inline:auto;isolation:isolate; padding:0 14px 12px;}
 .luxury-masthead {position:relative;overflow:hidden;min-height:188px;display:flex;flex-direction:column;justify-content:flex-start;padding:24px 12px 15px;isolation:isolate;}
-.luxury-masthead>img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left 45%;z-index:-2;}
+.luxury-masthead img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left 45%;z-index:-2;}
 .luxury-masthead::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,rgba(5,31,32,.97),rgba(5,31,32,.62) 53%,rgba(6,30,30,.08)),linear-gradient(0deg,#0b302c,transparent 65%);}
 .luxury-masthead::after {content:"";position:absolute;bottom:-2px;left:-4%;right:-4%;height:29%;border-top:2px solid var(--luxury-gold);border-radius:62% 62% 0 0;background:linear-gradient(125deg,#103b36,#0a2d2a);z-index:-1;transform:rotate(-5deg);}
 .luxury-masthead-copy h2 {font-family:var(--font-display);font-size:clamp(1.65rem,6.5vw,2.7rem)!important;line-height:1.5;color:#f1d79c;font-weight:800;margin:0;}

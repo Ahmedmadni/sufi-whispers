@@ -28,6 +28,7 @@ import {
   X,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { nafahatOpening } from "@/lib/responsive-artwork";
 
 // Copied by prepare-pdf-assets.mjs from react-pdf's OWN pdfjs-dist version.
 // Never import the top-level pdfjs-dist worker; it may have a different API.
@@ -39,9 +40,11 @@ const pdfOptions = {
   cMapUrl: "/pdfjs/cmaps/",
   cMapPacked: true,
   standardFontDataUrl: "/pdfjs/standard_fonts/",
-  // Load only the byte ranges needed for visible pages instead of the whole file.
+  // PDF.js can only stop background prefetching with streaming disabled.
+  // Hosts without range support still load the original full response.
+  disableStream: true,
   disableAutoFetch: true,
-  rangeChunkSize: 262144,
+  rangeChunkSize: 131072,
 };
 // Cap canvas resolution: full device ratio on phones makes each page several times heavier to draw.
 const PAGE_DPR = typeof window === "undefined" ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
@@ -97,6 +100,7 @@ export default function PdfBookViewer({ pdfUrl = "/book.pdf", bookId = "nafahat"
   const [mode] = useState<ReaderMode>("continuous");
   useEffect(() => { persistReaderMode(bookId, mode); }, [bookId, mode]);
   const [pageRatios, setPageRatios] = useState<Record<number, number>>({});
+  const openingRatio = bookId === "nafahat" ? 634 / 900 : 1.415;
   const recordPageRatio = useCallback((target: number, width: number, height: number) => {
     const ratio = sourcePageRatio(width, height);
     setPageRatios(previous => previous[target] === ratio ? previous : {...previous, [target]: ratio});
@@ -107,7 +111,7 @@ export default function PdfBookViewer({ pdfUrl = "/book.pdf", bookId = "nafahat"
   const pendingPrintedIndexJump = useRef<number | null>(null);
   const [pageWidth, setPageWidth] = useState(360);
   const renderedWidth = Math.max(1, Math.floor(pageWidth * scale));
-  const continuousLayout=useMemo(()=>createContinuousLayout(numPages,renderedWidth,target=>pageRatios[target] ?? 1.415,12),[numPages,renderedWidth,pageRatios]);
+  const continuousLayout=useMemo(()=>createContinuousLayout(numPages,renderedWidth,target=>pageRatios[target] ?? (target === 1 ? openingRatio : 1.415),12),[numPages,renderedWidth,pageRatios,openingRatio]);
   const printedIndexWidth = Math.max(1, Math.round(pageWidth * printedIndexZoom));
   const printedIndexLayout = useMemo(
     () => createContinuousLayout(NAFAHAT_INDEX_LAST - NAFAHAT_INDEX_FIRST + 1, printedIndexWidth, () => 841.68 / 595.32, 12),
@@ -384,6 +388,16 @@ export default function PdfBookViewer({ pdfUrl = "/book.pdf", bookId = "nafahat"
   }, [page, numPages, isOfflineAndroid, mode]);
 
 
+  // Only show the actual opening page to a reader beginning on page one.
+  // The full PDF still owns navigation, zoom, the printed index and later pages.
+  const firstPagePreview = !isOfflineAndroid && bookId === "nafahat" && page === 1 &&
+    scale <= 1.5 && restoredBookId === bookId;
+  const openingImage = firstPagePreview ? (
+    <img src={nafahatOpening} alt="الصفحة الأولى من جامع النفحات" width={900} height={634}
+      className="reader-paper block h-auto max-w-none" style={{ width: renderedWidth }}
+      fetchPriority="high" />
+  ) : null;
+
   return (
     <BookReaderLayout immersive={immersive} toolbarVisible={toolbarVisible}
       onRevealToolbar={() => setToolbarVisible(true)} onExit={() => setImmersive(false)}
@@ -459,11 +473,9 @@ export default function PdfBookViewer({ pdfUrl = "/book.pdf", bookId = "nafahat"
             setReaderError("");
             setNumPages(n);
             setPage((current) => clampPage(current, n));
-            void document.getPage(1).then(first=>{
-              const vp=first.getViewport({scale:1});
-              recordPageRatio(1, vp.width, vp.height);
-            }).catch(()=>{ /* preserve a safe aspect ratio fallback */ });
             setOutline([]);
+            // This book uses the verified printed index, not PDF bookmarks.
+            if (bookId === "nafahat") return;
             // Read actual PDF bookmark destinations. Do not manufacture poem
             // titles or index positions in the books of madih.
             void (async () => {
@@ -503,12 +515,12 @@ export default function PdfBookViewer({ pdfUrl = "/book.pdf", bookId = "nafahat"
             console.error("[Book PDF] failed to read source", bookId, error);
             setReaderError(error instanceof Error ? error.message : String(error));
           }}
-          loading={
+          loading={openingImage ?? (
             <div className="flex flex-col items-center gap-3 py-8 w-full">
               <Skeleton className="w-full max-w-[800px] aspect-[1/1.4] rounded-lg" />
               <p className="rounded-lg bg-reader-notice px-3 py-2 text-sm font-body text-reader-notice-foreground">جارٍ تحميل الكتاب…</p>
             </div>
-          }
+          )}
           error={
             <div role="alert" className="rounded-xl bg-reader-notice text-reader-notice-foreground text-center py-12 px-4">
               <p className="text-sm font-body mb-3">
@@ -566,7 +578,7 @@ export default function PdfBookViewer({ pdfUrl = "/book.pdf", bookId = "nafahat"
                     recordPageRatio(target, viewport.width, viewport.height);
                   }}
                   renderTextLayer={false} renderAnnotationLayer={false} devicePixelRatio={PAGE_DPR}
-                  loading={<Skeleton style={{width:renderedWidth,height:continuousLayout.heights[target-1]}} />}
+                  loading={(target === 1 && openingImage) || <Skeleton style={{width:renderedWidth,height:continuousLayout.heights[target-1]}} />}
                   className="reader-paper" />
               )} />
           ) : (

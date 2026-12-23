@@ -12,7 +12,7 @@ from pathlib import Path
 
 try:
     import fitz  # PyMuPDF
-    from PIL import Image
+    from PIL import Image, ImageChops, ImageStat
 except ImportError as exc:
     raise SystemExit("Install offline renderer: python -m pip install PyMuPDF==1.26.5 Pillow==11.3.0") from exc
 
@@ -31,6 +31,38 @@ def sha256(contents: bytes) -> str:
     return hashlib.sha256(contents).hexdigest()
 
 
+
+def webp(image: Image.Image, quality: int) -> bytes:
+    buffer = io.BytesIO()
+    image.save(buffer, format="WEBP", quality=quality, method=4)
+    return buffer.getvalue()
+
+
+def compact_webp(image: Image.Image, baseline: bytes) -> bytes:
+    """Keep the existing encoding unless a smaller candidate passes all checks.
+
+    Compare decoded RGB to the release-quality reference at full source resolution,
+    globally and in 64px tiles (so the background cannot hide damaged fine print).
+    No dimensions, pages, or source PDF files change.
+    """
+    compact = webp(image, 84)
+    if len(compact) * 100 > len(baseline) * 97:
+        return baseline
+    with Image.open(io.BytesIO(baseline)) as original, Image.open(io.BytesIO(compact)) as candidate:
+        if original.size != image.size or candidate.size != image.size:
+            return baseline
+        diff = ImageChops.difference(original.convert("RGB"), candidate.convert("RGB"))
+    if max(ImageStat.Stat(diff).rms) > 4:
+        return baseline
+    width, height = diff.size
+    for top in range(0, height, 64):
+        for left in range(0, width, 64):
+            tile = diff.crop((left, top, min(left + 64, width), min(top + 64, height)))
+            if max(ImageStat.Stat(tile).rms) > 9:
+                return baseline
+    return compact
+
+
 def prepare(source: Path, output: Path) -> None:
     output.mkdir(parents=True, exist_ok=True)
     manifest = {"version": 1, "books": {}}
@@ -47,6 +79,8 @@ def prepare(source: Path, output: Path) -> None:
         page_dir = output / book_id
         page_dir.mkdir(parents=True, exist_ok=True)
         pages = []
+        before_bytes = 0
+        compacted_pages = 0
         for index in range(document.page_count):
             page = document.load_page(index)
             width = float(page.rect.width)
@@ -54,9 +88,10 @@ def prepare(source: Path, output: Path) -> None:
             scale = min(4.5, max(1.5, 1200 / width))
             pixels = page.get_pixmap(matrix=fitz.Matrix(scale, scale), colorspace=fitz.csRGB, alpha=False)
             image = Image.frombytes("RGB", (pixels.width, pixels.height), pixels.samples)
-            buffer = io.BytesIO()
-            image.save(buffer, format="WEBP", quality=88, method=4)
-            data = buffer.getvalue()
+            baseline = webp(image, 88)
+            data = compact_webp(image, baseline)
+            before_bytes += len(baseline)
+            compacted_pages += int(data != baseline)
             if len(data) < 100:
                 raise RuntimeError(f"Empty rendered page: {book_id}:{index + 1}")
             name = f"{index + 1:04d}.webp"
@@ -79,7 +114,9 @@ def prepare(source: Path, output: Path) -> None:
             "pageCount": len(pages), "pages": pages, "toc": toc,
         }
         document.close()
-        print(f"Rendered offline {book_id}: {len(pages)} pages", flush=True)
+        after_bytes = sum(page["bytes"] for page in pages)
+        print(f"Rendered offline {book_id}: {len(pages)} pages, {compacted_pages} compacted; "
+              f"{before_bytes} → {after_bytes} bytes", flush=True)
     (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 

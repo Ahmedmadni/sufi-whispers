@@ -66,7 +66,7 @@ function LibraryPage() {
         {featuredBook && (
           <section className="library-featured-book mb-5 sm:mb-7" aria-label="كتاب مختار من المكتبة">
             <Link to="/books/$bookId" params={{ bookId: featuredBook.id }} className="library-featured-book__cover">
-              <BookCover src={featuredBook.cover} alt={featuredBook.title} sizes="(max-width: 640px) 88px, 140px" />
+              <BookCover src={featuredBook.cover} bookId={featuredBook.id} alt={featuredBook.title} sizes="(max-width: 640px) 88px, 140px" />
             </Link>
             <div className="library-featured-book__body">
               <span className="library-featured-book__eyebrow">من مختارات المكتبة</span>
@@ -109,7 +109,7 @@ function LibraryPage() {
           ) : results.map(book => (
             <article key={book.id} className="library-book-card">
               <Link to="/books/$bookId" params={{ bookId: book.id }} className="library-book-card__cover">
-                <BookCover src={book.cover} alt={book.title} sizes="76px" />
+                <BookCover src={book.cover} bookId={book.id} alt={book.title} sizes="76px" />
               </Link>
               <div className="library-book-card__body">
                 <span className="library-book-card__category">{CATEGORY_LABELS[book.category]}</span>

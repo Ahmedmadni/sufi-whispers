@@ -293,7 +293,8 @@ export default function OfflineBookPages({ bookId }: Props) {
                 const item=entry.pages[target-1];
                 if(!item)return null;
                 return <img key={item.name} draggable={false}
-                  loading="lazy" decoding="async"
+                  loading={target === page ? "eager" : "lazy"} decoding="async"
+                  fetchPriority={target === page ? "high" : "auto"}
                   src={`/offline-books/${encodeURIComponent(bookId)}/${item.name}${imageRetry ? `?retry=${imageRetry}` : ""}`}
                   alt={`صفحة ${target} من الكتاب`} width={item.width} height={item.height}
                   className="mx-auto block h-auto max-w-none select-none"
