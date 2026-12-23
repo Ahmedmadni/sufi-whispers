@@ -99,7 +99,13 @@ function LibraryPage() {
 
         <div className="library-book-grid" aria-label="الكتب المتوفرة" aria-live="polite">
           {results.length === 0 ? (
-            <p className="library-empty-state">لا توجد كتب مطابقة للتصنيف أو البحث.</p>
+            <div className="library-empty-state">
+              <p>لا توجد كتب مطابقة للتصنيف أو البحث.</p>
+              <button type="button" onClick={() => { setQuery(""); setActiveCategory("all"); }}
+                className="library-category-chip mt-4 inline-flex min-h-11 items-center justify-center">
+                عرض كل الكتب
+              </button>
+            </div>
           ) : results.map(book => (
             <article key={book.id} className="library-book-card">
               <Link to="/books/$bookId" params={{ bookId: book.id }} className="library-book-card__cover">
