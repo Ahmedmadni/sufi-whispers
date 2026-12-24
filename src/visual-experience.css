@@ -357,7 +357,7 @@
   background: linear-gradient(to top, rgb(8 29 23 / .82), rgb(8 29 23 / .38) 58%, transparent);
   pointer-events: none;
 }
-.hero-heading h1 {
+.hero-heading h2 {
   width: min(100%, 960px);
   margin-inline: auto;
   text-align: right;
@@ -379,7 +379,7 @@
 @media (max-width: 640px) {
   .hero-sequence--mandate { min-height: min(620px, calc(100svh - 4rem)); }
   .hero-heading { padding-top: 1rem; padding-bottom: .8rem; }
-  .hero-heading h1 { font-size: clamp(1.6rem, 6.9vw, 2.35rem); line-height: 1.55; }
+  .hero-heading h2 { font-size: clamp(1.6rem, 6.9vw, 2.35rem); line-height: 1.55; }
   .hero-shaykh {
     left: -3%;
     bottom: 0;

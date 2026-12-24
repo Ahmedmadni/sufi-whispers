@@ -51,7 +51,7 @@
 .light .hero-sequence .hero-scene > div:last-child {
   background: linear-gradient(180deg, rgb(9 31 24 / .66), rgb(12 45 34 / .43) 45%, rgb(9 31 24 / .91)) !important;
 }
-.light .hero-heading h1 { color: #fff9ee; font-weight: 700; }
+.light .hero-heading h2 { color: #fff9ee; font-weight: 700; }
 .light .book-reader-nav { background: white; border: 1px solid #dde7df; border-radius: 15px; padding: .7rem; }
 .light .book-reader-nav button:disabled { opacity: .32; }
 .light .book-reader-nav .reader-icon-button { min-width: 44px; min-height: 44px; border: 1px solid #dce7df; display: inline-flex; align-items: center; justify-content: center; }
@@ -155,14 +155,14 @@
   bottom: 0;
   background: linear-gradient(to top, rgb(9 34 26 / .9), rgb(9 34 26 / .38) 58%, transparent);
 }
-.light .hero-heading h1 {
+.light .hero-heading h2 {
   color: #fff9e9;
   font-weight: 700;
   text-shadow: 0 3px 18px rgb(1 17 9 / .65);
 }
 @media (max-width: 640px) {
   .light .hero-heading { padding-bottom: .55rem; padding-inline: 1rem; }
-  .light .hero-heading h1 { font-size: clamp(1.42rem, 5.9vw, 2.08rem); }
+  .light .hero-heading h2 { font-size: clamp(1.42rem, 5.9vw, 2.08rem); }
 }
 
 /* High-contrast brand controls: ivory / brass icons against deep emerald.
@@ -245,7 +245,7 @@
   font-family: "Cairo", "IBM Plex Sans Arabic", system-ui, sans-serif;
   font-weight: 600;
 }
-:where(h1, .hero-heading h1) { font-weight: 700; }
+:where(h1, .hero-heading h2) { font-weight: 700; }
 :where(body, p, button, input, select, textarea) { font-weight: 400; }
 /* The KFGQPC Mushaf has its own source-authentic glyphs; never change it. */
 :where(.font-uthmani, .mushaf-text, .printed-immersive__verse) {
