@@ -16,7 +16,7 @@ test("actual evidence waits for local images, not just element visibility",()=>{
  expect(smoke).toContain('img.classList.contains("opacity-100")');
  expect(smoke).toContain("await img.decode()");
  expect(smoke).toContain("requestAnimationFrame(()=>requestAnimationFrame(resolve))");
- expect(smoke).toContain("Hourly Wird contrast regressed");
+ expect(smoke).toContain("Home Wird contrast regressed");
 });
 
 test("editorial interface uses one local Arabic face and readable sizing",()=>{

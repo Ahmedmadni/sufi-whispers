@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
@@ -23,7 +23,8 @@ describe("Rihab app visual identity v2", () => {
 
   test("keeps the approved authentic logo and fixes hidden desktop navigation", () => {
     const header = read("src/components/SiteHeader.tsx");
-    expect(header).toContain('import logo from "@/assets/rihab-logo-clean.png"');
+    expect(header).toContain('import logo from "@/assets/rihab-header-logo.webp"');
+    expect(statSync("src/assets/rihab-header-logo.webp").size).toBeLessThan(24 * 1024);
     expect(header).toContain('alt="شعار الجمعية الخليلية الإسلامية"');
     expect(header).toContain('hidden lg:inline-flex');
     expect(header).toContain('aria-label="التنقل الرئيسي"');

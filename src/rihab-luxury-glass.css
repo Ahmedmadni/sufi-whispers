@@ -4,51 +4,70 @@
  --luxury-dark:#0E2B24;--luxury-petrol:#1F4D41;--luxury-emerald:#2E6B5D;
  --luxury-gold:#D4AA62;--luxury-ivory:#F5F7F4;--luxury-white:#FFFFFF;
 }
-.rihab-luxury-page {background:radial-gradient(ellipse at 16% 8%,#1f5450 0,transparent 38%),linear-gradient(150deg,#061d20,var(--luxury-dark) 60%,#123c38);color:var(--luxury-ivory);}
-.rihab-luxury-home {direction:rtl;width:min(100%,68rem);margin-inline:auto;isolation:isolate; padding:0 14px 12px;}
-.luxury-masthead {position:relative;overflow:hidden;min-height:188px;display:flex;flex-direction:column;justify-content:flex-start;padding:24px 12px 15px;isolation:isolate;}
-.luxury-masthead>img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left 45%;z-index:-2;}
-.luxury-masthead::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,rgba(5,31,32,.97),rgba(5,31,32,.62) 53%,rgba(6,30,30,.08)),linear-gradient(0deg,#0b302c,transparent 65%);}
-.luxury-masthead::after {content:"";position:absolute;bottom:-2px;left:-4%;right:-4%;height:29%;border-top:2px solid var(--luxury-gold);border-radius:62% 62% 0 0;background:linear-gradient(125deg,#103b36,#0a2d2a);z-index:-1;transform:rotate(-5deg);}
-.luxury-masthead-copy h2 {font-family:var(--font-display);font-size:clamp(1.65rem,6.5vw,2.7rem)!important;line-height:1.5;color:#f1d79c;font-weight:800;margin:0;}
-.luxury-masthead-copy p{font-size:clamp(.72rem,3.1vw,1rem);color:#f4f4ec;margin:2px 0;}
-.luxury-welcome{margin-block-start:22px;font-size:.92rem;font-weight:600;color:#fff;line-height:1.65;}
-.luxury-welcome span{font-size:.82rem;color:#e1ece8;font-weight:400;}
-.luxury-bento {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
-.luxury-tile {position:relative;isolation:isolate;overflow:hidden;border-radius:18px;border:1px solid rgba(201,243,234,.46);background:linear-gradient(143deg,rgba(131,208,194,.23),rgba(17,67,62,.67) 45%,rgba(6,37,36,.92));box-shadow:inset 0 1px 1px rgba(255,255,255,.25),inset 0 0 16px rgba(98,217,199,.13),0 5px 14px rgba(0,0,0,.23);color:#fff;text-decoration:none;transition:border-color .16s,transform .16s;}
-.luxury-tile::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 12% 105%,rgba(99,206,184,.20),transparent 55%);pointer-events:none;}
-.luxury-tile:focus-visible {outline:3px solid #f5d88a;outline-offset:2px;}
-@media (hover:hover){.luxury-tile:hover {border-color:#ead299;transform:translateY(-2px);}}
-.luxury-prayer {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);min-height:144px;padding:12px;align-items:center;}
-.luxury-prayer-content{grid-row:1;grid-column:1;display:flex;flex-direction:column;align-items:flex-start;text-align:start;padding:4px 4px 4px 0;line-height:1.55;min-width:0;}
-.luxury-prayer-label{display:flex;gap:6px;align-items:center;font-size:.85rem;color:#f5f7f4;}
-.luxury-prayer-label svg{color:#f2c46e;flex-shrink:0;}
-.luxury-prayer-content strong{font-family:var(--font-display);font-size:1.16rem;color:#fff;font-weight:700;}
-.luxury-prayer-content time{font-family:var(--font-body);font-size:2rem;line-height:1.25;font-weight:700;font-variant-numeric:tabular-nums;}
-.luxury-prayer-content small{font-size:.72rem;color:#e3f0e9;}
-.luxury-prayer-art{grid-column:2;grid-row:1;position:relative;align-self:stretch;border-radius:45% 45% 10px 10px;overflow:hidden;min-width:0;}
-.luxury-prayer-art img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:45% center;opacity:.84;mask-image:linear-gradient(0deg,transparent,#000 25%);}
-.luxury-prayer-art span{position:absolute;bottom:1px;left:3px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--luxury-ivory);color:var(--luxury-dark);}
-.luxury-shortcut{min-height:98px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;padding:10px 5px;}
-.luxury-shortcut svg{width:33px;height:33px;color:#f3c76d;stroke-width:1.8;filter:drop-shadow(0 2px 2px rgba(0,0,0,.32));}
-.luxury-shortcut span{font-family:var(--font-display);font-size:clamp(.72rem,3.2vw,.98rem);font-weight:700;line-height:1.45;max-width:100%;}
-.luxury-resume{grid-column:1/-1;}
-.luxury-resume>div{padding:0!important;max-width:none!important;}
-.luxury-resume .glass{background:linear-gradient(135deg,#f5f7f4,#a7c4bd);color:#102b26;border:1px solid #dceae4;box-shadow:inset 0 1px 2px #fff9;border-radius:16px;}
-.luxury-resume .glass span,.luxury-resume .glass a,.luxury-resume .glass svg{color:#163b34;}
-.luxury-resume .glass a{min-height:44px;}
-.luxury-association-details{margin:10px auto;width:min(calc(100% - 28px),65rem);border:1px solid #adcac04d;border-radius:16px;overflow:hidden;background:#123b35;color:#f5f7f4;}
-.luxury-association-details>summary{cursor:pointer;padding:14px 16px;font-weight:600;min-height:48px;}
-.rihab-luxury-page .site-header{background:#082b29;border-bottom-color:#b7d1c033;}
+.rihab-luxury-app[data-home="true"] {
+ --home-ground:#101e1a;
+ --home-raised:#172b24;
+ --home-panel:#1b3128;
+ --home-line:#c9ad7b39;
+ --home-ink:#f4efe4;
+ --home-muted:#c1ccc2;
+ --home-accent:#e3c58b;
+}
+.rihab-luxury-page {background:var(--home-ground);color:var(--home-ink);}
+.rihab-luxury-home {--home-gutter:20px;direction:rtl;width:min(100%,68rem);margin-inline:auto;isolation:isolate;padding:0 var(--home-gutter) 12px;}
+.luxury-masthead {position:relative;display:grid;align-items:end;min-height:clamp(235px,68vw,330px);isolation:isolate;overflow:hidden;margin-inline:calc(-1 * var(--home-gutter));padding:16px var(--home-gutter) 16px;}
+.luxury-masthead picture,.luxury-masthead picture img {position:absolute;inset:0;width:100%;height:100%;}
+.luxury-masthead picture {z-index:-2;}
+.luxury-masthead picture img {object-fit:cover;object-position:50% 46%;}
+.luxury-masthead::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--home-ground) 1%,#101e1af7 13%,#101e1ab3 35%,#101e1a26 76%);}
+.luxury-masthead-copy h1 {margin:0;color:var(--home-ink);}
+.luxury-masthead-copy .luxury-welcome {margin:1px 0 0;color:var(--home-muted);text-wrap:pretty;}
+.luxury-directory-title {display:flex;align-items:center;gap:12px;font-size:1.03rem;color:var(--home-ink);font-weight:600;margin-block:2px 8px;}
+.luxury-directory-title::after {content:"";height:1px;flex:1;background:var(--home-line);}
+.luxury-bento {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.luxury-tile {position:relative;display:flex;align-items:center;min-width:0;border:1px solid var(--home-line);color:var(--home-ink);text-decoration:none;transition:border-color .16s,background-color .16s;}
+.luxury-tile:focus-visible {outline:2px solid var(--home-accent);outline-offset:2px;}
+.luxury-shortcut {gap:8px;text-align:start;padding:6px 10px;}
+.luxury-shortcut svg {width:19px;height:19px;flex:0 0 auto;color:var(--home-accent);stroke-width:1.65;}
+.luxury-shortcut--lead {flex-direction:column;align-items:flex-start;justify-content:center;}
+.luxury-shortcut--lead svg {width:22px;height:22px;}
+.luxury-prayer {grid-column:1/-1;min-height:64px;padding:8px 12px;gap:9px;margin-block-start:2px;}
+.luxury-prayer-icon {display:grid;place-items:center;flex:0 0 32px;height:36px;color:var(--home-accent);}
+.luxury-prayer-content {display:flex;flex:1;flex-direction:column;align-items:flex-start;text-align:start;min-width:0;}
+.luxury-prayer-label,.luxury-prayer-content small {color:var(--home-muted);}
+.luxury-prayer-content strong {font-weight:600;color:var(--home-ink);}
+.luxury-prayer-time {flex-shrink:0;font-size:clamp(.86rem,4.1vw,1.35rem);line-height:1.35;font-weight:600;font-variant-numeric:tabular-nums;color:var(--home-accent);}
+.luxury-prayer-chevron {flex-shrink:0;color:var(--home-muted);}
+.luxury-resume {grid-column:1/-1;}
+.luxury-resume>div {padding:0!important;max-width:none!important;}
+.luxury-resume .glass {background:linear-gradient(135deg,#f5f7f4,#a7c4bd);color:#102b26;border:1px solid #dceae4;box-shadow:inset 0 1px 2px #fff9;border-radius:16px;}
+.luxury-resume .glass span,.luxury-resume .glass a,.luxury-resume .glass svg {color:#163b34;}
+.luxury-resume .glass a {min-height:44px;}
+.luxury-association-details {margin:10px auto;width:min(calc(100% - 28px),65rem);border:1px solid var(--home-line);border-radius:16px;overflow:hidden;background:var(--home-raised);color:var(--home-ink);}
+.luxury-association-details>summary {cursor:pointer;padding:14px 16px;font-weight:600;min-height:48px;}
+.rihab-luxury-app[data-home="true"] .site-header {color:var(--home-ink);background:var(--home-ground);border-bottom:1px solid var(--home-line);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
+.rihab-luxury-app[data-home="true"] .site-header .rihab-header-action {color:var(--home-ink);border:1px solid var(--home-line);background:var(--home-raised);box-shadow:none;}
+.rihab-luxury-app[data-home="true"] .site-header .rihab-header-action :is(rect,path)[fill="#0866FF"] {fill:var(--home-muted);}
+.rihab-luxury-app[data-home="true"] .site-header .rihab-header-action path[fill="#fff"] {fill:var(--home-ground);}
 /* Reference ivory glass navigation; keep five existing approved destinations and safe-area geometry. */
 .bottom-nav,html.light .bottom-nav{background:linear-gradient(145deg,#ffffff,#e6eeea);border-top:1px solid #c8ded6;box-shadow:0 -6px 22px #00211a30;}
 .bottom-nav .rihab-nav-item,.bottom-nav .rihab-nav-item__icon,.bottom-nav .rihab-nav-item__label{color:#204a42;}
 .bottom-nav .rihab-nav-item[data-status="active"],.bottom-nav .rihab-nav-item[aria-current="page"],html.light .bottom-nav .rihab-nav-item[data-status="active"],html.light .bottom-nav .rihab-nav-item[aria-current="page"]{color:#164b42;background:#d5e4dc;}
 .bottom-nav .rihab-nav-item[data-status="active"] .rihab-nav-item__icon,.bottom-nav .rihab-nav-item[aria-current="page"] .rihab-nav-item__icon{background:#1f4d41;color:#fff;border-color:#2e6b5d;}
 .bottom-nav .rihab-nav-item[data-status="active"] .rihab-nav-item__label,.bottom-nav .rihab-nav-item[aria-current="page"] .rihab-nav-item__label{color:#16483d;}
-@media(min-width:720px){.rihab-luxury-home{padding-inline:22px;}.luxury-masthead{min-height:245px;padding-inline:28px;}.luxury-bento{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;}.luxury-prayer{grid-column:1/-1;min-height:170px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.luxury-shortcut{min-height:112px;}.luxury-prayer-art img{object-position:50% 46%;}}
-@media(max-width:359px){.rihab-luxury-home{padding-inline:9px;}.luxury-bento{gap:7px;}.luxury-shortcut{min-height:90px;padding-inline:3px;}.luxury-shortcut svg{width:29px;height:29px;}}
-@media(prefers-reduced-motion:reduce){.luxury-tile{transition:none;transform:none!important;}}
+@media(min-width:720px) {
+ .rihab-luxury-home {--home-gutter:24px;}
+ .luxury-masthead {padding-inline:32px;padding-block-end:24px;margin-inline:0;min-height:360px;}
+ .luxury-masthead picture img {object-position:50% 40%;}
+ .luxury-masthead::before {background:linear-gradient(270deg,#101e1af2 0%,#101e1a82 28%,#101e1a0e 62%),linear-gradient(0deg,var(--home-ground) 1%,#101e1a1a 57%);}
+ .luxury-bento {grid-template-columns:repeat(6,minmax(0,1fr));}
+}
+@media(max-width:359px) {
+ .rihab-luxury-home {--home-gutter:14px;}
+ .luxury-prayer {padding-inline:9px;gap:6px;}
+ .luxury-prayer-icon {flex-basis:27px;}
+}
+@media(prefers-reduced-motion:reduce) {.luxury-tile {transition:none;transform:none!important;}}
 
 /* Classic Egyptian radio: local-only visual artwork, no simulated broadcast or progress. */
 .rihab-radio-page{background:radial-gradient(ellipse at 75% 0,#2e6b5d44,transparent 45%),linear-gradient(150deg,#0e2b24,#071f20 70%,#153c36);color:#F5F7F4;min-width:0;}
@@ -107,9 +126,3 @@
 .rihab-classic-radio :where(a,button,summary,input):focus-visible,.rihab-radio-page :where(a,button):focus-visible{outline:3px solid #f0d79e;outline-offset:3px;}
 @media(min-width:700px){.radio-page-main{padding-inline:24px;}.rihab-classic-radio{padding:20px;}.radio-console{padding:24px;min-height:200px;grid-template-columns:minmax(0,1fr) 140px;}.radio-recordings{grid-template-columns:repeat(3,minmax(0,1fr));}.radio-recording{padding:16px;}}
 @media(max-width:359px){.rihab-classic-radio{padding:9px;}.radio-console{padding:12px 8px;grid-template-columns:minmax(0,1fr) 72px;}.radio-console-status{flex-wrap:wrap;}.radio-page-main{padding-inline:9px;}}
-
-/* Local civil-time ambience; independent of calculated prayer times. */
-.luxury-tile.luxury-prayer[data-period="dawn"]{background:linear-gradient(125deg,#173653,#294e70);color:#fff;}
-.luxury-tile.luxury-prayer[data-period="day"]{background:linear-gradient(125deg,#59451e,#80602c);color:#fff;}
-.luxury-tile.luxury-prayer[data-period="sunset"]{background:linear-gradient(125deg,#63352d,#82502f);color:#fff;}
-.luxury-tile.luxury-prayer[data-period="night"]{background:linear-gradient(125deg,#102536,#12483c);color:#fff;}

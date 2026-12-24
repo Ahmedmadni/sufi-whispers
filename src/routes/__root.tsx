@@ -158,7 +158,7 @@ function RootComponent() {
     pathname !== "/quran/printed" && pathname !== "/books/ward";
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="rihab-luxury-app">
+      <div className="rihab-luxury-app" data-home={pathname === "/" ? "true" : undefined}>
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[9999] focus:rounded-lg focus:bg-background focus:px-4 focus:py-3 focus:text-foreground font-body"
