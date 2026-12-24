@@ -64,9 +64,9 @@ async function verifyLuxuryScreens(browser) {
       // Ensure decoded pixels are painted before capturing the viewport.
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       if(name==="home"){
-        const card=page.locator(".rihab-home-wird-card");
-        const colors=await card.evaluate(el=>({background:getComputedStyle(el).backgroundImage,foreground:getComputedStyle(el).getPropertyValue("--foreground").trim(),muted:getComputedStyle(el).getPropertyValue("--muted-foreground").trim()}));
-        if(!colors.background.includes("31, 77, 65")||colors.foreground.toUpperCase()!=="#F5F7F4"||colors.muted.toUpperCase()!=="#D9E8DF")throw new Error("Hourly Wird contrast regressed: "+JSON.stringify(colors));
+        const cards=page.locator(".rihab-home-wird-card");
+        const colors=await cards.evaluateAll(nodes=>nodes.map(el=>{const css=getComputedStyle(el);return {background:css.backgroundColor,foreground:css.color,muted:css.getPropertyValue("--muted-foreground").trim()};}));
+        if(colors.length!==2||colors.some(color=>color.background!=="rgb(23, 43, 36)"||color.foreground!=="rgb(244, 239, 228)"||color.muted.toUpperCase()!=="#C1CCC2"))throw new Error("Home Wird contrast regressed: "+JSON.stringify(colors));
       }
       // Check rendered surface tokens across the actual main screens, not reader pages.
       const surfaceSelectors={home:".luxury-shortcut",radio:".radio-console",prayer:".rihab-prayer-tools > div",qibla:".rihab-qibla-compass",visit:".rihab-visit-card",library:".library-book-card"};
@@ -75,7 +75,7 @@ async function verifyLuxuryScreens(browser) {
           const s=getComputedStyle(el);
           return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow,background:s.backgroundColor,backgroundImage:s.backgroundImage};
         });
-        if(Math.abs(surface.radius-16)>0.5)throw Error("Editorial card radius regressed "+name+" "+JSON.stringify(surface));
+        if(Math.abs(surface.radius-(name==="home"?12:16))>0.5)throw Error("Editorial card radius regressed "+name+" "+JSON.stringify(surface));
         if(["home","visit","library"].includes(name)&&surface.backgroundImage!=="none")throw Error("Unexpected card gradient "+name);
         console.log(JSON.stringify({check:"editorial-surface",size,screen:name,surface}));
       }
@@ -118,9 +118,11 @@ async function verifyLuxuryScreens(browser) {
       const typography=await page.evaluate(async()=>{
         const faces=await document.fonts.load('600 16px "IBM Plex Sans Arabic"',"رحاب الخليلية");
         const read=selector=>{const s=getComputedStyle(document.querySelector(selector));return {family:s.fontFamily,size:parseFloat(s.fontSize),weight:Number(s.fontWeight),line:parseFloat(s.lineHeight)};};
-        return {loaded:faces.some(face=>face.status==="loaded"),title:read(".luxury-masthead-copy h2"),label:read(".luxury-shortcut span"),body:read(".luxury-welcome"),nav:read(".rihab-nav-item__label")};
+        const titleNode=document.querySelector(".luxury-masthead-copy h1");
+        const subNode=document.querySelector(".luxury-welcome");
+        return {loaded:faces.some(face=>face.status==="loaded"),title:read(".luxury-masthead-copy h1"),label:read(".luxury-shortcut span"),body:read(".luxury-welcome"),nav:read(".rihab-nav-item__label"),titleGap:subNode.getBoundingClientRect().top-titleNode.getBoundingClientRect().bottom};
       });
-      if(!typography.loaded||[typography.title,typography.label,typography.body,typography.nav].some(t=>!t.family.split(",")[0].includes("IBM Plex Sans Arabic")||t.line<t.size*1.25)||typography.title.size<=typography.body.size||typography.label.size<12||typography.title.weight!==700)throw Error("Arabic interface typography regressed "+JSON.stringify(typography));
+      if(!typography.loaded||[typography.title,typography.label,typography.body,typography.nav].some(t=>!t.family.split(",")[0].includes("IBM Plex Sans Arabic"))||typography.title.line<typography.title.size*1.1||[typography.label,typography.body,typography.nav].some(t=>t.line<t.size*1.25)||typography.titleGap<0||typography.titleGap>3||typography.title.size<=typography.body.size||typography.label.size<12||typography.title.weight!==700)throw Error("Arabic interface typography regressed "+JSON.stringify(typography));
       console.log(JSON.stringify({check:"editorial-arabic-typography",size,typography}));
       // Verify the equal header touch targets and glyphs at every viewport.
       const headerActions=await page.locator(".site-header .rihab-header-action").evaluateAll(nodes=>nodes.map(el=>{
