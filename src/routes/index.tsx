@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
 import { BookOpen, Feather } from "lucide-react";
@@ -72,17 +72,24 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   const reducedMotion = useReducedMotion();
+  const [associationOpened, setAssociationOpened] = useState(false);
   const featured = books.slice(0, 4);
 
   return (
     <div className="min-h-screen flex flex-col rihab-luxury-page">
-      <SiteHeader />
+      <SiteHeader home />
 
       <LuxuryHome />
       <DhikrCard />
-      <details className="luxury-association-details">
+      <details
+        className="luxury-association-details"
+        onToggle={(event) => {
+          if (event.currentTarget.open) setAssociationOpened(true);
+        }}
+      >
         <summary>عن الجمعية الخليلية وشيخ الطريق</summary>
-        <HomeHero />
+        {associationOpened && <HomeHero />}
+        <noscript><a href="/shaykh" className="block px-4 pb-4 underline">نبذة عن شيخ الطريق</a></noscript>
       </details>
 
       {/* ============ FEATURED BOOKS ============ */}
