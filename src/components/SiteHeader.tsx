@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { Settings2 } from "lucide-react";
 import { FacebookGroupIcon } from "@/components/FacebookGroupIcon";
-import logo from "@/assets/rihab-logo-clean.png";
+import logo from "@/assets/rihab-header-logo.webp";
 
 const linkClass =
   "rihab-header-link hidden lg:inline-flex min-h-11 items-center justify-center rounded-xl px-3 font-body text-sm text-foreground/80 hover:text-gold-soft transition-colors whitespace-nowrap";
 const activeClass = { className: "text-gold-soft bg-gold/10" };
 
-export function SiteHeader() {
+export function SiteHeader({ home = false }: { home?: boolean }) {
   return (
     <header className="site-header sticky top-0 z-40 border-b border-gold/25 bg-velvet/90 backdrop-blur-xl">
       <div className="mx-auto max-w-5xl px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
@@ -21,7 +21,7 @@ export function SiteHeader() {
             className="w-10 h-10 shrink-0 object-contain group-hover:scale-105 transition-transform"
           />
           <span className="font-display text-gold-soft text-base leading-tight truncate">
-            رحاب الخليلية
+            {home ? "الجمعية الخليلية الإسلامية" : "رحاب الخليلية"}
           </span>
         </Link>
 

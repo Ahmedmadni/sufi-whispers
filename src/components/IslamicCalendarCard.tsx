@@ -47,7 +47,7 @@ export function IslamicCalendarCard() {
   const next = data?.events[0];
   const soon = data?.events.slice(1, 4) ?? [];
   return <section dir="rtl" className="mx-auto w-full max-w-5xl px-3 sm:px-6 py-4" aria-labelledby="islamic-calendar-heading">
-    <div className="glass rounded-2xl p-4 sm:p-6 space-y-4">
+    <div className="rihab-home-calendar glass rounded-2xl p-4 sm:p-6 space-y-4">
       <h2 id="islamic-calendar-heading" className="flex items-center gap-2 font-display text-lg text-gold-soft"><CalendarDays size={20} aria-hidden="true" /> التقويم الهجري والمناسبات</h2>
       {data ? <div className="hijri-today">
         <span className="hijri-today__day font-display" aria-hidden="true">{data.day}</span>

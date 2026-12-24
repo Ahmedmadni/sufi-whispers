@@ -27,8 +27,8 @@ export function QuranWirdCard() {
   const range = day ? wirdRange(state, day) : null;
   const khatmaLabel = state.completed === 604 ? "عرض الختمة المكتملة" : state.completed ? "تابع ختمتك الفردية" : "ابدأ ختمتك الفردية";
   return <section id="individual-khatma" tabIndex={-1} dir="rtl" className="scroll-mt-24 mx-auto w-full max-w-5xl px-3 sm:px-6 py-4">
-    <div className="glass rounded-2xl p-4 sm:p-6 space-y-3">
-      <h2 className="flex items-center gap-2 font-display text-lg text-gold-soft"><BookOpen size={20}/> الورد القرآني اليومي</h2>
+    <div className="rihab-home-wird-card glass rounded-2xl p-4 sm:p-6 space-y-3">
+      <h2 className="rihab-home-wird-heading flex items-center gap-2 font-display text-lg text-gold-soft"><BookOpen size={20}/> الورد القرآني اليومي</h2>
       <label className="flex flex-wrap items-center gap-2 text-sm">نظام القراءة
         <select disabled={!day} value={state.mode} onChange={e => save({...state, mode: e.target.value === "khatma" ? "khatma" : "daily"})} className="min-h-11 rounded-lg border border-border bg-background px-3">
           <option value="daily">صفحة اليوم</option><option value="khatma">متابعة الختمة</option>
@@ -50,7 +50,7 @@ export function QuranWirdCard() {
       {range && !(state.mode === "khatma" && state.completed === 604) && <>
         <p className="font-display">ورد اليوم: {range.start === range.end ? "صفحة " + range.start : "الصفحات " + range.start + " – " + range.end}</p>
         <div className="flex flex-wrap gap-2">
-          <Link to="/quran/printed" search={{page:range.start}} className="min-h-11 inline-flex items-center rounded-lg glass-gold px-4">{state.mode === "khatma" && !range.done ? (state.completed ? "تابع القراءة" : "ابدأ القراءة") : "فتح المصحف"}</Link>
+          <Link to="/quran/printed" search={{page:range.start}} className="rihab-home-wird-cta min-h-11 inline-flex items-center rounded-lg glass-gold px-4">{state.mode === "khatma" && !range.done ? (state.completed ? "تابع القراءة" : "ابدأ القراءة") : "فتح المصحف"}</Link>
           <button disabled={range.done} onClick={()=>{if(window.confirm("هل أتممت قراءة الورد المحدد؟")) save(completeQuranWird(state,day));}} className="min-h-11 rounded-lg bg-primary text-primary-foreground px-4 disabled:opacity-50">{range.done?"تم ورد اليوم":"تأكيد إتمام الورد"}</button>
         </div>
       </>}
